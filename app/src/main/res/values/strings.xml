@@ -1,0 +1,176 @@
+<resources>
+    <string name="app_name">VoltChime</string>
+    <string name="app_subtitle">10% BATTERY VOICE MONITOR</string>
+
+    <!-- Navigation -->
+    <string name="nav_monitor">Monitor</string>
+    <string name="nav_voices">Voices</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Monitor Screen -->
+    <string name="monitor_status_active">ACTIVE</string>
+    <string name="monitor_status_standby">STANDBY</string>
+    <string name="monitor_battery_charging">CHARGING</string>
+    <string name="monitor_battery_discharging">DISCHARGING</string>
+    <string name="monitor_battery_full">FULL</string>
+    <string name="monitor_battery_unknown">READING</string>
+    <string name="monitor_label_output">OUTPUT</string>
+    <string name="monitor_label_percent_unit">%</string>
+    <string name="monitor_steps_title">10% STEP GAUGE</string>
+    <string name="monitor_steps_hint">Tap any segment to preview</string>
+    <string name="monitor_step_cd">Preview %1$d percent announcement</string>
+    <string name="monitor_controls_title">MONITOR CONTROLS</string>
+    <string name="monitor_master_title">Passive Battery Monitor</string>
+    <string name="monitor_master_desc">Runs quietly via system broadcast; no polling</string>
+    <string name="monitor_discharge_title">Announce While Discharging</string>
+    <string name="monitor_discharge_desc">Fires when dropping onto 90%, 80%, … 10%</string>
+    <string name="monitor_charge_title">Announce While Charging</string>
+    <string name="monitor_charge_desc">Fires when rising onto 10%, 20%, … 100%</string>
+    <string name="monitor_test_button">Test %1$d%% Now</string>
+    <string name="monitor_silent_note">Silent or Do Not Disturb is active — automatic alerts will be muted, previews still play.</string>
+    <string name="monitor_log_title">RECENT ACTIVITY</string>
+    <string name="monitor_log_clear">Clear</string>
+    <string name="monitor_log_empty">No announcements yet. Enable the monitor or tap any 10% step above to test.</string>
+    <string name="monitor_log_entry_preview">Preview</string>
+    <string name="monitor_log_entry_auto">Auto</string>
+    <string name="monitor_log_entry_fallback">TTS fallback</string>
+    <string name="monitor_log_entry_muted">Muted (Silent/DND)</string>
+    <string name="monitor_xiaomi_banner_title">Xiaomi / HyperOS Detected</string>
+    <string name="monitor_xiaomi_banner_desc">Enable Autostart and set Battery Saver to No Restrictions so background announcements are not stopped.</string>
+    <string name="monitor_xiaomi_banner_action">Open Guide</string>
+    <string name="monitor_xiaomi_banner_dismiss_cd">Dismiss Xiaomi notice</string>
+
+    <!-- Mode labels -->
+    <string name="mode_tts">System TTS</string>
+    <string name="mode_audio_file">Audio File</string>
+    <string name="mode_voice_pack">Voice Pack</string>
+    <string name="mode_tts_short_en">TTS · EN</string>
+    <string name="mode_tts_short_ja">TTS · JA</string>
+    <string name="mode_audio_file_short">Chime / File</string>
+    <string name="mode_pack_none_short">No Pack (TTS)</string>
+    <string name="mode_pack_short">Pack · %1$s</string>
+
+    <!-- Voices Screen -->
+    <string name="voices_mode_title">VOICE OUTPUT MODE</string>
+    <string name="voices_tts_title">SYSTEM TEXT-TO-SPEECH</string>
+    <string name="voices_tts_language_label">Spoken Language</string>
+    <string name="voices_tts_lang_en">English</string>
+    <string name="voices_tts_lang_ja">日本語 (Japanese)</string>
+    <string name="voices_tts_rate_label">Speech Rate</string>
+    <string name="voices_tts_pitch_label">Voice Pitch</string>
+    <string name="voices_tts_sample_label">Sample Phrase (80%)</string>
+    <string name="voices_tts_missing_title">Voice Data Not Installed</string>
+    <string name="voices_tts_missing_desc">The selected TTS language is not available in your device engine yet. Open Android TTS settings to install or enable it.</string>
+    <string name="voices_tts_open_settings">TTS Settings</string>
+    <string name="voices_tts_preview">Preview Voice</string>
+    <string name="voices_tts_reset">Reset Tone</string>
+
+    <string name="voices_file_title">DEFAULT AUDIO FILE</string>
+    <string name="voices_file_desc">Play one custom audio clip at every triggered 10% step, or use the bundled hardware chime.</string>
+    <string name="voices_file_current_label">ACTIVE SOUND</string>
+    <string name="voices_file_builtin">Built-in Hardware Chime</string>
+    <string name="voices_file_pick">Choose Audio File</string>
+    <string name="voices_file_preview">Play</string>
+    <string name="voices_file_reset">Reset to Built-in Chime</string>
+
+    <string name="voices_pack_title">IMPORTED VOICE PACKS</string>
+    <string name="voices_pack_desc">Import a .zip folder containing manifest.json and percentage audio files (10.mp3–100.mp3). Missing levels fall back to System TTS.</string>
+    <string name="voices_pack_import">Import .ZIP Pack</string>
+    <string name="voices_pack_importing">Importing…</string>
+    <string name="voices_pack_guide">Format Guide</string>
+    <string name="voices_pack_empty_title">No Voice Packs Installed</string>
+    <string name="voices_pack_empty_desc">Tap Import .ZIP Pack to load a custom voice preset, or open the Format Guide to export a starter template.</string>
+    <string name="voices_pack_active_badge">ACTIVE</string>
+    <string name="voices_pack_coverage">%1$d / 10 clips</string>
+    <string name="voices_pack_meta">v%1$s · %2$s · %3$s</string>
+    <string name="voices_pack_unknown_author">Unknown author</string>
+    <string name="voices_pack_expand_cd">Toggle clip list for %1$s</string>
+    <string name="voices_pack_delete_cd">Delete voice pack %1$s</string>
+    <string name="voices_pack_clips_hint">Tap a step to preview. Orange LED = custom clip, grey = TTS fallback.</string>
+    <string name="voices_pack_clip_custom">CLIP</string>
+    <string name="voices_pack_clip_tts">TTS</string>
+    <string name="voices_pack_charging_variants">+%1$d charging clip(s)</string>
+    <string name="voices_pack_delete_title">Delete Voice Pack?</string>
+    <string name="voices_pack_delete_message">Remove “%1$s” and its extracted audio files from this device?</string>
+    <string name="voices_pack_delete_confirm">Delete</string>
+    <string name="voices_pack_delete_cancel">Cancel</string>
+
+    <!-- Voice Pack Guide Dialog -->
+    <string name="guide_title">VOICE PACK FORMAT</string>
+    <string name="guide_intro">Create a folder with manifest.json and your audio clips, zip the folder, then import it here. Supported formats: MP3, WAV, OGG, M4A, FLAC, AAC.</string>
+    <string name="guide_layout_label">FOLDER LAYOUT</string>
+    <string name="guide_manifest_label">SAMPLE manifest.json</string>
+    <string name="guide_rules">• Name files 10.mp3 through 100.mp3 (0.mp3 optional).\n• Optional charging clips: 80_charging.mp3 or charging/80.mp3.\n• A single outer folder inside the ZIP is unwrapped automatically.\n• Any missing percentage falls back to System TTS.</string>
+    <string name="guide_export_template">Export Starter .ZIP</string>
+    <string name="guide_close">Close</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_language_title">APP INTERFACE LANGUAGE</string>
+    <string name="settings_language_desc">Only English, Simplified Chinese, and Traditional Chinese are supported.</string>
+    <string name="settings_audio_title">AUDIO &amp; STARTUP</string>
+    <string name="settings_mute_dnd_title">Mute in Silent / DND</string>
+    <string name="settings_mute_dnd_desc">Skip automatic announcements when phone is silent, on vibrate, or in Do Not Disturb</string>
+    <string name="settings_boot_title">Auto-Start After Reboot</string>
+    <string name="settings_boot_desc">Resume passive battery monitoring automatically when the device boots</string>
+    <string name="settings_channel_label">Audio Output Channel</string>
+    <string name="settings_channel_media">Media</string>
+    <string name="settings_channel_notification">Notification</string>
+
+    <string name="settings_xiaomi_title">XIAOMI / HYPEROS SETUP</string>
+    <string name="settings_xiaomi_detected">DETECTED</string>
+    <string name="settings_xiaomi_generic">MIUI / HYPEROS</string>
+    <string name="settings_xiaomi_desc">Xiaomi aggressively pauses background listeners. Complete these steps for reliable 10% alerts. Buttons fall back to App Info on other devices.</string>
+    <string name="settings_xiaomi_autostart_title">1. Enable Autostart</string>
+    <string name="settings_xiaomi_autostart_desc">Allow VoltChime to run after reboot and avoid auto-termination</string>
+    <string name="settings_xiaomi_battery_title">2. Battery Saver → No Restrictions</string>
+    <string name="settings_xiaomi_battery_desc">Prevent MIUI/HyperOS Battery Saver from suspending the service</string>
+    <string name="settings_xiaomi_notif_title">3. Notifications &amp; Lock Screen</string>
+    <string name="settings_xiaomi_notif_desc">Keep the quiet status notification enabled so the OS keeps the monitor alive</string>
+    <string name="settings_xiaomi_tts_title">4. System TTS Engine</string>
+    <string name="settings_xiaomi_tts_desc">Verify an English/Japanese voice is selected (e.g. Speech Services by Google)</string>
+    <string name="settings_xiaomi_recents_title">5. Lock in Recents (Optional)</string>
+    <string name="settings_xiaomi_recents_desc">Open the Recents switcher, press and hold VoltChime, and tap the padlock icon so “Clear all” will not close it.</string>
+    <string name="settings_open">Open</string>
+
+    <string name="settings_about_title">BUILD &amp; PERMISSIONS</string>
+    <string name="settings_about_version">Version</string>
+    <string name="settings_about_build">Build Number</string>
+    <string name="settings_about_storage">Voice Pack Storage</string>
+    <string name="settings_about_notif_perm">Notification Permission</string>
+    <string name="settings_perm_granted">GRANTED</string>
+    <string name="settings_perm_needed">NEEDED</string>
+    <string name="settings_perm_grant">Grant</string>
+
+    <!-- Foreground Service Notification -->
+    <string name="notif_channel_name">Battery Monitor Service</string>
+    <string name="notif_channel_desc">Silent persistent status notification while passively watching for 10% battery steps.</string>
+    <string name="notif_title">VoltChime Monitoring · %1$d%%</string>
+    <string name="notif_text_discharge_only">Discharging 10%% steps · %1$s</string>
+    <string name="notif_text_charge_only">Charging 10%% steps · %1$s</string>
+    <string name="notif_text_both">Discharging &amp; charging · %1$s</string>
+    <string name="notif_text_none">Both directions paused · %1$s</string>
+    <string name="notif_action_stop">Stop</string>
+
+    <!-- Feedback Messages -->
+    <string name="msg_monitor_started">Battery monitor started.</string>
+    <string name="msg_monitor_stopped">Battery monitor stopped.</string>
+    <string name="msg_monitor_start_failed">Could not start background service. Check notification or battery settings.</string>
+    <string name="msg_notif_permission_hint">Notification permission was denied. Monitoring may still run, but Android requires it to show the persistent status icon.</string>
+    <string name="msg_audio_saved">Custom audio saved: %1$s</string>
+    <string name="msg_audio_failed">Could not load that audio file.</string>
+    <string name="msg_audio_reset">Restored built-in hardware chime.</string>
+    <string name="msg_pack_imported">Imported voice pack “%1$s” (%2$d/10 clips).</string>
+    <string name="msg_pack_deleted">Deleted voice pack “%1$s”.</string>
+    <string name="msg_pack_import_failed">Import failed: %1$s</string>
+    <string name="msg_pack_err_invalid_zip">The selected file is not a valid ZIP archive.</string>
+    <string name="msg_pack_err_no_manifest">Missing manifest.json inside the ZIP archive.</string>
+    <string name="msg_pack_err_bad_manifest">manifest.json is invalid or missing a pack name.</string>
+    <string name="msg_pack_err_unsafe_path">Blocked unsafe file path inside the ZIP archive.</string>
+    <string name="msg_pack_err_too_large">Voice pack exceeds the 50 MB / 120 file safety limit.</string>
+    <string name="msg_pack_err_no_audio">No supported audio clips were found in the ZIP archive.</string>
+    <string name="msg_template_exported">Exported starter voice pack template ZIP.</string>
+    <string name="msg_template_failed">Could not export the template ZIP.</string>
+    <string name="msg_settings_fallback">Opened Android App Info (vendor screen unavailable).</string>
+    <string name="msg_settings_unavailable">Unable to open system settings screen.</string>
+    <string name="msg_tts_not_ready">System TTS is still initializing or unavailable on this device.</string>
+</resources>

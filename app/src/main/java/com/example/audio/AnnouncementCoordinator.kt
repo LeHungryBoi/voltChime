@@ -1,0 +1,360 @@
+package com.example.audio
+
+import android.app.NotificationManager
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.media.MediaPlayer
+import android.os.Build
+import android.os.Bundle
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import com.example.R
+import com.example.data.CustomAudioStore
+import com.example.data.VoicePackRepository
+import com.example.domain.AppSettings
+import com.example.domain.AudioChannel
+import com.example.domain.BatteryStateBus
+import com.example.domain.OutputMode
+import com.example.domain.TtsAvailability
+import com.example.domain.TtsLanguage
+import java.io.File
+import java.util.Locale
+import java.util.UUID
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/**
+ * Coordinates battery announcements across Android System TTS, the user's single default
+ * audio file (or bundled hardware chime), and imported voice packs (with automatic TTS
+ * fallback when a step clip is missing). Handles transient audio ducking and Silent/DND checks.
+ */
+class AnnouncementCoordinator(
+  private val appContext: Context,
+  private val customAudioStore: CustomAudioStore,
+  private val voicePackRepository: VoicePackRepository,
+  private val batteryStateBus: BatteryStateBus,
+) {
+  private val audioManager = appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+  private val notificationManager =
+    appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+  private val lock = Any()
+  private var tts: TextToSpeech? = null
+  private var ttsReady = false
+  private var ttsFailed = false
+  private var ttsInitializing = false
+  private val pendingTtsTasks = CopyOnWriteArrayList<() -> Unit>()
+
+  private var mediaPlayer: MediaPlayer? = null
+  private var activeFocusRequest: AudioFocusRequest? = null
+
+  private val _ttsAvailability = MutableStateFlow(TtsAvailability.CHECKING)
+  val ttsAvailability: StateFlow<TtsAvailability> = _ttsAvailability.asStateFlow()
+
+  private var lastCheckedLanguage: TtsLanguage = TtsLanguage.EN
+
+  fun warmUpAndCheck(language: TtsLanguage) {
+    lastCheckedLanguage = language
+    if (ttsFailed) {
+      _ttsAvailability.value = TtsAvailability.UNAVAILABLE
+      return
+    }
+    if (ttsReady) {
+      _ttsAvailability.value = queryLanguageAvailability(language)
+      return
+    }
+    _ttsAvailability.value = TtsAvailability.CHECKING
+    ensureTtsInitialized {
+      _ttsAvailability.value = queryLanguageAvailability(lastCheckedLanguage)
+    }
+  }
+
+  fun isSilentOrDndActive(): Boolean {
+    val ringerMuted = audioManager.ringerMode != AudioManager.RINGER_MODE_NORMAL
+    val dndActive =
+      notificationManager.currentInterruptionFilter !=
+        NotificationManager.INTERRUPTION_FILTER_ALL &&
+        notificationManager.currentInterruptionFilter !=
+          NotificationManager.INTERRUPTION_FILTER_UNKNOWN
+    return ringerMuted || dndActive
+  }
+
+  /**
+   * Executes an announcement according to [settings].
+   * Previews bypass the Silent/DND mute gate so the user can always verify sound immediately.
+   * Returns true if playback started or was queued, false if TTS is unavailable.
+   */
+  fun announce(
+    level: Int,
+    isCharging: Boolean,
+    settings: AppSettings,
+    isPreview: Boolean,
+    overridePackId: String? = null,
+    overrideMode: OutputMode? = null,
+  ): Boolean {
+    val mode = overrideMode ?: settings.outputMode
+    if (!isPreview && settings.muteInSilentOrDnd && isSilentOrDndActive()) {
+      batteryStateBus.recordEvent(
+        level = level,
+        isCharging = isCharging,
+        sourceLabel = describeMode(mode, settings, overridePackId),
+        isPreview = false,
+        usedTtsFallback = false,
+        wasMuted = true,
+      )
+      return true
+    }
+
+    stopCurrentPlayback()
+
+    return when (mode) {
+      OutputMode.TTS -> {
+        val label = "TTS (${settings.ttsLanguage.name})"
+        batteryStateBus.recordEvent(
+          level = level,
+          isCharging = isCharging,
+          sourceLabel = label,
+          isPreview = isPreview,
+          usedTtsFallback = false,
+          wasMuted = false,
+        )
+        speakWithTts(level, isCharging, settings)
+      }
+      OutputMode.AUDIO_FILE -> {
+        val customFile = customAudioStore.getActiveCustomFile()
+        val label =
+          if (customFile != null) settings.customAudioLabel ?: customFile.name
+          else appContext.getString(R.string.voices_file_builtin)
+        batteryStateBus.recordEvent(
+          level = level,
+          isCharging = isCharging,
+          sourceLabel = label,
+          isPreview = isPreview,
+          usedTtsFallback = false,
+          wasMuted = false,
+        )
+        playAudioFileOrBundled(customFile, settings.audioChannel)
+      }
+      OutputMode.VOICE_PACK -> {
+        val packId = overridePackId ?: settings.activeVoicePackId
+        val pack = voicePackRepository.findByIdSync(packId)
+        val clipPath = pack?.resolveClipPath(level, isCharging)
+        val clipFile = clipPath?.let { File(it) }?.takeIf { it.isFile && it.length() > 0L }
+        if (pack != null && clipFile != null) {
+          batteryStateBus.recordEvent(
+            level = level,
+            isCharging = isCharging,
+            sourceLabel = pack.name,
+            isPreview = isPreview,
+            usedTtsFallback = false,
+            wasMuted = false,
+          )
+          playAudioFileOrBundled(clipFile, settings.audioChannel)
+        } else {
+          // Confirmed preference: fall back to System TTS when a pack or clip is missing.
+          val label = pack?.name ?: "TTS (${settings.ttsLanguage.name})"
+          batteryStateBus.recordEvent(
+            level = level,
+            isCharging = isCharging,
+            sourceLabel = label,
+            isPreview = isPreview,
+            usedTtsFallback = true,
+            wasMuted = false,
+          )
+          speakWithTts(level, isCharging, settings)
+        }
+      }
+    }
+  }
+
+  private fun describeMode(mode: OutputMode, settings: AppSettings, overridePackId: String?): String {
+    return when (mode) {
+      OutputMode.TTS -> "TTS (${settings.ttsLanguage.name})"
+      OutputMode.AUDIO_FILE ->
+        settings.customAudioLabel ?: appContext.getString(R.string.voices_file_builtin)
+      OutputMode.VOICE_PACK -> {
+        val pack = voicePackRepository.findByIdSync(overridePackId ?: settings.activeVoicePackId)
+        pack?.name ?: "TTS (${settings.ttsLanguage.name})"
+      }
+    }
+  }
+
+  private fun speakWithTts(level: Int, isCharging: Boolean, settings: AppSettings): Boolean {
+    if (ttsFailed) {
+      _ttsAvailability.value = TtsAvailability.UNAVAILABLE
+      return false
+    }
+    val phrase = settings.ttsLanguage.buildPhrase(level, isCharging)
+    val locale = Locale.forLanguageTag(settings.ttsLanguage.localeTag)
+    val attrs = buildAudioAttributes(settings.audioChannel)
+
+    val action: () -> Unit = {
+      val engine = tts
+      if (engine != null && ttsReady) {
+        engine.setAudioAttributes(attrs)
+        engine.setLanguage(locale)
+        engine.setSpeechRate(settings.ttsSpeechRate)
+        engine.setPitch(settings.ttsPitch)
+        requestTransientDuckFocus(attrs)
+        val params = Bundle().apply {
+          putInt(
+            TextToSpeech.Engine.KEY_PARAM_STREAM,
+            if (settings.audioChannel == AudioChannel.MEDIA) AudioManager.STREAM_MUSIC
+            else AudioManager.STREAM_NOTIFICATION,
+          )
+        }
+        engine.speak(phrase, TextToSpeech.QUEUE_FLUSH, params, "vc_${UUID.randomUUID()}")
+      }
+    }
+
+    if (ttsReady) {
+      action()
+    } else {
+      ensureTtsInitialized(action)
+    }
+    return true
+  }
+
+  private fun playAudioFileOrBundled(file: File?, channel: AudioChannel): Boolean {
+    val attrs = buildAudioAttributes(channel)
+    return runCatching {
+        requestTransientDuckFocus(attrs)
+        val player = MediaPlayer()
+        player.setAudioAttributes(attrs)
+        if (file != null) {
+          player.setDataSource(file.absolutePath)
+        } else {
+          val afd = appContext.resources.openRawResourceFd(R.raw.chime_default)
+          afd.use { player.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+        }
+        player.setOnCompletionListener { mp ->
+          releasePlayer(mp)
+          abandonFocus()
+        }
+        player.setOnErrorListener { mp, _, _ ->
+          releasePlayer(mp)
+          abandonFocus()
+          true
+        }
+        player.setOnPreparedListener { it.start() }
+        synchronized(lock) { mediaPlayer = player }
+        player.prepareAsync()
+        true
+      }
+      .getOrElse {
+        abandonFocus()
+        false
+      }
+  }
+
+  private fun ensureTtsInitialized(onReady: () -> Unit) {
+    pendingTtsTasks.add(onReady)
+    synchronized(lock) {
+      if (ttsInitializing || ttsReady || ttsFailed) return
+      ttsInitializing = true
+    }
+    tts =
+      TextToSpeech(appContext) { status ->
+        synchronized(lock) {
+          ttsInitializing = false
+          if (status == TextToSpeech.SUCCESS) {
+            ttsReady = true
+            tts?.setOnUtteranceProgressListener(
+              object : UtteranceProgressListener() {
+                override fun onStart(utteranceId: String?) = Unit
+                override fun onDone(utteranceId: String?) = abandonFocus()
+                @Deprecated("Deprecated in API 21")
+                override fun onError(utteranceId: String?) = abandonFocus()
+                override fun onError(utteranceId: String?, errorCode: Int) = abandonFocus()
+              }
+            )
+          } else {
+            ttsFailed = true
+            _ttsAvailability.value = TtsAvailability.UNAVAILABLE
+          }
+        }
+        val tasks = pendingTtsTasks.toList()
+        pendingTtsTasks.clear()
+        if (ttsReady) {
+          _ttsAvailability.value = queryLanguageAvailability(lastCheckedLanguage)
+          tasks.forEach { runCatching(it) }
+        }
+      }
+  }
+
+  private fun queryLanguageAvailability(language: TtsLanguage): TtsAvailability {
+    val engine = tts ?: return TtsAvailability.UNAVAILABLE
+    val locale = Locale.forLanguageTag(language.localeTag)
+    val result = runCatching { engine.isLanguageAvailable(locale) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
+    return when {
+      result >= TextToSpeech.LANG_AVAILABLE -> TtsAvailability.AVAILABLE
+      result == TextToSpeech.LANG_MISSING_DATA -> TtsAvailability.MISSING_DATA
+      else -> TtsAvailability.MISSING_DATA
+    }
+  }
+
+  private fun buildAudioAttributes(channel: AudioChannel): AudioAttributes {
+    val usage =
+      when (channel) {
+        AudioChannel.MEDIA -> AudioAttributes.USAGE_MEDIA
+        AudioChannel.NOTIFICATION -> AudioAttributes.USAGE_NOTIFICATION
+      }
+    return AudioAttributes.Builder()
+      .setUsage(usage)
+      .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+      .build()
+  }
+
+  private fun requestTransientDuckFocus(attrs: AudioAttributes) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      val request =
+        AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+          .setAudioAttributes(attrs)
+          .setAcceptsDelayedFocusGain(false)
+          .setOnAudioFocusChangeListener {}
+          .build()
+      activeFocusRequest = request
+      audioManager.requestAudioFocus(request)
+    } else {
+      @Suppress("DEPRECATION")
+      audioManager.requestAudioFocus(
+        null,
+        AudioManager.STREAM_MUSIC,
+        AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK,
+      )
+    }
+  }
+
+  private fun abandonFocus() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      activeFocusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
+      activeFocusRequest = null
+    }
+  }
+
+  fun stopCurrentPlayback() {
+    synchronized(lock) {
+      mediaPlayer?.let { releasePlayer(it) }
+      mediaPlayer = null
+    }
+    if (ttsReady) {
+      runCatching { tts?.stop() }
+    }
+    abandonFocus()
+  }
+
+  private fun releasePlayer(mp: MediaPlayer) {
+    runCatching {
+      if (mp.isPlaying) mp.stop()
+      mp.reset()
+      mp.release()
+    }
+    synchronized(lock) {
+      if (mediaPlayer === mp) mediaPlayer = null
+    }
+  }
+}

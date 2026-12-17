@@ -1,0 +1,6 @@
+{
+  "name": "VoltChime",
+  "description": "Passive Android battery announcer that speaks or plays custom audio and ZIP voice packs at every 10% increment, styled with a light tactile hardware interface and Xiaomi/HyperOS support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,78 @@
+# Project File Index
+
+Quick lookup for every authored file in the VoltChime repository. Keep this updated whenever files are added, renamed, or removed (see `AGENT.md`).
+
+## Root & Configuration
+- `AGENT.md` — Repository rules for modularity, UI/logic separation, docs maintenance, and constraints.
+- `ARCHITECTURE.md` — Current-state, high-level system architecture and design overview.
+- `INDEX.md` — This file index.
+- `metadata.json` — AI Studio platform identity (`name`, `description`, preserved `majorCapabilities`).
+- `settings.gradle.kts` — Gradle project name (`VoltChime`) and repository configuration.
+- `build.gradle.kts` — Root Gradle plugin declarations.
+- `gradle.properties` — JVM memory, parallel builds, Gradle caching, configuration cache, and VFS watching.
+- `gradle/libs.versions.toml` — Central dependency version catalog.
+- `.gitignore` — Excludes build caches, `.env`, `.env.example`, and `debug.keystore`.
+- `app/build.gradle.kts` — Android module config (`applicationId`, run-number versioning, trilingual `localeFilters`, DataStore enabled, unused deps commented out, preserved signing configs).
+
+## GitHub Actions (CI/CD)
+- `.github/workflows/build-release.yml` — Builds cached, debug-signed APK numbered `1.0.<run_number>` and publishes a GitHub Release on push to `main`/`master`.
+- `.github/workflows/cleanup-releases.yml` — Separate workflow deleting releases and tags older than the newest 3 (triggered by `workflow_run`, `release: published`, and manual dispatch).
+
+## Documentation (`/docs/`)
+- `docs/FUNCTIONS.md` — Concise catalog of UI components, screens, ViewModel state/actions, repositories, services, and helpers for fast edits without re-reading source files.
+- `docs/VOICE_PACK_FORMAT.md` — Creator specification for `.zip` voice packs (`manifest.json`, filenames, charging variants, limits, and TTS fallback).
+
+## Android Entry & Dependency Container
+- `app/src/main/AndroidManifest.xml` — Permissions, TTS/Xiaomi `<queries>`, `localeConfig`, `VoltChimeApp`, `MainActivity`, `BatteryMonitorService` (`specialUse`), and `BootCompletedReceiver`.
+- `app/src/main/java/com/example/VoltChimeApp.kt` — `Application` subclass initializing `AppContainer`, notification channel, and initial battery snapshot.
+- `app/src/main/java/com/example/AppContainer.kt` — Manual singleton container for repositories, state bus, and `AnnouncementCoordinator`.
+- `app/src/main/java/com/example/MainActivity.kt` — Single-activity entry point handling edge-to-edge bars, locale wrapping, SAF file/ZIP pickers, notification permission launcher, and `ON_RESUME` status refresh.
+
+## Domain Layer (Pure Kotlin Logic)
+- `app/src/main/java/com/example/domain/Models.kt` — Core enums and data classes (`OutputMode`, `TtsLanguage`, `AppLanguage`, `AudioChannel`, `AppSettings`, `VoicePack`, `VoicePackImportResult`, `BatterySnapshot`, `AnnouncementEvent`, `AppTab`, `STANDARD_BATTERY_STEPS`).
+- `app/src/main/java/com/example/domain/BatteryTriggerEvaluator.kt` — Pure 10% step trigger decision rule, percentage normalization, and nearest preview step helper.
+- `app/src/main/java/com/example/domain/BatteryStateBus.kt` — In-memory `StateFlow` bus sharing live battery status and the capped recent-activity log between service and UI.
+
+## Data Layer (Local Storage)
+- `app/src/main/java/com/example/data/SettingsRepository.kt` — Jetpack DataStore Preferences wrapper for `AppSettings` plus lightweight locale-tag cache for API 24–32 startup.
+- `app/src/main/java/com/example/data/CustomAudioStore.kt` — Copies and resets the user's single default audio file in private storage.
+- `app/src/main/java/com/example/data/VoicePackRepository.kt` — Safe `.zip` voice pack importer (Zip Slip protection, caps, extension allow-list), disk loader, deleter, and starter template `.zip` exporter.
+
+## Audio & Platform Helpers
+- `app/src/main/java/com/example/audio/AnnouncementCoordinator.kt` — Orchestrates System TTS (EN/JA), `MediaPlayer` clips, bundled chime, transient audio ducking, Silent/DND gating, and automatic TTS fallback.
+- `app/src/main/java/com/example/platform/BatteryReader.kt` — Reads and parses Android's sticky `ACTION_BATTERY_CHANGED` intent.
+- `app/src/main/java/com/example/platform/LocaleController.kt` — Applies per-app locale (`en`, `zh-CN`, `zh-TW`) via `LocaleManager` (API 33+) or `ConfigurationContext` wrapping (API 24–32).
+- `app/src/main/java/com/example/platform/XiaomiCompatHelper.kt` — Detects Xiaomi/Redmi/POCO devices and opens MIUI/HyperOS or standard Android settings screens with safe fallbacks.
+
+## Background Services
+- `app/src/main/java/com/example/service/BatteryMonitorService.kt` — `START_STICKY` foreground service (`specialUse`) listening passively to `ACTION_BATTERY_CHANGED` with a silent persistent status notification and Stop action.
+- `app/src/main/java/com/example/service/BootCompletedReceiver.kt` — Resumes `BatteryMonitorService` after reboot or update when both monitoring and auto-start are enabled.
+
+## ViewModel Layer
+- `app/src/main/java/com/example/viewmodel/VoltChimeViewModel.kt` — Exposes `VoltChimeUiState` (`StateFlow`) and `VoltChimeUiEvent` (`SharedFlow`) and executes all user actions.
+
+## UI Layer (Jetpack Compose)
+- `app/src/main/java/com/example/ui/VoltChimeRoot.kt` — Adaptive shell (`TactileBottomDock` vs `TactileNavRail`), `BackHandler`, tab cross-fade, tactile snackbar, and modal dialogs.
+- `app/src/main/java/com/example/ui/theme/Color.kt` — Light tactile hardware color constants and `TactileColors` immutable token holder.
+- `app/src/main/java/com/example/ui/theme/Type.kt` — Bundled `Space Grotesk` and `JetBrains Mono` typography styles with tabular numerals.
+- `app/src/main/java/com/example/ui/theme/Theme.kt` — `VoltChimeTheme`, `LocalTactileColors`, Material 3 light color scheme, and hardware shapes.
+- `app/src/main/java/com/example/ui/components/TactilePrimitives.kt` — Reusable 3D hardware widgets (`TactileChassisBackground`, `TactilePanel`, `TactileWell`, `TactileDivider`, `TactileSectionHeader`, `LedIndicator`, `TactileBadge`, `TactileButton`, `TactileSwitch`, `TactileSegmentedControl`, `TactileSettingRow`, `TactileFormatters`).
+- `app/src/main/java/com/example/ui/components/TactileNavigation.kt` — `TactileHeaderBar`, `TactileBottomDock`, and `TactileNavRail`.
+- `app/src/main/java/com/example/ui/screens/MonitorScreen.kt` — Home tab: LCD battery readout, 10-step tappable gauge, master/direction switches, quick test, Xiaomi banner, and recent activity log.
+- `app/src/main/java/com/example/ui/screens/VoicesScreen.kt` — Voices tab: mode switcher, System TTS panel, default audio file panel, and imported voice pack list with expandable clip-preview grids.
+- `app/src/main/java/com/example/ui/screens/VoicePackDialogs.kt` — `VoicePackFormatGuideDialog` (with template export) and `DeleteVoicePackDialog`.
+- `app/src/main/java/com/example/ui/screens/SettingsScreen.kt` — Settings tab: trilingual language switcher, audio/boot toggles, Xiaomi/HyperOS checklist, and build/permission info.
+
+## Resources & Bundled Assets
+- `app/src/main/res/values/strings.xml` — English UI strings (default).
+- `app/src/main/res/values-zh-rCN/strings.xml` — Simplified Chinese UI strings.
+- `app/src/main/res/values-zh-rTW/strings.xml` — Traditional Chinese UI strings.
+- `app/src/main/res/values/themes.xml` — Light window theme with `#E6E3DC` startup background.
+- `app/src/main/res/xml/locales_config.xml` — Per-app locale manifest (`en`, `zh-CN`, `zh-TW`).
+- `app/src/main/res/font/space_grotesk.ttf` & `jetbrains_mono.ttf` — Locally bundled fonts.
+- `app/src/main/res/raw/chime_default.wav` — Bundled dual-tone hardware chime for Audio File mode.
+- `app/src/main/res/drawable/voltchime_icon_art_*.jpg` — Generated launcher icon artwork.
+- `app/src/main/res/drawable/ic_launcher_foreground.xml` & `ic_launcher_background.xml` — Adaptive icon layers (`#E6E2D8` solid background).
+- `app/src/main/res/drawable/img_brushed_chassis_*.jpg` — Subtle brushed aluminum background texture.
+- `app/src/main/res/drawable/ic_stat_voltchime.xml` — Monochrome notification status bar icon.
+- `app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml` & `mipmap-*/ic_launcher*.png` — Adaptive and legacy raster launcher icons across all densities.

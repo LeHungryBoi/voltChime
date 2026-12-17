@@ -1,0 +1,46 @@
+name: Cleanup Old Releases
+
+on:
+  workflow_run:
+    workflows:
+      - Build and Release Debug APK
+    types:
+      - completed
+  release:
+    types:
+      - published
+  workflow_dispatch:
+
+concurrency:
+  group: cleanup-releases
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  prune-releases:
+    name: Keep Only Newest 3 Releases
+    runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+
+    steps:
+      - name: Delete releases older than the newest 3
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          KEEP_COUNT: 3
+        run: |
+          TAGS=$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
+            --jq 'add | sort_by(.created_at) | reverse | .['"${KEEP_COUNT}"':] | .[].tag_name')
+
+          if [ -z "$TAGS" ]; then
+            echo "3 or fewer releases exist; nothing to clean up."
+            exit 0
+          fi
+
+          while IFS= read -r TAG; do
+            if [ -n "$TAG" ]; then
+              echo "Deleting old release and tag: $TAG"
+              gh release delete "$TAG" --repo "${GITHUB_REPOSITORY}" --yes --cleanup-tag || true
+            fi
+          done <<< "$TAGS"

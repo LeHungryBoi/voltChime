@@ -1,0 +1,229 @@
+package com.example.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.unit.dp
+import com.example.domain.AppTab
+import com.example.domain.OutputMode
+import com.example.platform.SystemSettingsTarget
+import com.example.ui.components.TactileBottomDock
+import com.example.ui.components.TactileChassisBackground
+import com.example.ui.components.TactileHeaderBar
+import com.example.ui.components.TactileNavRail
+import com.example.ui.screens.DeleteVoicePackDialog
+import com.example.ui.screens.MonitorScreen
+import com.example.ui.screens.SettingsScreen
+import com.example.ui.screens.VoicePackFormatGuideDialog
+import com.example.ui.screens.VoicesScreen
+import com.example.ui.theme.VoltChimeTheme
+import com.example.viewmodel.VoltChimeUiState
+import com.example.viewmodel.VoltChimeViewModel
+
+@Composable
+fun VoltChimeRoot(
+  state: VoltChimeUiState,
+  viewModel: VoltChimeViewModel,
+  snackbarHostState: SnackbarHostState,
+  onLaunchAudioPicker: () -> Unit,
+  onLaunchZipPicker: () -> Unit,
+  onLaunchTemplateExport: () -> Unit,
+) {
+  BackHandler(enabled = state.selectedTab != AppTab.MONITOR) {
+    viewModel.selectTab(AppTab.MONITOR)
+  }
+
+  TactileChassisBackground {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+      val useNavRail = maxWidth >= 840.dp
+
+      if (useNavRail) {
+        Row(modifier = Modifier.fillMaxSize()) {
+          TactileNavRail(
+            selectedTab = state.selectedTab,
+            onSelectTab = viewModel::selectTab,
+          )
+          Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
+            TactileHeaderBar(
+              serviceRunning = state.battery.serviceRunning || state.settings.monitoringEnabled
+            )
+            Box(
+              modifier = Modifier.weight(1f).fillMaxWidth().navigationBarsPadding(),
+              contentAlignment = Alignment.TopCenter,
+            ) {
+              TabContent(
+                state = state,
+                viewModel = viewModel,
+                onLaunchAudioPicker = onLaunchAudioPicker,
+                onLaunchZipPicker = onLaunchZipPicker,
+                modifier = Modifier.fillMaxHeight().widthIn(max = 680.dp),
+              )
+            }
+          }
+        }
+      } else {
+        Column(modifier = Modifier.fillMaxSize()) {
+          TactileHeaderBar(
+            serviceRunning = state.battery.serviceRunning || state.settings.monitoringEnabled
+          )
+          Box(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentAlignment = Alignment.TopCenter,
+          ) {
+            TabContent(
+              state = state,
+              viewModel = viewModel,
+              onLaunchAudioPicker = onLaunchAudioPicker,
+              onLaunchZipPicker = onLaunchZipPicker,
+              modifier = Modifier.fillMaxHeight().widthIn(max = 640.dp),
+            )
+          }
+          TactileBottomDock(
+            selectedTab = state.selectedTab,
+            onSelectTab = viewModel::selectTab,
+          )
+        }
+      }
+
+      SnackbarHost(
+        hostState = snackbarHostState,
+        modifier =
+          Modifier.align(Alignment.BottomCenter)
+            .navigationBarsPadding()
+            .padding(
+              start = 16.dp,
+              end = 16.dp,
+              bottom = if (useNavRail) 20.dp else 90.dp,
+            ),
+      ) { data ->
+        TactileSnackbar(message = data.visuals.message)
+      }
+    }
+  }
+
+  if (state.showFormatGuide) {
+    VoicePackFormatGuideDialog(
+      onExportTemplate = onLaunchTemplateExport,
+      onDismiss = { viewModel.setShowFormatGuide(false) },
+    )
+  }
+
+  state.pendingDeletePack?.let { pack ->
+    DeleteVoicePackDialog(
+      pack = pack,
+      onConfirm = viewModel::confirmDeletePack,
+      onDismiss = viewModel::cancelDeletePack,
+    )
+  }
+}
+
+@Composable
+private fun TabContent(
+  state: VoltChimeUiState,
+  viewModel: VoltChimeViewModel,
+  onLaunchAudioPicker: () -> Unit,
+  onLaunchZipPicker: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  AnimatedContent(
+    targetState = state.selectedTab,
+    transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(140)) },
+    modifier = modifier.fillMaxWidth(),
+    label = "voltchime_tab",
+  ) { tab ->
+    when (tab) {
+      AppTab.MONITOR ->
+        MonitorScreen(
+          state = state,
+          onToggleMonitoring = viewModel::setMonitoringEnabled,
+          onToggleDischarging = viewModel::setAnnounceDischarging,
+          onToggleCharging = viewModel::setAnnounceCharging,
+          onPreviewStep = { step -> viewModel.previewAnnouncement(step) },
+          onClearLog = viewModel::clearRecentEvents,
+          onOpenXiaomiGuide = { viewModel.selectTab(AppTab.SETTINGS) },
+          onDismissXiaomiBanner = viewModel::dismissXiaomiBanner,
+        )
+      AppTab.VOICES ->
+        VoicesScreen(
+          state = state,
+          onSelectMode = viewModel::setOutputMode,
+          onSelectTtsLanguage = viewModel::setTtsLanguage,
+          onChangeSpeechRate = viewModel::setTtsSpeechRate,
+          onChangePitch = viewModel::setTtsPitch,
+          onResetTtsTone = viewModel::resetTtsTone,
+          onOpenTtsSettings = { viewModel.openSystemSettings(SystemSettingsTarget.TTS_ENGINE) },
+          onPreviewTts = { viewModel.previewAnnouncement(80, overrideMode = OutputMode.TTS) },
+          onPickAudioFile = onLaunchAudioPicker,
+          onPreviewAudioFile = {
+            viewModel.previewAnnouncement(80, overrideMode = OutputMode.AUDIO_FILE)
+          },
+          onResetAudioFile = viewModel::resetCustomAudio,
+          onImportVoicePack = onLaunchZipPicker,
+          onOpenFormatGuide = { viewModel.setShowFormatGuide(true) },
+          onSelectPack = viewModel::selectVoicePack,
+          onTogglePackExpanded = viewModel::togglePackExpanded,
+          onPreviewPackStep = { packId, step ->
+            viewModel.previewAnnouncement(
+              level = step,
+              overrideMode = OutputMode.VOICE_PACK,
+              overridePackId = packId,
+            )
+          },
+          onRequestDeletePack = viewModel::requestDeletePack,
+        )
+      AppTab.SETTINGS ->
+        SettingsScreen(
+          state = state,
+          onSelectLanguage = viewModel::setAppLanguage,
+          onToggleMuteDnd = viewModel::setMuteInSilentOrDnd,
+          onToggleAutoStart = viewModel::setAutoStartOnBoot,
+          onSelectAudioChannel = viewModel::setAudioChannel,
+          onOpenSettings = viewModel::openSystemSettings,
+          onRequestNotificationPermission = viewModel::requestNotificationPermissionExplicitly,
+        )
+    }
+  }
+}
+
+@Composable
+private fun TactileSnackbar(message: String) {
+  val t = VoltChimeTheme.tactile
+  val shape = RoundedCornerShape(10.dp)
+  Box(
+    modifier =
+      Modifier.widthIn(max = 520.dp)
+        .fillMaxWidth()
+        .shadow(8.dp, shape, false, t.panelDropShadow, t.panelDropShadow)
+        .clip(shape)
+        .background(t.snackbarSurface)
+        .border(1.dp, t.snackbarBorder, shape)
+        .padding(horizontal = 16.dp, vertical = 12.dp)
+  ) {
+    Text(text = message, style = MaterialTheme.typography.bodyMedium, color = t.snackbarInk)
+  }
+}

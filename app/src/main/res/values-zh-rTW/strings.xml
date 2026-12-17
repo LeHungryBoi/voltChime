@@ -1,0 +1,176 @@
+<resources>
+    <string name="app_name">VoltChime</string>
+    <string name="app_subtitle">10% 電量語音播報器</string>
+
+    <!-- Navigation -->
+    <string name="nav_monitor">監控</string>
+    <string name="nav_voices">語音</string>
+    <string name="nav_settings">設定</string>
+
+    <!-- Monitor Screen -->
+    <string name="monitor_status_active">執行中</string>
+    <string name="monitor_status_standby">待機</string>
+    <string name="monitor_battery_charging">充電中</string>
+    <string name="monitor_battery_discharging">放電中</string>
+    <string name="monitor_battery_full">已充滿</string>
+    <string name="monitor_battery_unknown">讀取中</string>
+    <string name="monitor_label_output">輸出模式</string>
+    <string name="monitor_label_percent_unit">%</string>
+    <string name="monitor_steps_title">10% 刻度條</string>
+    <string name="monitor_steps_hint">點擊任意刻度試聽播報</string>
+    <string name="monitor_step_cd">試聽百分之 %1$d 電量播報</string>
+    <string name="monitor_controls_title">監控開關</string>
+    <string name="monitor_master_title">被動電量監控</string>
+    <string name="monitor_master_desc">透過系統廣播靜默監聽，不輪詢耗電</string>
+    <string name="monitor_discharge_title">放電時播報</string>
+    <string name="monitor_discharge_desc">電量降至 90%、80%、… 10% 時觸發</string>
+    <string name="monitor_charge_title">充電時播報</string>
+    <string name="monitor_charge_desc">電量升至 10%、20%、… 100% 時觸發</string>
+    <string name="monitor_test_button">立即測試 %1$d%%</string>
+    <string name="monitor_silent_note">目前處於靜音或勿擾模式 — 自動播報將會略過，手動試聽仍會播放。</string>
+    <string name="monitor_log_title">最近紀錄</string>
+    <string name="monitor_log_clear">清除</string>
+    <string name="monitor_log_empty">尚無播報紀錄。開啟監控或點擊上方任意 10% 刻度即可測試。</string>
+    <string name="monitor_log_entry_preview">試聽</string>
+    <string name="monitor_log_entry_auto">自動</string>
+    <string name="monitor_log_entry_fallback">回退 TTS</string>
+    <string name="monitor_log_entry_muted">已靜音（靜音/勿擾）</string>
+    <string name="monitor_xiaomi_banner_title">偵測到小米 / 澎湃 OS</string>
+    <string name="monitor_xiaomi_banner_desc">請開啟「自啟動」並將省電策略設為「無限制」，避免背景播報遭系統停止。</string>
+    <string name="monitor_xiaomi_banner_action">開啟指南</string>
+    <string name="monitor_xiaomi_banner_dismiss_cd">關閉小米提示</string>
+
+    <!-- Mode labels -->
+    <string name="mode_tts">系統 TTS</string>
+    <string name="mode_audio_file">音訊檔案</string>
+    <string name="mode_voice_pack">語音包</string>
+    <string name="mode_tts_short_en">TTS · 英文</string>
+    <string name="mode_tts_short_ja">TTS · 日文</string>
+    <string name="mode_audio_file_short">提示音 / 檔案</string>
+    <string name="mode_pack_none_short">未選語音包 (TTS)</string>
+    <string name="mode_pack_short">語音包 · %1$s</string>
+
+    <!-- Voices Screen -->
+    <string name="voices_mode_title">語音輸出方式</string>
+    <string name="voices_tts_title">系統文字轉語音 (TTS)</string>
+    <string name="voices_tts_language_label">播報語言</string>
+    <string name="voices_tts_lang_en">English (英文)</string>
+    <string name="voices_tts_lang_ja">日本語 (日文)</string>
+    <string name="voices_tts_rate_label">語速</string>
+    <string name="voices_tts_pitch_label">音調</string>
+    <string name="voices_tts_sample_label">範例語句 (80%)</string>
+    <string name="voices_tts_missing_title">尚未安裝該語言資料</string>
+    <string name="voices_tts_missing_desc">目前系統 TTS 引擎缺少所選語言資料。請前往 Android 文字轉語音設定下載或切換引擎。</string>
+    <string name="voices_tts_open_settings">TTS 設定</string>
+    <string name="voices_tts_preview">試聽語音</string>
+    <string name="voices_tts_reset">重設參數</string>
+
+    <string name="voices_file_title">預設音訊檔案</string>
+    <string name="voices_file_desc">每次觸發 10% 整點時播放指定的單一音訊，或使用內建提示音。</string>
+    <string name="voices_file_current_label">目前音訊</string>
+    <string name="voices_file_builtin">內建硬體提示音</string>
+    <string name="voices_file_pick">選擇音訊檔案</string>
+    <string name="voices_file_preview">試聽</string>
+    <string name="voices_file_reset">還原內建提示音</string>
+
+    <string name="voices_pack_title">已匯入語音包</string>
+    <string name="voices_pack_desc">匯入包含 manifest.json 與整點音訊（10.mp3–100.mp3）的 .zip 壓縮檔。缺少的電量會自動回退至系統 TTS。</string>
+    <string name="voices_pack_import">匯入 .ZIP 語音包</string>
+    <string name="voices_pack_importing">匯入中…</string>
+    <string name="voices_pack_guide">格式說明</string>
+    <string name="voices_pack_empty_title">尚未匯入語音包</string>
+    <string name="voices_pack_empty_desc">點擊「匯入 .ZIP 語音包」載入自訂語音，或開啟「格式說明」匯出範例範本。</string>
+    <string name="voices_pack_active_badge">使用中</string>
+    <string name="voices_pack_coverage">%1$d / 10 個音訊</string>
+    <string name="voices_pack_meta">v%1$s · %2$s · %3$s</string>
+    <string name="voices_pack_unknown_author">未知作者</string>
+    <string name="voices_pack_expand_cd">展開或收合 %1$s 的音訊清單</string>
+    <string name="voices_pack_delete_cd">刪除語音包 %1$s</string>
+    <string name="voices_pack_clips_hint">點擊刻度試聽。橘色指示燈 = 自訂音訊，灰色 = 回退 TTS。</string>
+    <string name="voices_pack_clip_custom">音訊</string>
+    <string name="voices_pack_clip_tts">TTS</string>
+    <string name="voices_pack_charging_variants">+%1$d 個充電專用音訊</string>
+    <string name="voices_pack_delete_title">刪除語音包？</string>
+    <string name="voices_pack_delete_message">確定要移除「%1$s」及其已解壓縮的音訊檔案嗎？</string>
+    <string name="voices_pack_delete_confirm">刪除</string>
+    <string name="voices_pack_delete_cancel">取消</string>
+
+    <!-- Voice Pack Guide Dialog -->
+    <string name="guide_title">語音包格式說明</string>
+    <string name="guide_intro">建立資料夾並放入 manifest.json 與音訊檔案，壓縮為 .zip 後即可匯入。支援格式：MP3、WAV、OGG、M4A、FLAC、AAC。</string>
+    <string name="guide_layout_label">資料夾結構</string>
+    <string name="guide_manifest_label">manifest.json 範例</string>
+    <string name="guide_rules">• 檔案命名為 10.mp3 至 100.mp3（可選 0.mp3）。\n• 可選充電專用音訊：80_charging.mp3 或 charging/80.mp3。\n• 若壓縮檔內多包了一層資料夾，會自動解包辨識。\n• 缺少的電量會自動回退至系統 TTS 播報。</string>
+    <string name="guide_export_template">匯出範本 .ZIP</string>
+    <string name="guide_close">關閉</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_language_title">應用程式介面語言</string>
+    <string name="settings_language_desc">僅支援英文、簡體中文與繁體中文。</string>
+    <string name="settings_audio_title">音訊與啟動</string>
+    <string name="settings_mute_dnd_title">靜音 / 勿擾時靜音</string>
+    <string name="settings_mute_dnd_desc">手機處於靜音、震動或勿擾模式時略過自動播報</string>
+    <string name="settings_boot_title">開機自動啟動</string>
+    <string name="settings_boot_desc">裝置重新啟動後自動恢復被動電量監控</string>
+    <string name="settings_channel_label">音訊輸出通道</string>
+    <string name="settings_channel_media">媒體</string>
+    <string name="settings_channel_notification">通知</string>
+
+    <string name="settings_xiaomi_title">小米 / 澎湃 OS 相容設定</string>
+    <string name="settings_xiaomi_detected">已偵測</string>
+    <string name="settings_xiaomi_generic">MIUI / HyperOS</string>
+    <string name="settings_xiaomi_desc">小米系統會嚴格限制背景程序。請完成以下設定以確保 10% 播報穩定。非小米裝置將自動前往應用程式資訊頁。</string>
+    <string name="settings_xiaomi_autostart_title">1. 開啟自啟動</string>
+    <string name="settings_xiaomi_autostart_desc">允許 VoltChime 開機啟動並避免遭系統回收</string>
+    <string name="settings_xiaomi_battery_title">2. 省電策略 → 無限制</string>
+    <string name="settings_xiaomi_battery_desc">防止 MIUI / 澎湃 OS 省電策略凍結監聽服務</string>
+    <string name="settings_xiaomi_notif_title">3. 通知與鎖定畫面</string>
+    <string name="settings_xiaomi_notif_desc">保持靜默常駐通知開啟，確保系統保留前景服務</string>
+    <string name="settings_xiaomi_tts_title">4. 系統 TTS 引擎</string>
+    <string name="settings_xiaomi_tts_desc">確認已選擇支援英文/日文的語音引擎（例如 Google 語音服務）</string>
+    <string name="settings_xiaomi_recents_title">5. 在最近使用程式中鎖定（選用）</string>
+    <string name="settings_xiaomi_recents_desc">開啟多工畫面，長按 VoltChime 卡片並點擊鎖頭圖示，避免一鍵清除將其關閉。</string>
+    <string name="settings_open">開啟</string>
+
+    <string name="settings_about_title">版本與權限</string>
+    <string name="settings_about_version">版本號</string>
+    <string name="settings_about_build">建置編號</string>
+    <string name="settings_about_storage">語音包空間</string>
+    <string name="settings_about_notif_perm">通知權限</string>
+    <string name="settings_perm_granted">已授權</string>
+    <string name="settings_perm_needed">未授權</string>
+    <string name="settings_perm_grant">授權</string>
+
+    <!-- Foreground Service Notification -->
+    <string name="notif_channel_name">電量監控服務</string>
+    <string name="notif_channel_desc">被動監聽 10% 電量變化時顯示的靜默常駐通知。</string>
+    <string name="notif_title">VoltChime 監控中 · %1$d%%</string>
+    <string name="notif_text_discharge_only">放電 10%% 整點 · %1$s</string>
+    <string name="notif_text_charge_only">充電 10%% 整點 · %1$s</string>
+    <string name="notif_text_both">充放電皆播報 · %1$s</string>
+    <string name="notif_text_none">充放電播報皆已暫停 · %1$s</string>
+    <string name="notif_action_stop">停止</string>
+
+    <!-- Feedback Messages -->
+    <string name="msg_monitor_started">已開啟電量監控。</string>
+    <string name="msg_monitor_stopped">已停止電量監控。</string>
+    <string name="msg_monitor_start_failed">無法啟動背景服務，請檢查通知或省電設定。</string>
+    <string name="msg_notif_permission_hint">通知權限遭拒絕。監控可能仍會執行，但 Android 需要此權限以顯示常駐狀態。</string>
+    <string name="msg_audio_saved">已儲存自訂音訊：%1$s</string>
+    <string name="msg_audio_failed">無法讀取該音訊檔案。</string>
+    <string name="msg_audio_reset">已還原內建硬體提示音。</string>
+    <string name="msg_pack_imported">已匯入語音包「%1$s」（%2$d/10 個音訊）。</string>
+    <string name="msg_pack_deleted">已刪除語音包「%1$s」。</string>
+    <string name="msg_pack_import_failed">匯入失敗：%1$s</string>
+    <string name="msg_pack_err_invalid_zip">所選檔案不是有效的 ZIP 壓縮檔。</string>
+    <string name="msg_pack_err_no_manifest">壓縮檔中缺少 manifest.json 檔案。</string>
+    <string name="msg_pack_err_bad_manifest">manifest.json 格式無效或缺少名稱欄位。</string>
+    <string name="msg_pack_err_unsafe_path">已攔截壓縮檔中的不安全檔案路徑。</string>
+    <string name="msg_pack_err_too_large">語音包超過 50 MB 或 120 個檔案的安全限制。</string>
+    <string name="msg_pack_err_no_audio">壓縮檔中找不到支援的音訊檔案。</string>
+    <string name="msg_template_exported">已匯出語音包範例範本 ZIP。</string>
+    <string name="msg_template_failed">無法匯出範本 ZIP。</string>
+    <string name="msg_settings_fallback">已開啟應用程式資訊頁（目前系統不支援直達頁面）。</string>
+    <string name="msg_settings_unavailable">無法開啟系統設定頁面。</string>
+    <string name="msg_tts_not_ready">系統 TTS 仍在初始化或目前裝置無法使用。</string>
+</resources>

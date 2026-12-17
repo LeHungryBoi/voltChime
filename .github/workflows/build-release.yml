@@ -1,0 +1,92 @@
+name: Build and Release Debug APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: build-release-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Assemble Debug APK & Publish Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle & build cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.3.1
+          cache-read-only: false
+
+      - name: Restore cached debug keystore
+        uses: actions/cache@v4
+        with:
+          path: debug.keystore
+          key: voltchime-debug-keystore-v1
+
+      - name: Ensure debug keystore and .env.example exist
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          if [ ! -f .env.example ]; then
+            touch .env.example
+          fi
+
+      - name: Build debug APK (v1.0.${{ github.run_number }})
+        env:
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            GRADLE_CMD=./gradlew
+          else
+            GRADLE_CMD=gradle
+          fi
+          "$GRADLE_CMD" :app:assembleDebug \
+            --build-cache \
+            --parallel \
+            --no-daemon \
+            -PbuildRunNumber="${GITHUB_RUN_NUMBER}"
+
+      - name: Prepare versioned APK artifact
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk \
+            "dist/VoltChime-v1.0.${GITHUB_RUN_NUMBER}-debug.apk"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v1.0.${GITHUB_RUN_NUMBER}"
+          APK="dist/VoltChime-${TAG}-debug.apk"
+          gh release create "$TAG" "$APK" \
+            --title "VoltChime ${TAG}" \
+            --notes "Automated debug-signed build #${GITHUB_RUN_NUMBER} from commit \`${GITHUB_SHA}\`." \
+            --prerelease=false
