@@ -16,6 +16,7 @@ import com.example.domain.AppLanguage
 import com.example.domain.AppSettings
 import com.example.domain.AppTab
 import com.example.domain.AudioChannel
+import com.example.domain.BatteryOptimizationStatus
 import com.example.domain.BatterySnapshot
 import com.example.domain.OutputMode
 import com.example.domain.ThemeMode
@@ -24,6 +25,7 @@ import com.example.domain.TtsLanguage
 import com.example.domain.VoicePack
 import com.example.domain.VoicePackImportError
 import com.example.domain.VoicePackImportResult
+import com.example.domain.XiaomiSetupStatus
 import com.example.platform.BatteryReader
 import com.example.platform.LocaleController
 import com.example.platform.SettingsLaunchResult
@@ -53,6 +55,7 @@ data class VoltChimeUiState(
   val isSilentOrDnd: Boolean = false,
   val isXiaomiDevice: Boolean = XiaomiCompatHelper.isXiaomiDevice(),
   val hasNotificationPermission: Boolean = true,
+  val setupStatus: XiaomiSetupStatus = XiaomiSetupStatus(),
   val expandedPackId: String? = null,
   val pendingDeletePack: VoicePack? = null,
   val showFormatGuide: Boolean = false,
@@ -88,7 +91,9 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
   private val expandedPackId = MutableStateFlow<String?>(null)
   private val pendingDeletePack = MutableStateFlow<VoicePack?>(null)
   private val showFormatGuide = MutableStateFlow(false)
+  private val liveSetupChecks = MutableStateFlow(readLiveSetupChecks())
   private var pendingStartAfterPermission = false
+  private var pendingTtsRebind = false
 
   private val _events = MutableSharedFlow<VoltChimeUiEvent>(extraBufferCapacity = 8)
   val events: SharedFlow<VoltChimeUiEvent> = _events.asSharedFlow()
@@ -105,7 +110,9 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
   private val dialogUi =
-    combine(pendingDeletePack, showFormatGuide) { deletePack, guide -> deletePack to guide }
+    combine(pendingDeletePack, showFormatGuide, liveSetupChecks) { deletePack, guide, checks ->
+      OverlayTuple(deletePack, guide, checks)
+    }
 
   val uiState: StateFlow<VoltChimeUiState> =
     combine(
@@ -118,7 +125,7 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
         CoreTuple(settings, battery, log, packs, ttsAvail)
       }
       .combine(ephemeralUi) { core, eph -> core to eph }
-      .combine(dialogUi) { (core, eph), (deletePack, guide) ->
+      .combine(dialogUi) { (core, eph), overlay ->
         VoltChimeUiState(
           selectedTab = eph.tab,
           settings = core.settings,
@@ -129,9 +136,18 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
           isImportingPack = eph.importing,
           isSilentOrDnd = eph.silent,
           hasNotificationPermission = eph.notifPerm,
+          setupStatus =
+            XiaomiSetupStatus(
+              batteryOptimization = overlay.checks.batteryOptimization,
+              notificationsEnabled = overlay.checks.notificationsEnabled,
+              ttsAvailability = core.ttsAvail,
+              autostartConfirmed = core.settings.xiaomiAutostartConfirmed,
+              recentsConfirmed = core.settings.xiaomiRecentsConfirmed,
+              lastCheckedAtMs = overlay.checks.checkedAtMs,
+            ),
           expandedPackId = eph.expanded,
-          pendingDeletePack = deletePack,
-          showFormatGuide = guide,
+          pendingDeletePack = overlay.deletePack,
+          showFormatGuide = overlay.guide,
         )
       }
       .stateIn(
@@ -156,12 +172,25 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
     refreshDeviceStatus()
   }
 
-  fun refreshDeviceStatus() {
+  fun refreshDeviceStatus(fromResume: Boolean = false) {
     val reading = BatteryReader.readCurrent(app)
     container.batteryStateBus.updateBattery(reading.level, reading.isCharging, reading.isFull)
     isSilentOrDnd.value = container.announcementCoordinator.isSilentOrDndActive()
     hasNotificationPermission.value = checkNotificationPermission()
-    container.announcementCoordinator.warmUpAndCheck(uiState.value.settings.ttsLanguage)
+    liveSetupChecks.value = readLiveSetupChecks()
+    val currentLang = uiState.value.settings.ttsLanguage
+    val currentTts = container.announcementCoordinator.ttsAvailability.value
+    if (
+      pendingTtsRebind ||
+        (fromResume &&
+          (currentTts == TtsAvailability.MISSING_DATA ||
+            currentTts == TtsAvailability.UNAVAILABLE))
+    ) {
+      pendingTtsRebind = false
+      container.announcementCoordinator.rebindAndCheck(currentLang)
+    } else {
+      container.announcementCoordinator.warmUpAndCheck(currentLang)
+    }
   }
 
   fun setMonitoringEnabled(enabled: Boolean) {
@@ -184,6 +213,7 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
 
   fun onNotificationPermissionResult(granted: Boolean) {
     hasNotificationPermission.value = granted || checkNotificationPermission()
+    liveSetupChecks.value = readLiveSetupChecks()
     if (!granted) {
       _events.tryEmit(VoltChimeUiEvent.ShowMessage(R.string.msg_notif_permission_hint))
     }
@@ -270,6 +300,14 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
 
   fun dismissXiaomiBanner() {
     viewModelScope.launch { container.settingsRepository.dismissXiaomiBanner() }
+  }
+
+  fun setXiaomiAutostartConfirmed(confirmed: Boolean) {
+    viewModelScope.launch { container.settingsRepository.setXiaomiAutostartConfirmed(confirmed) }
+  }
+
+  fun setXiaomiRecentsConfirmed(confirmed: Boolean) {
+    viewModelScope.launch { container.settingsRepository.setXiaomiRecentsConfirmed(confirmed) }
   }
 
   fun onCustomAudioPicked(uri: Uri) {
@@ -404,14 +442,28 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
   }
 
   fun openSystemSettings(target: SystemSettingsTarget) {
+    if (target == SystemSettingsTarget.TTS_ENGINE) {
+      pendingTtsRebind = true
+    }
     when (XiaomiCompatHelper.openTarget(app, target)) {
       SettingsLaunchResult.OPENED_DIRECT -> Unit
       SettingsLaunchResult.OPENED_FALLBACK ->
         _events.tryEmit(VoltChimeUiEvent.ShowMessage(R.string.msg_settings_fallback))
-      SettingsLaunchResult.FAILED ->
+      SettingsLaunchResult.FAILED -> {
+        if (target == SystemSettingsTarget.TTS_ENGINE) pendingTtsRebind = false
         _events.tryEmit(VoltChimeUiEvent.ShowMessage(R.string.msg_settings_unavailable))
+      }
     }
   }
+
+  private fun readLiveSetupChecks(): LiveSetupChecks =
+    LiveSetupChecks(
+      batteryOptimization = XiaomiCompatHelper.checkBatteryOptimization(app),
+      notificationsEnabled =
+        checkNotificationPermission() &&
+          XiaomiCompatHelper.areNotificationsActive(app, BatteryMonitorService.CHANNEL_ID),
+      checkedAtMs = System.currentTimeMillis(),
+    )
 
   private fun checkNotificationPermission(): Boolean {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
@@ -444,5 +496,17 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
     val silent: Boolean,
     val notifPerm: Boolean,
     val expanded: String?,
+  )
+
+  private data class LiveSetupChecks(
+    val batteryOptimization: BatteryOptimizationStatus,
+    val notificationsEnabled: Boolean,
+    val checkedAtMs: Long,
+  )
+
+  private data class OverlayTuple(
+    val deletePack: VoicePack?,
+    val guide: Boolean,
+    val checks: LiveSetupChecks,
   )
 }

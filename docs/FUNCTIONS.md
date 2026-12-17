@@ -21,6 +21,7 @@ All colors come from `VoltChimeTheme.tactile` (`ui/theme/Theme.kt` & `Color.kt`,
 | `TactileBadge` | Compact bordered readout pill with optional LED dot. | `text`, `ledColor`, `backgroundColor`, `borderColor`, `textColor` |
 | `TactileButton` | Pressable 3D keycap with spring press travel, ripple, and ≥48 dp height. | `text`, `onClick`, `variant` (`PRIMARY`, `SECONDARY`, `DANGER`), `leadingIcon`, `enabled`, `compact` |
 | `TactileSwitch` | 3D rocker toggle inside recessed track with glowing LED pip on sliding thumb (≥48 dp touch target). | `checked`, `onCheckedChange`, `enabled`, `activeLedColor` |
+| `TactileCheckbox` | 3D square checkbox for manual checklist steps (≥48 dp touch target). | `checked`, `onCheckedChange`, `contentDescription`, `modifier` |
 | `TactileSegmentedControl<T>` | Recessed track with raised beveled keycap on the active choice. | `options: List<Pair<T, String>>`, `selected`, `onSelect` |
 | `TactileSettingRow` | Title + subtitle column paired with a trailing switch, button, or badge. | `title`, `description`, `trailing` |
 | `TactileFormatters` | `formatBytes(bytes: Long)` → `"12.4 KB"`, `formatClock(timestampMs: Long)` → `"14:20:05"`. | — |
@@ -42,7 +43,8 @@ All colors come from `VoltChimeTheme.tactile` (`ui/theme/Theme.kt` & `Color.kt`,
 | `VoicesScreen` | `ui/screens/VoicesScreen.kt` | `output_mode_segmented`, `tts_language_segmented`, `tts_missing_open_settings`, `slider_tts_rate`, `slider_tts_pitch`, `preview_tts_button`, `reset_tts_button`, `pick_audio_file_button`, `preview_audio_file_button`, `reset_audio_file_button`, `import_voice_pack_button`, `open_format_guide_button`, `voice_pack_card_<id>`, `expand_pack_<id>`, `delete_pack_<id>`. |
 | `VoicePackFormatGuideDialog` | `ui/screens/VoicePackDialogs.kt` | `export_template_button`, `close_guide_button`. |
 | `DeleteVoicePackDialog` | `ui/screens/VoicePackDialogs.kt` | `confirm_delete_pack_button`, `cancel_delete_pack_button`. |
-| `SettingsScreen` | `ui/screens/SettingsScreen.kt` | `app_language_segmented`, `theme_mode_segmented`, `switch_mute_dnd`, `switch_auto_boot`, `audio_channel_segmented`, `xiaomi_autostart_button`, `xiaomi_battery_button`, `xiaomi_notif_button`, `xiaomi_tts_button`, `grant_notif_perm_button`. |
+| `SettingsScreen` | `ui/screens/SettingsScreen.kt` | `app_language_segmented`, `theme_mode_segmented`, `switch_mute_dnd`, `switch_auto_boot`, `audio_channel_segmented`, `grant_notif_perm_button` (embeds `XiaomiSetupPanel`). |
+| `XiaomiSetupPanel` | `ui/components/XiaomiSetupPanel.kt` | `xiaomi_setup_panel`, `xiaomi_summary_bar`, `checkbox_xiaomi_autostart`, `xiaomi_autostart_button`, `xiaomi_battery_button`, `xiaomi_notif_button`, `xiaomi_tts_button`, `checkbox_xiaomi_recents`. |
 
 ## 4. ViewModel Contract (`viewmodel/VoltChimeViewModel.kt`)
 
@@ -53,12 +55,12 @@ All colors come from `VoltChimeTheme.tactile` (`ui/theme/Theme.kt` & `Color.kt`,
 - `recentEvents: List<AnnouncementEvent>` (newest-first, capped at 25)
 - `voicePacks: List<VoicePack>` & computed `activeVoicePack`, `totalPackStorageBytes`
 - `ttsAvailability: TtsAvailability` (`CHECKING`, `AVAILABLE`, `MISSING_DATA`, `UNAVAILABLE`)
-- `isImportingPack`, `isSilentOrDnd`, `isXiaomiDevice`, `hasNotificationPermission`
+- `isImportingPack`, `isSilentOrDnd`, `isXiaomiDevice`, `hasNotificationPermission`, `setupStatus: XiaomiSetupStatus`
 - `expandedPackId`, `pendingDeletePack`, `showFormatGuide`
 
 ### Actions
-- Navigation & lifecycle: `selectTab(tab)`, `refreshDeviceStatus()`
-- Monitoring: `setMonitoringEnabled(enabled)`, `onNotificationPermissionResult(granted)`, `requestNotificationPermissionExplicitly()`, `setAnnounceDischarging(enabled)`, `setAnnounceCharging(enabled)`, `clearRecentEvents()`, `dismissXiaomiBanner()`
+- Navigation & lifecycle: `selectTab(tab)`, `refreshDeviceStatus(fromResume = false)`
+- Monitoring: `setMonitoringEnabled(enabled)`, `onNotificationPermissionResult(granted)`, `requestNotificationPermissionExplicitly()`, `setAnnounceDischarging(enabled)`, `setAnnounceCharging(enabled)`, `clearRecentEvents()`, `dismissXiaomiBanner()`, `setXiaomiAutostartConfirmed(confirmed)`, `setXiaomiRecentsConfirmed(confirmed)`
 - Output & TTS: `setOutputMode(mode)`, `setTtsLanguage(language)`, `setTtsSpeechRate(rate)`, `setTtsPitch(pitch)`, `resetTtsTone()`, `previewAnnouncement(level, overrideMode?, overridePackId?)`
 - Single audio file: `onCustomAudioPicked(uri)`, `resetCustomAudio()`
 - Voice packs: `onVoicePackZipPicked(uri)`, `selectVoicePack(packId)`, `togglePackExpanded(packId)`, `requestDeletePack(pack)`, `cancelDeletePack()`, `confirmDeletePack()`, `setShowFormatGuide(visible)`, `onExportTemplateUri(uri)`
@@ -73,12 +75,13 @@ All colors come from `VoltChimeTheme.tactile` (`ui/theme/Theme.kt` & `Color.kt`,
 
 - **`BatteryTriggerEvaluator.shouldAnnounce(previousLevel, currentLevel, announceDischarging, announceCharging, lastAnnouncedLevel)`**: Pure check for crossing into a new multiple of 10 in an enabled direction.
 - **`BatteryTriggerEvaluator.computePercent(rawLevel, rawScale)` / `nearestPreviewStep(currentLevel)`**: Battery math helpers.
-- **`TtsLanguage.buildPhrase(level, isCharging)`**: Returns English or Japanese spoken text.
+- **`TtsLanguage.buildPhrase(level, isCharging)`**: Returns English (spelling numbers as words, e.g. "eighty", without numerals) or Japanese spoken text.
+- **`Int.toEnglishWords()`**: Converts a 0..100 battery level into spelled-out English words.
 - **`VoicePack.resolveClipPath(level, isCharging)`**: Returns charging clip if present & charging, else standard clip, else `null` (triggering TTS fallback).
 - **`VoicePackRepository`**: `refresh()`, `findByIdSync(packId)`, `importZip(uri)`, `deletePack(packId)`, `exportStarterTemplate(uri)`. Exposes `SAMPLE_MANIFEST_JSON` and `SAMPLE_LAYOUT_TREE`.
 - **`CustomAudioStore`**: `getActiveCustomFile()`, `saveFromUri(uri)`, `clearCustomFile()`.
 - **`SettingsRepository`**: `settings: Flow<AppSettings>` and typed `set*` suspend mutators.
-- **`AnnouncementCoordinator`**: `warmUpAndCheck(language)`, `isSilentOrDndActive()`, `announce(level, isCharging, settings, isPreview, overridePackId?, overrideMode?)`, `stopCurrentPlayback()`.
+- **`AnnouncementCoordinator`**: `warmUpAndCheck(language)`, `rebindAndCheck(language)`, `isSilentOrDndActive()`, `announce(level, isCharging, settings, isPreview, overridePackId?, overrideMode?)`, `stopCurrentPlayback()`.
 - **`BatteryMonitorService`**: `ensureNotificationChannel(context)`, `start(context): Boolean`, `stop(context)`.
-- **`XiaomiCompatHelper`**: `isXiaomiDevice(): Boolean`, `openTarget(context, target): SettingsLaunchResult`.
+- **`XiaomiCompatHelper`**: `isXiaomiDevice(): Boolean`, `checkBatteryOptimization(context): BatteryOptimizationStatus`, `areNotificationsActive(context, channelId): Boolean`, `openTarget(context, target): SettingsLaunchResult`.
 - **`LocaleController`**: `applyLanguage(context, language): Boolean`, `wrapContextForSavedLocale(base)`, `wrapContext(base, language)`.

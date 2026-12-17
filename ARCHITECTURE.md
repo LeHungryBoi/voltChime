@@ -45,7 +45,7 @@ The codebase strictly separates **what the user sees** (UI) from **how the app t
 ### 2. Audio & Voice Output Pipeline
 - A single `AnnouncementCoordinator` handles playback, requests transient audio focus (briefly ducking music rather than stopping it), and skips **automatic** alerts when the phone is muted/vibrating/in Do Not Disturb (if that toggle is enabled). Manual previews always play so users can test immediately.
 - Three output modes are supported:
-  - **System TTS (Default)**: Uses Android's built-in Text-to-Speech engine in **English** or **Japanese**, with adjustable speech rate and pitch, plus availability checks when voice data is missing.
+  - **System TTS (Default)**: Uses Android's built-in Text-to-Speech engine in **English** (spelling out percentage numbers as words, e.g. "eighty", without numerals) or **Japanese**, with adjustable speech rate and pitch, plus availability checks when voice data is missing.
   - **Audio File**: Plays a single user-picked audio file copied into private app storage, defaulting to a bundled synthesized hardware chime (`chime_default.wav`).
   - **Voice Pack**: Plays the matching clip from the active imported `.zip` pack (checking charging-specific variants first when charging). Whenever a pack or clip is missing for a percentage, it automatically falls back to **System TTS**.
 
@@ -61,7 +61,8 @@ The codebase strictly separates **what the user sees** (UI) from **how the app t
 
 ### 5. Localization & Xiaomi / HyperOS Support
 - The interface strictly supports **English**, **Simplified Chinese (`zh-CN`)**, and **Traditional Chinese (`zh-TW`)**, enforced via `locales_config.xml` and Gradle `localeFilters` (no other language bundles are packaged).
-- On Xiaomi, Redmi, and POCO devices (MIUI / HyperOS), the app surfaces a guided checklist with direct shortcuts to Autostart, Battery Saver, Notifications, and System TTS settings (each falling back safely to Android App Info when a vendor screen is unavailable).
+- On Xiaomi, Redmi, and POCO devices (MIUI / HyperOS), the app surfaces a guided 5-step checklist with direct shortcuts to Autostart, Battery Saver, Notifications, and System TTS settings (each falling back safely to Android App Info when a vendor screen is unavailable).
+- Every time the user returns to the app (`ON_RESUME`), it automatically re-verifies the three settings exposed by public Android APIs (battery optimization via `PowerManager`/`ActivityManager` with zero permissions, notifications + channel importance, and TTS voice availability—rebinding the TTS engine if returning from TTS settings). Because HyperOS does not expose a reliable public API for **Autostart** or **Lock in Recents**, those two steps use persisted manual checkboxes instead of unreliable hidden-API guesses. Once core items are satisfied, the Monitor tab banner hides automatically.
 
 ### 6. Automated Builds & Release Retention (GitHub Actions)
 - **Build & Release (`build-release.yml`)**: Runs on pushes to `main`/`master` (and manual trigger). Uses Gradle's official setup action and `--build-cache`, sets `versionCode` and `versionName` (`1.0.<run_number>`) from the workflow run number, restores/generates a standard debug keystore (no user-managed signing secrets required), ensures `.env.example` exists when checked out cleanly, assembles the debug APK, and publishes a GitHub Release.

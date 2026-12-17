@@ -1,11 +1,16 @@
 package com.example.platform
 
+import android.app.ActivityManager
+import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
+import androidx.core.app.NotificationManagerCompat
+import com.example.domain.BatteryOptimizationStatus
 import java.util.Locale
 
 enum class SettingsLaunchResult {
@@ -32,6 +37,41 @@ object XiaomiCompatHelper {
     val brand = Build.BRAND.orEmpty().lowercase(Locale.ROOT)
     val manufacturer = Build.MANUFACTURER.orEmpty().lowercase(Locale.ROOT)
     return brand in XIAOMI_BRANDS || manufacturer in XIAOMI_BRANDS
+  }
+
+  /**
+   * Reads Android's public Doze exemption and background restriction flags (no permission needed).
+   * Note: Some HyperOS builds track their own Battery Saver tier separately from PowerManager.
+   */
+  fun checkBatteryOptimization(context: Context): BatteryOptimizationStatus {
+    val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+    val ignoring =
+      runCatching { powerManager?.isIgnoringBatteryOptimizations(context.packageName) == true }
+        .getOrDefault(false)
+    if (ignoring) return BatteryOptimizationStatus.UNRESTRICTED
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+      val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+      val restricted =
+        runCatching { activityManager?.isBackgroundRestricted == true }.getOrDefault(false)
+      if (restricted) return BatteryOptimizationStatus.RESTRICTED
+    }
+    return BatteryOptimizationStatus.OPTIMIZED
+  }
+
+  /**
+   * Returns true only when app notifications are enabled AND the monitor channel is not muted/blocked.
+   */
+  fun areNotificationsActive(context: Context, channelId: String): Boolean {
+    if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+      val channel = manager?.getNotificationChannel(channelId)
+      if (channel != null && channel.importance == NotificationManager.IMPORTANCE_NONE) {
+        return false
+      }
+    }
+    return true
   }
 
   fun openTarget(context: Context, target: SystemSettingsTarget): SettingsLaunchResult {

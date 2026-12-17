@@ -29,6 +29,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -618,6 +620,60 @@ fun TactileSettingRow(
       Text(text = description, style = MaterialTheme.typography.bodySmall, color = t.inkMuted)
     }
     trailing()
+  }
+}
+
+/**
+ * Physical 3D square checkbox for manual checklist steps (e.g., unverifiable OEM settings).
+ * Places minimumInteractiveComponentSize() before .size() and .clickable for a full 48dp target.
+ */
+@Composable
+fun TactileCheckbox(
+  checked: Boolean,
+  onCheckedChange: (Boolean) -> Unit,
+  contentDescription: String,
+  modifier: Modifier = Modifier,
+) {
+  val t = VoltChimeTheme.tactile
+  val shape = RoundedCornerShape(7.dp)
+  val fill by
+    animateColorAsState(
+      targetValue = if (checked) t.ledEmerald else t.wellFill,
+      label = "checkbox_fill",
+    )
+  val border by
+    animateColorAsState(
+      targetValue = if (checked) t.ledEmerald else t.wellBorder,
+      label = "checkbox_border",
+    )
+
+  Box(
+    modifier =
+      modifier
+        .minimumInteractiveComponentSize()
+        .size(28.dp)
+        .shadow(if (checked) 2.dp else 0.dp, shape, false, t.panelDropShadow, t.panelDropShadow)
+        .clip(shape)
+        .background(fill)
+        .border(1.25.dp, border, shape)
+        .clickable(role = Role.Checkbox) { onCheckedChange(!checked) },
+    contentAlignment = Alignment.Center,
+  ) {
+    if (checked) {
+      Icon(
+        imageVector = Icons.Filled.Check,
+        contentDescription = contentDescription,
+        tint = t.inkOnAccent,
+        modifier = Modifier.size(18.dp),
+      )
+    } else {
+      Icon(
+        imageVector = Icons.Filled.Check,
+        contentDescription = contentDescription,
+        tint = Color.Transparent,
+        modifier = Modifier.size(18.dp),
+      )
+    }
   }
 }
 

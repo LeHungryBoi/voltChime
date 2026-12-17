@@ -79,7 +79,11 @@ fun MonitorScreen(
     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),
   ) {
-    if (state.isXiaomiDevice && !state.settings.xiaomiBannerDismissed) {
+    if (
+      state.isXiaomiDevice &&
+        !state.settings.xiaomiBannerDismissed &&
+        !state.setupStatus.isCoreSetupComplete
+    ) {
       item(key = "xiaomi_banner") {
         XiaomiNoticeBanner(onOpenGuide = onOpenXiaomiGuide, onDismiss = onDismissXiaomiBanner)
       }

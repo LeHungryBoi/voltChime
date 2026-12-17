@@ -73,6 +73,27 @@ class AnnouncementCoordinator(
     }
   }
 
+  /**
+   * Tears down and recreates the TextToSpeech binding so engine swaps or newly downloaded
+   * language packs chosen in Android TTS settings are detected immediately on return.
+   */
+  fun rebindAndCheck(language: TtsLanguage) {
+    lastCheckedLanguage = language
+    synchronized(lock) {
+      runCatching { tts?.stop() }
+      runCatching { tts?.shutdown() }
+      tts = null
+      ttsReady = false
+      ttsFailed = false
+      ttsInitializing = false
+      pendingTtsTasks.clear()
+    }
+    _ttsAvailability.value = TtsAvailability.CHECKING
+    ensureTtsInitialized {
+      _ttsAvailability.value = queryLanguageAvailability(lastCheckedLanguage)
+    }
+  }
+
   fun isSilentOrDndActive(): Boolean {
     val ringerMuted = audioManager.ringerMode != AudioManager.RINGER_MODE_NORMAL
     val dndActive =

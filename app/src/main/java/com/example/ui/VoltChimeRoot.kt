@@ -205,6 +205,8 @@ private fun TabContent(
           onToggleAutoStart = viewModel::setAutoStartOnBoot,
           onSelectAudioChannel = viewModel::setAudioChannel,
           onOpenSettings = viewModel::openSystemSettings,
+          onToggleAutostartConfirmed = viewModel::setXiaomiAutostartConfirmed,
+          onToggleRecentsConfirmed = viewModel::setXiaomiRecentsConfirmed,
           onRequestNotificationPermission = viewModel::requestNotificationPermissionExplicitly,
         )
     }

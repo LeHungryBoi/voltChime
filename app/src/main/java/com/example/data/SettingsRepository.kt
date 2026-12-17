@@ -45,6 +45,8 @@ class SettingsRepository(private val appContext: Context) {
     val AUDIO_CHANNEL = stringPreferencesKey("audio_channel")
     val AUTO_START_ON_BOOT = booleanPreferencesKey("auto_start_on_boot")
     val XIAOMI_BANNER_DISMISSED = booleanPreferencesKey("xiaomi_banner_dismissed")
+    val XIAOMI_AUTOSTART_CONFIRMED = booleanPreferencesKey("xiaomi_autostart_confirmed")
+    val XIAOMI_RECENTS_CONFIRMED = booleanPreferencesKey("xiaomi_recents_confirmed")
   }
 
   val settings: Flow<AppSettings> =
@@ -69,6 +71,8 @@ class SettingsRepository(private val appContext: Context) {
           audioChannel = AudioChannel.fromKey(prefs[Keys.AUDIO_CHANNEL]),
           autoStartOnBoot = prefs[Keys.AUTO_START_ON_BOOT] ?: false,
           xiaomiBannerDismissed = prefs[Keys.XIAOMI_BANNER_DISMISSED] ?: false,
+          xiaomiAutostartConfirmed = prefs[Keys.XIAOMI_AUTOSTART_CONFIRMED] ?: false,
+          xiaomiRecentsConfirmed = prefs[Keys.XIAOMI_RECENTS_CONFIRMED] ?: false,
         )
       }
 
@@ -137,6 +141,14 @@ class SettingsRepository(private val appContext: Context) {
 
   suspend fun dismissXiaomiBanner() {
     appContext.voltChimeDataStore.edit { it[Keys.XIAOMI_BANNER_DISMISSED] = true }
+  }
+
+  suspend fun setXiaomiAutostartConfirmed(confirmed: Boolean) {
+    appContext.voltChimeDataStore.edit { it[Keys.XIAOMI_AUTOSTART_CONFIRMED] = confirmed }
+  }
+
+  suspend fun setXiaomiRecentsConfirmed(confirmed: Boolean) {
+    appContext.voltChimeDataStore.edit { it[Keys.XIAOMI_RECENTS_CONFIRMED] = confirmed }
   }
 
   companion object {

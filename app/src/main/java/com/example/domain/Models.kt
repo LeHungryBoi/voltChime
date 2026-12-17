@@ -19,11 +19,13 @@ enum class TtsLanguage(val storageKey: String, val localeTag: String) {
   fun buildPhrase(level: Int, isCharging: Boolean): String {
     val clamped = level.coerceIn(0, 100)
     return when (this) {
-      EN ->
+      EN -> {
+        val word = clamped.toEnglishWords()
         when {
-          clamped == 100 && isCharging -> "Battery fully charged, 100 percent."
-          else -> "Battery at $clamped percent."
+          clamped == 100 && isCharging -> "Battery fully charged, $word percent."
+          else -> "Battery at $word percent."
         }
+      }
       JA ->
         when {
           clamped == 100 && isCharging -> "充電完了、100パーセントです。"
@@ -34,6 +36,75 @@ enum class TtsLanguage(val storageKey: String, val localeTag: String) {
 
   companion object {
     fun fromKey(key: String?): TtsLanguage = entries.firstOrNull { it.storageKey == key } ?: EN
+  }
+}
+
+/**
+ * Converts a 0..100 integer into lowercase English words (e.g. 80 -> "eighty", 100 -> "one hundred").
+ */
+fun Int.toEnglishWords(): String {
+  val n = this
+  if (n < 0 || n > 100) return n.toString()
+  return when (n) {
+    0 -> "zero"
+    1 -> "one"
+    2 -> "two"
+    3 -> "three"
+    4 -> "four"
+    5 -> "five"
+    6 -> "six"
+    7 -> "seven"
+    8 -> "eight"
+    9 -> "nine"
+    10 -> "ten"
+    11 -> "eleven"
+    12 -> "twelve"
+    13 -> "thirteen"
+    14 -> "fourteen"
+    15 -> "fifteen"
+    16 -> "sixteen"
+    17 -> "seventeen"
+    18 -> "eighteen"
+    19 -> "nineteen"
+    20 -> "twenty"
+    30 -> "thirty"
+    40 -> "forty"
+    50 -> "fifty"
+    60 -> "sixty"
+    70 -> "seventy"
+    80 -> "eighty"
+    90 -> "ninety"
+    100 -> "one hundred"
+    else -> {
+      val tens = (n / 10) * 10
+      val units = n % 10
+      val tensWord =
+        when (tens) {
+          20 -> "twenty"
+          30 -> "thirty"
+          40 -> "forty"
+          50 -> "fifty"
+          60 -> "sixty"
+          70 -> "seventy"
+          80 -> "eighty"
+          90 -> "ninety"
+          else -> ""
+        }
+      val unitsWord =
+        when (units) {
+          1 -> "one"
+          2 -> "two"
+          3 -> "three"
+          4 -> "four"
+          5 -> "five"
+          6 -> "six"
+          7 -> "seven"
+          8 -> "eight"
+          9 -> "nine"
+          else -> ""
+        }
+      if (tensWord.isNotEmpty() && unitsWord.isNotEmpty()) "$tensWord-$unitsWord" else n.toString()
+    }
   }
 }
 
@@ -100,7 +171,44 @@ data class AppSettings(
   val audioChannel: AudioChannel = AudioChannel.MEDIA,
   val autoStartOnBoot: Boolean = false,
   val xiaomiBannerDismissed: Boolean = false,
+  val xiaomiAutostartConfirmed: Boolean = false,
+  val xiaomiRecentsConfirmed: Boolean = false,
 )
+
+enum class BatteryOptimizationStatus {
+  UNRESTRICTED,
+  OPTIMIZED,
+  RESTRICTED,
+}
+
+/**
+ * Live verification snapshot for the Xiaomi / HyperOS reliability checklist.
+ * Only settings with reliable public Android APIs are auto-verified; Autostart and
+ * Recents lock are intentionally manual because HyperOS does not expose them reliably.
+ */
+data class XiaomiSetupStatus(
+  val batteryOptimization: BatteryOptimizationStatus = BatteryOptimizationStatus.OPTIMIZED,
+  val notificationsEnabled: Boolean = false,
+  val ttsAvailability: TtsAvailability = TtsAvailability.CHECKING,
+  val autostartConfirmed: Boolean = false,
+  val recentsConfirmed: Boolean = false,
+  val lastCheckedAtMs: Long? = null,
+) {
+  val isBatteryOk: Boolean
+    get() = batteryOptimization == BatteryOptimizationStatus.UNRESTRICTED
+
+  val isTtsOk: Boolean
+    get() = ttsAvailability == TtsAvailability.AVAILABLE
+
+  val verifiedAutoCount: Int
+    get() = listOf(isBatteryOk, notificationsEnabled, isTtsOk).count { it }
+
+  val confirmedManualCount: Int
+    get() = listOf(autostartConfirmed, recentsConfirmed).count { it }
+
+  val isCoreSetupComplete: Boolean
+    get() = isBatteryOk && notificationsEnabled && isTtsOk && autostartConfirmed
+}
 
 data class VoicePack(
   val id: String,

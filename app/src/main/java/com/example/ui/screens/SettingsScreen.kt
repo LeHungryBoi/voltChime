@@ -36,6 +36,7 @@ import com.example.ui.components.TactileSegmentedControl
 import com.example.ui.components.TactileSettingRow
 import com.example.ui.components.TactileSwitch
 import com.example.ui.components.TactileWell
+import com.example.ui.components.XiaomiSetupPanel
 import com.example.ui.theme.VoltChimeTheme
 import com.example.viewmodel.VoltChimeUiState
 
@@ -48,6 +49,8 @@ fun SettingsScreen(
   onToggleAutoStart: (Boolean) -> Unit,
   onSelectAudioChannel: (AudioChannel) -> Unit,
   onOpenSettings: (SystemSettingsTarget) -> Unit,
+  onToggleAutostartConfirmed: (Boolean) -> Unit,
+  onToggleRecentsConfirmed: (Boolean) -> Unit,
   onRequestNotificationPermission: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -155,80 +158,13 @@ fun SettingsScreen(
     }
 
     item(key = "xiaomi_panel") {
-      TactilePanel(
-        borderColor = if (state.isXiaomiDevice) t.warningBorder else t.panelBorder,
-        contentPadding = PaddingValues(16.dp),
-      ) {
-        TactileSectionHeader(
-          title = stringResource(R.string.settings_xiaomi_title),
-          ledColor = if (state.isXiaomiDevice) t.ledAmber else t.ledOff,
-          trailing = {
-            TactileBadge(
-              text =
-                stringResource(
-                  if (state.isXiaomiDevice) R.string.settings_xiaomi_detected
-                  else R.string.settings_xiaomi_generic
-                ),
-              ledColor = if (state.isXiaomiDevice) t.ledAmber else null,
-              backgroundColor = if (state.isXiaomiDevice) t.warningFill else t.wellFillSoft,
-              borderColor = if (state.isXiaomiDevice) t.warningBorder else t.wellBorder,
-              textColor = if (state.isXiaomiDevice) t.warningInk else t.inkSecondary,
-            )
-          },
-        )
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-          text = stringResource(R.string.settings_xiaomi_desc),
-          style = MaterialTheme.typography.bodySmall,
-          color = t.inkMuted,
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-
-        XiaomiActionRow(
-          title = stringResource(R.string.settings_xiaomi_autostart_title),
-          description = stringResource(R.string.settings_xiaomi_autostart_desc),
-          testTag = "xiaomi_autostart_button",
-          onClick = { onOpenSettings(SystemSettingsTarget.XIAOMI_AUTOSTART) },
-        )
-        TactileDivider(modifier = Modifier.padding(vertical = 8.dp))
-        XiaomiActionRow(
-          title = stringResource(R.string.settings_xiaomi_battery_title),
-          description = stringResource(R.string.settings_xiaomi_battery_desc),
-          testTag = "xiaomi_battery_button",
-          onClick = { onOpenSettings(SystemSettingsTarget.XIAOMI_BATTERY_SAVER) },
-        )
-        TactileDivider(modifier = Modifier.padding(vertical = 8.dp))
-        XiaomiActionRow(
-          title = stringResource(R.string.settings_xiaomi_notif_title),
-          description = stringResource(R.string.settings_xiaomi_notif_desc),
-          testTag = "xiaomi_notif_button",
-          onClick = { onOpenSettings(SystemSettingsTarget.APP_NOTIFICATIONS) },
-        )
-        TactileDivider(modifier = Modifier.padding(vertical = 8.dp))
-        XiaomiActionRow(
-          title = stringResource(R.string.settings_xiaomi_tts_title),
-          description = stringResource(R.string.settings_xiaomi_tts_desc),
-          testTag = "xiaomi_tts_button",
-          onClick = { onOpenSettings(SystemSettingsTarget.TTS_ENGINE) },
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-        TactileWell(softFill = true, cornerRadius = 9.dp, contentPadding = PaddingValues(12.dp)) {
-          Column(modifier = Modifier.fillMaxWidth()) {
-            Text(
-              text = stringResource(R.string.settings_xiaomi_recents_title),
-              style = MaterialTheme.typography.titleMedium,
-              color = t.inkPrimary,
-            )
-            Spacer(modifier = Modifier.height(3.dp))
-            Text(
-              text = stringResource(R.string.settings_xiaomi_recents_desc),
-              style = MaterialTheme.typography.bodySmall,
-              color = t.inkSecondary,
-            )
-          }
-        }
-      }
+      XiaomiSetupPanel(
+        isXiaomiDevice = state.isXiaomiDevice,
+        setupStatus = state.setupStatus,
+        onOpenSettings = onOpenSettings,
+        onToggleAutostartConfirmed = onToggleAutostartConfirmed,
+        onToggleRecentsConfirmed = onToggleRecentsConfirmed,
+      )
     }
 
     item(key = "about_panel") {
@@ -289,27 +225,6 @@ fun SettingsScreen(
       }
     }
   }
-}
-
-@Composable
-private fun XiaomiActionRow(
-  title: String,
-  description: String,
-  testTag: String,
-  onClick: () -> Unit,
-) {
-  TactileSettingRow(
-    title = title,
-    description = description,
-    trailing = {
-      TactileButton(
-        text = stringResource(R.string.settings_open),
-        onClick = onClick,
-        compact = true,
-        modifier = Modifier.width(84.dp).testTag(testTag),
-      )
-    },
-  )
 }
 
 @Composable
