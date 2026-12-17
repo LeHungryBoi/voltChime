@@ -30,8 +30,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           KEEP_COUNT: 3
         run: |
-          TAGS=$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
-            --jq 'add | sort_by(.created_at) | reverse | .['"${KEEP_COUNT}"':] | .[].tag_name')
+          # gh api --paginate emits one JSON array per page. Let jq slurp and
+          # combine those pages so retention is calculated across all releases.
+          TAGS=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" |
+            jq -s -r --argjson keep "${KEEP_COUNT}"               'add | sort_by(.created_at) | reverse | .[$keep:] | .[].tag_name')
 
           if [ -z "$TAGS" ]; then
             echo "3 or fewer releases exist; nothing to clean up."
