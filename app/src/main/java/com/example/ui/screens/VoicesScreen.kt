@@ -574,7 +574,7 @@ private fun VoicePackCard(
               text = stringResource(R.string.voices_pack_active_badge),
               backgroundColor = t.primaryTint,
               borderColor = t.primaryBorder,
-              textColor = t.primaryBottom,
+              textColor = if (t.isDark) t.ledOrange else t.primaryBottom,
             )
           }
         }
@@ -723,7 +723,7 @@ private fun PackClipRow(steps: List<Int>, pack: VoicePack, onPreview: (Int) -> U
                 if (hasClip) R.string.voices_pack_clip_custom else R.string.voices_pack_clip_tts
               ),
             style = MaterialTheme.typography.labelSmall,
-            color = if (hasClip) t.primaryBottom else t.inkMuted,
+            color = if (hasClip) (if (t.isDark) t.ledOrange else t.primaryBottom) else t.inkMuted,
           )
         }
       }

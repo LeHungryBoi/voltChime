@@ -107,6 +107,11 @@
     <!-- Settings Screen -->
     <string name="settings_language_title">应用界面语言</string>
     <string name="settings_language_desc">仅支持英文、简体中文与繁体中文。</string>
+    <string name="settings_theme_title">外观主题</string>
+    <string name="settings_theme_desc">在浅色拉丝铝与深色阳极氧化石墨之间切换，或跟随系统设置。</string>
+    <string name="settings_theme_system">跟随系统</string>
+    <string name="settings_theme_light">浅色</string>
+    <string name="settings_theme_dark">深色</string>
     <string name="settings_audio_title">音频与启动</string>
     <string name="settings_mute_dnd_title">静音 / 勿扰时静音</string>
     <string name="settings_mute_dnd_desc">手机处于静音、震动或勿扰模式时跳过自动播报</string>

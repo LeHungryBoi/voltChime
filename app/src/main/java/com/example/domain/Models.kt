@@ -67,6 +67,16 @@ enum class AudioChannel(val storageKey: String) {
   }
 }
 
+enum class ThemeMode(val storageKey: String) {
+  SYSTEM("system"),
+  LIGHT("light"),
+  DARK("dark");
+
+  companion object {
+    fun fromKey(key: String?): ThemeMode = entries.firstOrNull { it.storageKey == key } ?: SYSTEM
+  }
+}
+
 enum class TtsAvailability {
   CHECKING,
   AVAILABLE,
@@ -85,6 +95,7 @@ data class AppSettings(
   val customAudioLabel: String? = null,
   val activeVoicePackId: String? = null,
   val appLanguage: AppLanguage = AppLanguage.EN,
+  val themeMode: ThemeMode = ThemeMode.SYSTEM,
   val muteInSilentOrDnd: Boolean = true,
   val audioChannel: AudioChannel = AudioChannel.MEDIA,
   val autoStartOnBoot: Boolean = false,

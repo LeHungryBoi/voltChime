@@ -79,8 +79,84 @@ val SnackbarBorder = Color(0xFF4A463E)
 val SnackbarInk = Color(0xFFF5F3EE)
 val ScrimOverlay = Color(0x73191814)
 
+// Dark Anodized Aluminum & Matte Graphite Hardware Palette
+val DarkChassisTop = Color(0xFF1F1F1C)
+val DarkChassisBottom = Color(0xFF141412)
+
+val DarkPanelTop = Color(0xFF2B2B27)
+val DarkPanelBottom = Color(0xFF22221F)
+val DarkPanelBorder = Color(0xFF42413B)
+val DarkPanelHighlight = Color(0x2BFFFFFF)
+val DarkPanelLip = Color(0xFF121210)
+val DarkPanelDropShadow = Color(0x88000000)
+
+val DarkWellFill = Color(0xFF171714)
+val DarkWellFillSoft = Color(0xFF1C1C19)
+val DarkWellBorder = Color(0xFF35342F)
+val DarkWellInnerShadow = Color(0x73000000)
+val DarkWellBottomHighlight = Color(0x24FFFFFF)
+
+// Backlit Dark Charcoal-Sage Hardware LCD Readout
+val DarkLcdTop = Color(0xFF151E17)
+val DarkLcdBottom = Color(0xFF1B271E)
+val DarkLcdBorder = Color(0xFF344738)
+val DarkLcdInk = Color(0xFFDDEEE0)
+val DarkLcdInkMuted = Color(0xFF8CA891)
+
+// Dark Embossed Groove Dividers
+val DarkGrooveDark = Color(0xFF11110F)
+val DarkGrooveLight = Color(0x1EFFFFFF)
+
+// Dark Signal Orange Primary Keycap (high contrast)
+val DarkSignalOrangeTop = Color(0xFFF26830)
+val DarkSignalOrangeBottom = Color(0xFFD94A12)
+val DarkSignalOrangeBorder = Color(0xFFFF8C5E)
+val DarkSignalOrangeLip = Color(0xFF7B2504)
+val DarkSignalOrangeHighlight = Color(0x55FFFFFF)
+val DarkSignalOrangeTint = Color(0x33F26830)
+
+// Dark Brushed Graphite Secondary Keycap
+val DarkKeycapTop = Color(0xFF383732)
+val DarkKeycapBottom = Color(0xFF2B2A26)
+val DarkKeycapBorder = Color(0xFF525048)
+val DarkKeycapLip = Color(0xFF141412)
+
+// Dark Danger / Delete Keycap
+val DarkDangerTop = Color(0xFFE05247)
+val DarkDangerBottom = Color(0xFFC2372C)
+val DarkDangerBorder = Color(0xFF8E241C)
+val DarkDangerLip = Color(0xFF5F140E)
+val DarkDangerInk = Color(0xFFFF8A80)
+val DarkDangerTint = Color(0x2BE05247)
+
+// Dark Warning Box (Xiaomi / Missing TTS)
+val DarkWarningFill = Color(0xFF332815)
+val DarkWarningBorder = Color(0xFF9C7228)
+val DarkWarningInk = Color(0xFFF5D491)
+
+// Dark Hardware LEDs (vivid self-lit pips)
+val DarkLedEmerald = Color(0xFF2ED47A)
+val DarkLedEmeraldGlow = Color(0x662ED47A)
+val DarkLedAmber = Color(0xFFF2A629)
+val DarkLedAmberGlow = Color(0x66F2A629)
+val DarkLedOrange = Color(0xFFFF6A2B)
+val DarkLedOrangeGlow = Color(0x66FF6A2B)
+val DarkLedRed = Color(0xFFFF5C52)
+val DarkLedOff = Color(0xFF52504A)
+val DarkLedRing = Color(0xFF10100E)
+
+// Dark Printed Hardware Ink
+val DarkInkPrimary = Color(0xFFF0EFEA)
+val DarkInkSecondary = Color(0xFFC5C2B8)
+val DarkInkMuted = Color(0xFF938F84)
+val DarkSnackbarSurface = Color(0xFFEBE8E1)
+val DarkSnackbarBorder = Color(0xFFB5B0A3)
+val DarkSnackbarInk = Color(0xFF1E1D1A)
+val DarkScrimOverlay = Color(0xA6000000)
+
 @Immutable
 data class TactileColors(
+  val isDark: Boolean = false,
   val chassisTop: Color = ChassisTop,
   val chassisBottom: Color = ChassisBottom,
   val panelTop: Color = PanelTop,
@@ -138,3 +214,66 @@ data class TactileColors(
   val snackbarInk: Color = SnackbarInk,
   val scrim: Color = ScrimOverlay,
 )
+
+val LightTactileColors = TactileColors()
+
+val DarkTactileColors =
+  TactileColors(
+    isDark = true,
+    chassisTop = DarkChassisTop,
+    chassisBottom = DarkChassisBottom,
+    panelTop = DarkPanelTop,
+    panelBottom = DarkPanelBottom,
+    panelBorder = DarkPanelBorder,
+    panelHighlight = DarkPanelHighlight,
+    panelLip = DarkPanelLip,
+    panelDropShadow = DarkPanelDropShadow,
+    wellFill = DarkWellFill,
+    wellFillSoft = DarkWellFillSoft,
+    wellBorder = DarkWellBorder,
+    wellInnerShadow = DarkWellInnerShadow,
+    wellBottomHighlight = DarkWellBottomHighlight,
+    lcdTop = DarkLcdTop,
+    lcdBottom = DarkLcdBottom,
+    lcdBorder = DarkLcdBorder,
+    lcdInk = DarkLcdInk,
+    lcdInkMuted = DarkLcdInkMuted,
+    grooveDark = DarkGrooveDark,
+    grooveLight = DarkGrooveLight,
+    primaryTop = DarkSignalOrangeTop,
+    primaryBottom = DarkSignalOrangeBottom,
+    primaryBorder = DarkSignalOrangeBorder,
+    primaryLip = DarkSignalOrangeLip,
+    primaryHighlight = DarkSignalOrangeHighlight,
+    primaryTint = DarkSignalOrangeTint,
+    keycapTop = DarkKeycapTop,
+    keycapBottom = DarkKeycapBottom,
+    keycapBorder = DarkKeycapBorder,
+    keycapLip = DarkKeycapLip,
+    dangerTop = DarkDangerTop,
+    dangerBottom = DarkDangerBottom,
+    dangerBorder = DarkDangerBorder,
+    dangerLip = DarkDangerLip,
+    dangerInk = DarkDangerInk,
+    dangerTint = DarkDangerTint,
+    warningFill = DarkWarningFill,
+    warningBorder = DarkWarningBorder,
+    warningInk = DarkWarningInk,
+    ledEmerald = DarkLedEmerald,
+    ledEmeraldGlow = DarkLedEmeraldGlow,
+    ledAmber = DarkLedAmber,
+    ledAmberGlow = DarkLedAmberGlow,
+    ledOrange = DarkLedOrange,
+    ledOrangeGlow = DarkLedOrangeGlow,
+    ledRed = DarkLedRed,
+    ledOff = DarkLedOff,
+    ledRing = DarkLedRing,
+    inkPrimary = DarkInkPrimary,
+    inkSecondary = DarkInkSecondary,
+    inkMuted = DarkInkMuted,
+    inkOnAccent = InkOnAccent,
+    snackbarSurface = DarkSnackbarSurface,
+    snackbarBorder = DarkSnackbarBorder,
+    snackbarInk = DarkSnackbarInk,
+    scrim = DarkScrimOverlay,
+  )

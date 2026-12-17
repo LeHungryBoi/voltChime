@@ -107,6 +107,11 @@
     <!-- Settings Screen -->
     <string name="settings_language_title">APP INTERFACE LANGUAGE</string>
     <string name="settings_language_desc">Only English, Simplified Chinese, and Traditional Chinese are supported.</string>
+    <string name="settings_theme_title">APPEARANCE</string>
+    <string name="settings_theme_desc">Switch between light brushed aluminum and dark anodized graphite, or follow the system.</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
     <string name="settings_audio_title">AUDIO &amp; STARTUP</string>
     <string name="settings_mute_dnd_title">Mute in Silent / DND</string>
     <string name="settings_mute_dnd_desc">Skip automatic announcements when phone is silent, on vibrate, or in Do Not Disturb</string>

@@ -17,7 +17,7 @@ At the end of **every** turn or change that modifies behavior, structure, UI com
 - Reuse the hardware primitives in `ui/components/TactilePrimitives.kt` (`TactilePanel`, `TactileWell`, `TactileButton`, `TactileSwitch`, `TactileSegmentedControl`, `TactileDivider`, `LedIndicator`, `TactileBadge`).
 
 ## 3. Visual & Accessibility Standards
-- Preserve the **light tactile hardware** aesthetic (brushed warm aluminum, beveled highlights, crisp borders, recessed wells, drop shadows, embossed separators). Never drop plain unboxed text onto a flat background.
+- Preserve the **tactile hardware** aesthetic across both **light** (brushed warm aluminum) and **dark** (anodized graphite) palettes: beveled highlights, crisp borders, recessed wells, drop shadows, and embossed separators. Never drop plain unboxed text onto a flat background.
 - Never hardcode hex color literals in Composables; add or reuse tokens in `ui/theme/Color.kt` and `VoltChimeTheme.tactile`.
 - Never hardcode user-facing strings in Kotlin; add entries to all three locale files.
 - Enforce **≥ 48 × 48 dp** touch targets on every interactive control and provide `contentDescription` on all non-decorative icons/images, plus `Modifier.testTag(...)` on primary actions.

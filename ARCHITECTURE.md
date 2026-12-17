@@ -55,8 +55,8 @@ The codebase strictly separates **what the user sees** (UI) from **how the app t
 - **Voice packs** are imported via Android's zero-permission file picker (Storage Access Framework), validated inside a temporary staging folder with **Zip Slip path checks**, an audio extension allow-list, and size/file-count caps (50 MB / 120 files), then stored inside the app's private files directory. See `docs/VOICE_PACK_FORMAT.md`.
 
 ### 4. Visual System & Adaptive UI
-- Styled as **light tactile hardware** (brushed warm aluminum backdrop, raised beveled panels with top highlights and drop shadows, recessed sage LCD readouts, embossed groove dividers, animated pressable keycaps, and LED status pips).
-- Dynamic wallpaper colors are disabled so the hardware palette remains consistent. Fonts (**Space Grotesk** and **JetBrains Mono**) are bundled locally.
+- Styled as **tactile hardware** with both **light brushed warm aluminum** and **dark anodized graphite** palettes, featuring raised beveled panels with top highlights and drop shadows, recessed LCD readouts (sage in light mode, backlit charcoal-sage in dark mode), embossed groove dividers, animated pressable keycaps, and self-lit LED status pips.
+- Defaults to following the Android system theme (`System`), with manual `Light` and `Dark` overrides stored in DataStore and matching system bar icon contrast plus day/night startup window backgrounds. Dynamic wallpaper colors remain disabled so the hardware palettes stay consistent. Fonts (**Space Grotesk** and **JetBrains Mono**) are bundled locally.
 - Uses a bottom tactile dock on phones and switches to a side navigation rail on wide screens (840 dp+). Every interactive control reserves at least a 48 × 48 dp touch target.
 
 ### 5. Localization & Xiaomi / HyperOS Support

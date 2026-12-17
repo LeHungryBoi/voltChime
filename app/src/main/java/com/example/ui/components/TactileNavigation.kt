@@ -241,7 +241,7 @@ private fun DockKeycap(
     Icon(
       imageVector = if (selected) spec.selectedIcon else spec.unselectedIcon,
       contentDescription = stringResource(spec.labelRes),
-      tint = if (selected) t.primaryBottom else t.inkMuted,
+      tint = if (selected) (if (t.isDark) t.ledOrange else t.primaryBottom) else t.inkMuted,
       modifier = Modifier.size(21.dp),
     )
     Spacer(modifier = Modifier.height(3.dp))

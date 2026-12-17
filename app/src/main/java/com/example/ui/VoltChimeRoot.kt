@@ -200,6 +200,7 @@ private fun TabContent(
         SettingsScreen(
           state = state,
           onSelectLanguage = viewModel::setAppLanguage,
+          onSelectThemeMode = viewModel::setThemeMode,
           onToggleMuteDnd = viewModel::setMuteInSilentOrDnd,
           onToggleAutoStart = viewModel::setAutoStartOnBoot,
           onSelectAudioChannel = viewModel::setAudioChannel,

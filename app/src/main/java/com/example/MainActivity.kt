@@ -15,6 +15,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.DisposableEffect
@@ -27,6 +28,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.domain.ThemeMode
 import com.example.platform.BatteryReader
 import com.example.platform.LocaleController
 import com.example.ui.VoltChimeRoot
@@ -42,15 +44,27 @@ class MainActivity : ComponentActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    enableEdgeToEdge(
-      statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-      navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-    )
+    enableEdgeToEdge()
 
     setContent {
-      VoltChimeTheme {
-        val viewModel: VoltChimeViewModel = viewModel()
-        val state by viewModel.uiState.collectAsStateWithLifecycle()
+      val viewModel: VoltChimeViewModel = viewModel()
+      val state by viewModel.uiState.collectAsStateWithLifecycle()
+      val systemDark = isSystemInDarkTheme()
+      val isDarkTheme =
+        when (state.settings.themeMode) {
+          ThemeMode.SYSTEM -> systemDark
+          ThemeMode.LIGHT -> false
+          ThemeMode.DARK -> true
+        }
+
+      LaunchedEffect(isDarkTheme) {
+        val barStyle =
+          if (isDarkTheme) SystemBarStyle.dark(Color.TRANSPARENT)
+          else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+      }
+
+      VoltChimeTheme(darkTheme = isDarkTheme) {
         val snackbarHostState = remember { SnackbarHostState() }
         val context = LocalContext.current
         val lifecycleOwner = LocalLifecycleOwner.current

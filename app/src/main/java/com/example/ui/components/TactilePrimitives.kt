@@ -84,7 +84,7 @@ fun TactileChassisBackground(modifier: Modifier = Modifier, content: @Composable
       painter = painterResource(id = R.drawable.img_brushed_chassis_1797515066030),
       contentDescription = null,
       contentScale = ContentScale.Crop,
-      modifier = Modifier.fillMaxSize().alpha(0.38f),
+      modifier = Modifier.fillMaxSize().alpha(if (t.isDark) 0.06f else 0.38f),
     )
     content()
   }
@@ -284,7 +284,7 @@ fun LedIndicator(
   size: Dp = 9.dp,
 ) {
   val ringColor = VoltChimeTheme.tactile.ledRing
-  val highlight = VoltChimeTheme.tactile.panelHighlight
+  val highlight = VoltChimeTheme.tactile.inkOnAccent
   Canvas(modifier = modifier.size(size)) {
     val radius = this.size.minDimension / 2f
     if (glowColor != Color.Transparent) {

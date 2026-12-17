@@ -1,8 +1,10 @@
 package com.example.ui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -10,7 +12,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.dp
 
-val LocalTactileColors = staticCompositionLocalOf { TactileColors() }
+val LocalTactileColors = staticCompositionLocalOf { LightTactileColors }
 
 private val VoltChimeLightColorScheme =
   lightColorScheme(
@@ -36,6 +38,30 @@ private val VoltChimeLightColorScheme =
     onError = InkOnAccent,
   )
 
+private val VoltChimeDarkColorScheme =
+  darkColorScheme(
+    primary = DarkSignalOrangeTop,
+    onPrimary = InkOnAccent,
+    primaryContainer = DarkWarningFill,
+    onPrimaryContainer = DarkWarningInk,
+    secondary = DarkKeycapTop,
+    onSecondary = DarkInkPrimary,
+    secondaryContainer = DarkWellFillSoft,
+    onSecondaryContainer = DarkInkPrimary,
+    tertiary = DarkLedEmerald,
+    onTertiary = DarkChassisBottom,
+    background = DarkChassisTop,
+    onBackground = DarkInkPrimary,
+    surface = DarkPanelTop,
+    onSurface = DarkInkPrimary,
+    surfaceVariant = DarkWellFill,
+    onSurfaceVariant = DarkInkSecondary,
+    outline = DarkPanelBorder,
+    outlineVariant = DarkGrooveDark,
+    error = DarkDangerTop,
+    onError = InkOnAccent,
+  )
+
 val VoltChimeShapes =
   Shapes(
     extraSmall = RoundedCornerShape(6.dp),
@@ -51,17 +77,20 @@ object VoltChimeTheme {
 }
 
 /**
- * Intentionally disables Android dynamic wallpaper colors so the tactile brushed-aluminum
- * and signal-orange hardware identity stays crisp and consistent.
+ * Supports light brushed warm aluminum and dark anodized graphite hardware palettes.
+ * Dynamic wallpaper colors remain disabled so the tactile hardware aesthetic stays consistent.
  */
 @Composable
 fun VoltChimeTheme(
-  tactileColors: TactileColors = TactileColors(),
+  darkTheme: Boolean = isSystemInDarkTheme(),
   content: @Composable () -> Unit,
 ) {
+  val tactileColors = if (darkTheme) DarkTactileColors else LightTactileColors
+  val colorScheme = if (darkTheme) VoltChimeDarkColorScheme else VoltChimeLightColorScheme
+
   CompositionLocalProvider(LocalTactileColors provides tactileColors) {
     MaterialTheme(
-      colorScheme = VoltChimeLightColorScheme,
+      colorScheme = colorScheme,
       typography = VoltChimeTypography,
       shapes = VoltChimeShapes,
       content = content,

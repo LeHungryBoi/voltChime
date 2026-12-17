@@ -8,7 +8,7 @@ Quick-reference guide to VoltChime's reusable UI kit, screens, ViewModel state/a
 
 ## 1. Reusable Tactile UI Primitives (`ui/components/TactilePrimitives.kt`)
 
-All colors come from `VoltChimeTheme.tactile` (`ui/theme/Theme.kt` & `Color.kt`). Never pass hardcoded hex colors.
+All colors come from `VoltChimeTheme.tactile` (`ui/theme/Theme.kt` & `Color.kt`, supporting both `LightTactileColors` and `DarkTactileColors` via `VoltChimeTheme(darkTheme)`). Never pass hardcoded hex colors.
 
 | Composable / Helper | Purpose | Key Parameters |
 |---|---|---|
@@ -42,7 +42,7 @@ All colors come from `VoltChimeTheme.tactile` (`ui/theme/Theme.kt` & `Color.kt`)
 | `VoicesScreen` | `ui/screens/VoicesScreen.kt` | `output_mode_segmented`, `tts_language_segmented`, `tts_missing_open_settings`, `slider_tts_rate`, `slider_tts_pitch`, `preview_tts_button`, `reset_tts_button`, `pick_audio_file_button`, `preview_audio_file_button`, `reset_audio_file_button`, `import_voice_pack_button`, `open_format_guide_button`, `voice_pack_card_<id>`, `expand_pack_<id>`, `delete_pack_<id>`. |
 | `VoicePackFormatGuideDialog` | `ui/screens/VoicePackDialogs.kt` | `export_template_button`, `close_guide_button`. |
 | `DeleteVoicePackDialog` | `ui/screens/VoicePackDialogs.kt` | `confirm_delete_pack_button`, `cancel_delete_pack_button`. |
-| `SettingsScreen` | `ui/screens/SettingsScreen.kt` | `app_language_segmented`, `switch_mute_dnd`, `switch_auto_boot`, `audio_channel_segmented`, `xiaomi_autostart_button`, `xiaomi_battery_button`, `xiaomi_notif_button`, `xiaomi_tts_button`, `grant_notif_perm_button`. |
+| `SettingsScreen` | `ui/screens/SettingsScreen.kt` | `app_language_segmented`, `theme_mode_segmented`, `switch_mute_dnd`, `switch_auto_boot`, `audio_channel_segmented`, `xiaomi_autostart_button`, `xiaomi_battery_button`, `xiaomi_notif_button`, `xiaomi_tts_button`, `grant_notif_perm_button`. |
 
 ## 4. ViewModel Contract (`viewmodel/VoltChimeViewModel.kt`)
 
@@ -62,7 +62,7 @@ All colors come from `VoltChimeTheme.tactile` (`ui/theme/Theme.kt` & `Color.kt`)
 - Output & TTS: `setOutputMode(mode)`, `setTtsLanguage(language)`, `setTtsSpeechRate(rate)`, `setTtsPitch(pitch)`, `resetTtsTone()`, `previewAnnouncement(level, overrideMode?, overridePackId?)`
 - Single audio file: `onCustomAudioPicked(uri)`, `resetCustomAudio()`
 - Voice packs: `onVoicePackZipPicked(uri)`, `selectVoicePack(packId)`, `togglePackExpanded(packId)`, `requestDeletePack(pack)`, `cancelDeletePack()`, `confirmDeletePack()`, `setShowFormatGuide(visible)`, `onExportTemplateUri(uri)`
-- Settings & Xiaomi: `setAppLanguage(language)`, `setMuteInSilentOrDnd(muted)`, `setAudioChannel(channel)`, `setAutoStartOnBoot(enabled)`, `openSystemSettings(target)`
+- Settings & Xiaomi: `setAppLanguage(language)`, `setThemeMode(mode)`, `setMuteInSilentOrDnd(muted)`, `setAudioChannel(channel)`, `setAutoStartOnBoot(enabled)`, `openSystemSettings(target)`
 
 ### One-Shot Events (`events: SharedFlow<VoltChimeUiEvent>`)
 - `ShowMessage(resId, args)` — Displays a localized snackbar.

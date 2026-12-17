@@ -23,6 +23,7 @@ import com.example.BuildConfig
 import com.example.R
 import com.example.domain.AppLanguage
 import com.example.domain.AudioChannel
+import com.example.domain.ThemeMode
 import com.example.platform.SystemSettingsTarget
 import com.example.ui.components.TactileBadge
 import com.example.ui.components.TactileButton
@@ -42,6 +43,7 @@ import com.example.viewmodel.VoltChimeUiState
 fun SettingsScreen(
   state: VoltChimeUiState,
   onSelectLanguage: (AppLanguage) -> Unit,
+  onSelectThemeMode: (ThemeMode) -> Unit,
   onToggleMuteDnd: (Boolean) -> Unit,
   onToggleAutoStart: (Boolean) -> Unit,
   onSelectAudioChannel: (AudioChannel) -> Unit,
@@ -72,6 +74,30 @@ fun SettingsScreen(
           selected = settings.appLanguage,
           onSelect = onSelectLanguage,
           modifier = Modifier.testTag("app_language_segmented"),
+        )
+      }
+    }
+
+    item(key = "theme_panel") {
+      TactilePanel(contentPadding = PaddingValues(16.dp)) {
+        TactileSectionHeader(title = stringResource(R.string.settings_theme_title))
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+          text = stringResource(R.string.settings_theme_desc),
+          style = MaterialTheme.typography.bodySmall,
+          color = t.inkMuted,
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        TactileSegmentedControl(
+          options =
+            listOf(
+              ThemeMode.SYSTEM to stringResource(R.string.settings_theme_system),
+              ThemeMode.LIGHT to stringResource(R.string.settings_theme_light),
+              ThemeMode.DARK to stringResource(R.string.settings_theme_dark),
+            ),
+          selected = settings.themeMode,
+          onSelect = onSelectThemeMode,
+          modifier = Modifier.testTag("theme_mode_segmented"),
         )
       }
     }

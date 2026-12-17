@@ -18,6 +18,7 @@ import com.example.domain.AppTab
 import com.example.domain.AudioChannel
 import com.example.domain.BatterySnapshot
 import com.example.domain.OutputMode
+import com.example.domain.ThemeMode
 import com.example.domain.TtsAvailability
 import com.example.domain.TtsLanguage
 import com.example.domain.VoicePack
@@ -384,6 +385,10 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
         _events.tryEmit(VoltChimeUiEvent.RecreateForLocale)
       }
     }
+  }
+
+  fun setThemeMode(mode: ThemeMode) {
+    viewModelScope.launch { container.settingsRepository.setThemeMode(mode) }
   }
 
   fun setMuteInSilentOrDnd(muted: Boolean) {

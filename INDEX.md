@@ -29,7 +29,7 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `app/src/main/java/com/example/MainActivity.kt` — Single-activity entry point handling edge-to-edge bars, locale wrapping, SAF file/ZIP pickers, notification permission launcher, and `ON_RESUME` status refresh.
 
 ## Domain Layer (Pure Kotlin Logic)
-- `app/src/main/java/com/example/domain/Models.kt` — Core enums and data classes (`OutputMode`, `TtsLanguage`, `AppLanguage`, `AudioChannel`, `AppSettings`, `VoicePack`, `VoicePackImportResult`, `BatterySnapshot`, `AnnouncementEvent`, `AppTab`, `STANDARD_BATTERY_STEPS`).
+- `app/src/main/java/com/example/domain/Models.kt` — Core enums and data classes (`OutputMode`, `TtsLanguage`, `AppLanguage`, `AudioChannel`, `ThemeMode`, `AppSettings`, `VoicePack`, `VoicePackImportResult`, `BatterySnapshot`, `AnnouncementEvent`, `AppTab`, `STANDARD_BATTERY_STEPS`).
 - `app/src/main/java/com/example/domain/BatteryTriggerEvaluator.kt` — Pure 10% step trigger decision rule, percentage normalization, and nearest preview step helper.
 - `app/src/main/java/com/example/domain/BatteryStateBus.kt` — In-memory `StateFlow` bus sharing live battery status and the capped recent-activity log between service and UI.
 
@@ -53,9 +53,9 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 
 ## UI Layer (Jetpack Compose)
 - `app/src/main/java/com/example/ui/VoltChimeRoot.kt` — Adaptive shell (`TactileBottomDock` vs `TactileNavRail`), `BackHandler`, tab cross-fade, tactile snackbar, and modal dialogs.
-- `app/src/main/java/com/example/ui/theme/Color.kt` — Light tactile hardware color constants and `TactileColors` immutable token holder.
+- `app/src/main/java/com/example/ui/theme/Color.kt` — Light brushed-aluminum and dark anodized-graphite tactile hardware color palettes (`LightTactileColors`, `DarkTactileColors`, `TactileColors`).
 - `app/src/main/java/com/example/ui/theme/Type.kt` — Bundled `Space Grotesk` and `JetBrains Mono` typography styles with tabular numerals.
-- `app/src/main/java/com/example/ui/theme/Theme.kt` — `VoltChimeTheme`, `LocalTactileColors`, Material 3 light color scheme, and hardware shapes.
+- `app/src/main/java/com/example/ui/theme/Theme.kt` — `VoltChimeTheme(darkTheme)`, `LocalTactileColors`, Material 3 light/dark color schemes, and hardware shapes.
 - `app/src/main/java/com/example/ui/components/TactilePrimitives.kt` — Reusable 3D hardware widgets (`TactileChassisBackground`, `TactilePanel`, `TactileWell`, `TactileDivider`, `TactileSectionHeader`, `LedIndicator`, `TactileBadge`, `TactileButton`, `TactileSwitch`, `TactileSegmentedControl`, `TactileSettingRow`, `TactileFormatters`).
 - `app/src/main/java/com/example/ui/components/TactileNavigation.kt` — `TactileHeaderBar`, `TactileBottomDock`, and `TactileNavRail`.
 - `app/src/main/java/com/example/ui/screens/MonitorScreen.kt` — Home tab: LCD battery readout, 10-step tappable gauge, master/direction switches, quick test, Xiaomi banner, and recent activity log.
@@ -68,6 +68,7 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `app/src/main/res/values-zh-rCN/strings.xml` — Simplified Chinese UI strings.
 - `app/src/main/res/values-zh-rTW/strings.xml` — Traditional Chinese UI strings.
 - `app/src/main/res/values/themes.xml` — Light window theme with `#E6E3DC` startup background.
+- `app/src/main/res/values-night/themes.xml` — Dark window theme with `#1B1B19` startup background.
 - `app/src/main/res/xml/locales_config.xml` — Per-app locale manifest (`en`, `zh-CN`, `zh-TW`).
 - `app/src/main/res/font/space_grotesk.ttf` & `jetbrains_mono.ttf` — Locally bundled fonts.
 - `app/src/main/res/raw/chime_default.wav` — Bundled dual-tone hardware chime for Audio File mode.

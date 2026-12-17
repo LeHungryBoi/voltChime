@@ -13,6 +13,7 @@ import com.example.domain.AppLanguage
 import com.example.domain.AppSettings
 import com.example.domain.AudioChannel
 import com.example.domain.OutputMode
+import com.example.domain.ThemeMode
 import com.example.domain.TtsLanguage
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
@@ -39,6 +40,7 @@ class SettingsRepository(private val appContext: Context) {
     val CUSTOM_AUDIO_LABEL = stringPreferencesKey("custom_audio_label")
     val ACTIVE_VOICE_PACK_ID = stringPreferencesKey("active_voice_pack_id")
     val APP_LANGUAGE = stringPreferencesKey("app_language")
+    val THEME_MODE = stringPreferencesKey("theme_mode")
     val MUTE_IN_SILENT_OR_DND = booleanPreferencesKey("mute_in_silent_or_dnd")
     val AUDIO_CHANNEL = stringPreferencesKey("audio_channel")
     val AUTO_START_ON_BOOT = booleanPreferencesKey("auto_start_on_boot")
@@ -62,6 +64,7 @@ class SettingsRepository(private val appContext: Context) {
           customAudioLabel = prefs[Keys.CUSTOM_AUDIO_LABEL],
           activeVoicePackId = prefs[Keys.ACTIVE_VOICE_PACK_ID],
           appLanguage = AppLanguage.fromTag(prefs[Keys.APP_LANGUAGE] ?: readCachedLocaleTag(appContext)),
+          themeMode = ThemeMode.fromKey(prefs[Keys.THEME_MODE]),
           muteInSilentOrDnd = prefs[Keys.MUTE_IN_SILENT_OR_DND] ?: true,
           audioChannel = AudioChannel.fromKey(prefs[Keys.AUDIO_CHANNEL]),
           autoStartOnBoot = prefs[Keys.AUTO_START_ON_BOOT] ?: false,
@@ -114,6 +117,10 @@ class SettingsRepository(private val appContext: Context) {
   suspend fun setAppLanguage(language: AppLanguage) {
     writeCachedLocaleTag(appContext, language.tag)
     appContext.voltChimeDataStore.edit { it[Keys.APP_LANGUAGE] = language.tag }
+  }
+
+  suspend fun setThemeMode(mode: ThemeMode) {
+    appContext.voltChimeDataStore.edit { it[Keys.THEME_MODE] = mode.storageKey }
   }
 
   suspend fun setMuteInSilentOrDnd(muted: Boolean) {
