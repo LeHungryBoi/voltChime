@@ -17,10 +17,10 @@ All colors come from `VoltChimeTheme.tactile` (`ui/theme/Theme.kt` & `Color.kt`,
 | `TactileWell` | Recessed inset box with top/left inner shadow and bottom catch-light. | `cornerRadius` (`10.dp`), `isLcd` (`false` — sage LCD glass), `softFill` (`false`), `contentPadding` (`12.dp`), `content` |
 | `TactileDivider` | 2 dp embossed groove separator (dark line over bright highlight). | `modifier` |
 | `TactileSectionHeader` | Uppercase mono section label with engraved dot or LED pip and optional trailing slot. | `title`, `ledColor`, `trailing` |
-| `LedIndicator` | Glowing circular hardware LED with ring bezel and specular highlight dot. | `color`, `glowColor`, `size` (`9.dp`) |
-| `TactileBadge` | Compact bordered readout pill with optional LED dot. | `text`, `ledColor`, `backgroundColor`, `borderColor`, `textColor` |
+| `LedIndicator` | Non-interactive through-hole LED lamp: bezel ring, shaded glass dome, specular hot spot, radial bloom when lit. | `color`, `glowColor`, `size` (`9.dp`) |
+| `TactileBadge` | Non-interactive status read-out: LED lamp + printed label; becomes a bordered chip only when `backgroundColor` or `borderColor` is explicitly passed. | `text`, `ledColor`, `backgroundColor`, `borderColor`, `textColor` |
 | `TactileButton` | Pressable 3D keycap with spring press travel, ripple, and ≥48 dp height. | `text`, `onClick`, `variant` (`PRIMARY`, `SECONDARY`, `DANGER`), `leadingIcon`, `enabled`, `compact` |
-| `TactileSwitch` | 3D rocker toggle inside recessed track with glowing LED pip on sliding thumb (≥48 dp touch target). | `checked`, `onCheckedChange`, `enabled`, `activeLedColor` |
+| `TactileSwitch` | Physical sliding rocker in a recessed slot (>48 dp touch target): track lights up in active color when ON, keycap thumb with animated shadow, press dip, knurl grooves, and glowing LED lens. | `checked`, `onCheckedChange`, `enabled`, `activeLedColor` |
 | `TactileCheckbox` | 3D square checkbox for manual checklist steps (≥48 dp touch target). | `checked`, `onCheckedChange`, `contentDescription`, `modifier` |
 | `TactileSegmentedControl<T>` | Recessed track with raised beveled keycap on the active choice. | `options: List<Pair<T, String>>`, `selected`, `onSelect` |
 | `TactileSettingRow` | Title + subtitle column paired with a trailing switch, button, or badge. | `title`, `description`, `trailing` |
@@ -30,7 +30,7 @@ All colors come from `VoltChimeTheme.tactile` (`ui/theme/Theme.kt` & `Color.kt`,
 
 | Composable | Purpose | Key Parameters |
 |---|---|---|
-| `TactileHeaderBar` | Top brushed plate with status-bar inset, `VoltChime` title/subtitle, and `ACTIVE`/`STANDBY` LED badge. | `serviceRunning: Boolean` |
+| `TactileHeaderBar` | Top brushed plate with status-bar inset, `VoltChime` title/subtitle, and a bare unboxed LED status lamp + printed `ACTIVE`/`STANDBY` label (`header_status_badge`). | `serviceRunning: Boolean` |
 | `TactileBottomDock` | Raised bottom 3-tab dock with `navigationBarsPadding()` for widths `< 840.dp`. | `selectedTab: AppTab`, `onSelectTab` |
 | `TactileNavRail` | Left 104 dp brushed rail for expanded screens `>= 840.dp`. | `selectedTab: AppTab`, `onSelectTab` |
 

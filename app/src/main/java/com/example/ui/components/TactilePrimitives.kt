@@ -51,6 +51,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -276,7 +277,9 @@ fun TactileSectionHeader(
 }
 
 /**
- * Hardware LED indicator pip with outer bezel ring, optional ambient glow, and specular dot.
+ * Physical through-hole LED (or SMD-style pip): dark bezel ring, colored glass dome shaded
+ * from the top-left, a crisp specular hot spot, and an optional radial glow bloom when lit.
+ * Never clickable — purely a read-out lamp.
  */
 @Composable
 fun LedIndicator(
@@ -288,22 +291,54 @@ fun LedIndicator(
   val ringColor = VoltChimeTheme.tactile.ledRing
   val highlight = VoltChimeTheme.tactile.inkOnAccent
   Canvas(modifier = modifier.size(size)) {
-    val radius = this.size.minDimension / 2f
+    val r = this.size.minDimension / 2f
+    val c = center
     if (glowColor != Color.Transparent) {
-      drawCircle(color = glowColor, radius = radius * 1.45f)
+      drawCircle(
+        brush =
+          Brush.radialGradient(
+            colors = listOf(glowColor, glowColor.copy(alpha = 0f)),
+            center = c,
+            radius = r,
+          ),
+        radius = r,
+        center = c,
+      )
     }
-    drawCircle(color = ringColor, radius = radius)
-    drawCircle(color = color, radius = radius * 0.78f)
+    // Bezel socket around the lens
+    drawCircle(color = ringColor, radius = r * 0.8f)
+    // Colored LED lens
+    drawCircle(color = color, radius = r * 0.62f)
+    // Glass dome shading: lit from top-left, darker rim bottom-right
     drawCircle(
-      color = highlight.copy(alpha = 0.65f),
-      radius = radius * 0.24f,
-      center = Offset(center.x - radius * 0.26f, center.y - radius * 0.26f),
+      brush =
+        Brush.radialGradient(
+          colors = listOf(highlight.copy(alpha = 0.6f), Color.Transparent),
+          center = Offset(c.x - r * 0.22f, c.y - r * 0.24f),
+          radius = r * 0.7f,
+        ),
+      radius = r * 0.62f,
+      center = c,
+    )
+    drawCircle(
+      color = Color.Black.copy(alpha = 0.2f),
+      radius = r * 0.6f,
+      center = c,
+      style = Stroke(width = r * 0.1f),
+    )
+    // Specular hot spot
+    drawCircle(
+      color = highlight.copy(alpha = 0.85f),
+      radius = r * 0.15f,
+      center = Offset(c.x - r * 0.2f, c.y - r * 0.22f),
     )
   }
 }
 
 /**
- * Boxed status chip with crisp border, recessed soft background, and optional LED pip.
+ * Non-interactive status read-out: a glowing/unlit LED lamp followed by a printed label.
+ * Only renders a bordered chip when explicit background/border colors are supplied, so an
+ * indicator never masquerades as a tappable button.
  */
 @Composable
 fun TactileBadge(
@@ -315,18 +350,28 @@ fun TactileBadge(
   textColor: Color? = null,
 ) {
   val t = VoltChimeTheme.tactile
+  val boxed = backgroundColor != null || borderColor != null
   val shape = RoundedCornerShape(6.dp)
-  Row(
-    modifier =
-      modifier
+  val container =
+    if (boxed) {
+      Modifier
         .clip(shape)
         .background(backgroundColor ?: t.wellFillSoft)
         .border(1.dp, borderColor ?: t.wellBorder, shape)
-        .padding(horizontal = 8.dp, vertical = 4.dp),
+        .padding(horizontal = 8.dp, vertical = 4.dp)
+    } else {
+      Modifier.padding(vertical = 2.dp)
+    }
+  Row(
+    modifier = modifier.then(container),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     if (ledColor != null) {
-      LedIndicator(color = ledColor, size = 7.dp)
+      LedIndicator(
+        color = ledColor,
+        glowColor = if (ledColor != t.ledOff) ledColor.copy(alpha = 0.4f) else Color.Transparent,
+        size = 8.dp,
+      )
       Spacer(modifier = Modifier.width(6.dp))
     }
     Text(
@@ -476,8 +521,9 @@ private data class ButtonPalette(
 )
 
 /**
- * Physical 3D rocker switch set inside a recessed track with a glowing LED indicator pip
- * on the sliding thumb. Reserves a full 48dp minimum touch target.
+ * Physical sliding rocker switch sunk into a recessed slot: the exposed track lights up in
+ * the active color as the thumb slides, and the chunky keycap thumb carries a drop shadow,
+ * press travel, knurled grip grooves, and a glowing LED lens. Reserves a 48dp touch target.
  */
 @Composable
 fun TactileSwitch(
@@ -488,16 +534,39 @@ fun TactileSwitch(
   activeLedColor: Color? = null,
 ) {
   val t = VoltChimeTheme.tactile
-  val ledTarget =
-    if (checked) (activeLedColor ?: t.ledEmerald) else t.ledOff
+  val activeColor = activeLedColor ?: t.ledEmerald
+  val interactionSource = remember { MutableInteractionSource() }
+  val pressed by interactionSource.collectIsPressedAsState()
+
+  val ledTarget = if (checked) activeColor else t.ledOff
   val ledColor by animateColorAsState(ledTarget, label = "switch_led")
-  val trackFill by
-    animateColorAsState(if (checked) t.lcdTop else t.wellFill, label = "switch_track")
   val thumbOffset by
     animateDpAsState(
       targetValue = if (checked) 24.dp else 0.dp,
       animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow),
       label = "switch_thumb",
+    )
+  // Empty side of the slot changes color as the thumb slides: dark well when off, lit
+  // active-color channel when on, so the moving thumb visibly uncovers the "ON" side.
+  val trackFill by
+    animateColorAsState(
+      targetValue = if (checked) lerp(t.wellFill, activeColor, 0.58f) else t.wellFill,
+      label = "switch_track_fill",
+    )
+  val trackBorder by
+    animateColorAsState(
+      targetValue = if (checked) lerp(t.wellBorder, activeColor, 0.65f) else t.wellBorder,
+      label = "switch_track_border",
+    )
+  val thumbShadow by
+    animateDpAsState(
+      targetValue = if (pressed && enabled) 1.dp else 3.dp,
+      label = "switch_thumb_shadow",
+    )
+  val thumbPressOffset by
+    animateDpAsState(
+      targetValue = if (pressed && enabled) 1.dp else 0.dp,
+      label = "switch_thumb_press",
     )
 
   val trackShape = RoundedCornerShape(16.dp)
@@ -508,10 +577,31 @@ fun TactileSwitch(
       modifier
         .minimumInteractiveComponentSize()
         .size(width = 56.dp, height = 32.dp)
+        .alpha(if (enabled) 1f else 0.5f)
         .clip(trackShape)
         .background(trackFill)
-        .border(1.dp, if (checked) t.lcdBorder else t.wellBorder, trackShape)
+        .drawBehind {
+          // Recessed slot shading: inner top shadow + bottom catch-light
+          drawRect(
+            brush =
+              Brush.verticalGradient(
+                colors = listOf(t.wellInnerShadow, Color.Transparent),
+                startY = 0f,
+                endY = 10f,
+              ),
+            size = Size(size.width, 10f),
+          )
+          drawLine(
+            color = t.wellBottomHighlight,
+            start = Offset(5f, size.height - 1f),
+            end = Offset(size.width - 5f, size.height - 1f),
+            strokeWidth = 1.5f,
+          )
+        }
+        .border(1.dp, trackBorder, trackShape)
         .clickable(
+          interactionSource = interactionSource,
+          indication = null,
           enabled = enabled,
           role = Role.Switch,
           onClick = { onCheckedChange(!checked) },
@@ -521,18 +611,44 @@ fun TactileSwitch(
   ) {
     Box(
       modifier =
-        Modifier.offset(x = thumbOffset)
+        Modifier.offset(x = thumbOffset, y = thumbPressOffset)
           .size(width = 26.dp, height = 24.dp)
-          .shadow(2.dp, thumbShape, false, t.panelDropShadow, t.panelDropShadow)
+          .shadow(thumbShadow, thumbShape, false, t.panelDropShadow, t.panelDropShadow)
           .clip(thumbShape)
           .background(Brush.verticalGradient(listOf(t.keycapTop, t.keycapBottom)))
-          .border(1.dp, t.keycapBorder, thumbShape),
+          .drawBehind {
+            // Keycap specular edge + two knurled grip grooves at the trailing corner
+            drawLine(
+              color = t.panelHighlight.copy(alpha = if (t.isDark) 0.22f else 0.85f),
+              start = Offset(4f, 1.5f),
+              end = Offset(size.width - 4f, 1.5f),
+              strokeWidth = 1.5f,
+            )
+            val grooveColor = t.keycapBorder.copy(alpha = 0.55f)
+            drawLine(
+              grooveColor,
+              Offset(size.width - 9f, size.height - 8f),
+              Offset(size.width - 9f, size.height - 4f),
+              1.2f,
+            )
+            drawLine(
+              grooveColor,
+              Offset(size.width - 6f, size.height - 8f),
+              Offset(size.width - 6f, size.height - 4f),
+              1.2f,
+            )
+          }
+          .border(
+            width = 1.dp,
+            color = if (checked) lerp(t.keycapBorder, activeColor, 0.4f) else t.keycapBorder,
+            shape = thumbShape,
+          ),
       contentAlignment = Alignment.Center,
     ) {
       LedIndicator(
         color = ledColor,
-        glowColor = if (checked) ledColor.copy(alpha = 0.4f) else Color.Transparent,
-        size = 8.dp,
+        glowColor = if (checked) activeColor.copy(alpha = 0.55f) else Color.Transparent,
+        size = 10.dp,
       )
     }
   }

@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -79,7 +80,9 @@ private val TAB_SPECS =
   )
 
 /**
- * Brushed-plate top hardware header bar with engraved title and live service LED badge.
+ * Brushed-plate top hardware header bar with engraved title and a bare LED status lamp
+ * (glowing emerald when the service is alive, dark unlit lens when on standby) beside its
+ * printed label — not a tappable badge.
  */
 @Composable
 fun TactileHeaderBar(serviceRunning: Boolean, modifier: Modifier = Modifier) {
@@ -113,16 +116,27 @@ fun TactileHeaderBar(serviceRunning: Boolean, modifier: Modifier = Modifier) {
         )
       }
       Spacer(modifier = Modifier.width(12.dp))
-      TactileBadge(
-        text =
-          stringResource(
-            if (serviceRunning) R.string.monitor_status_active else R.string.monitor_status_standby
-          ),
-        ledColor = if (serviceRunning) t.ledEmerald else t.ledOff,
-        backgroundColor = if (serviceRunning) t.lcdTop else t.wellFillSoft,
-        borderColor = if (serviceRunning) t.lcdBorder else t.wellBorder,
-        modifier = Modifier.testTag("header_status_badge"),
-      )
+      Row(
+        modifier = Modifier.padding(vertical = 4.dp).testTag("header_status_badge"),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        LedIndicator(
+          color = if (serviceRunning) t.ledEmerald else t.ledOff,
+          glowColor = if (serviceRunning) t.ledEmeraldGlow else Color.Transparent,
+          size = 12.dp,
+        )
+        Spacer(modifier = Modifier.width(7.dp))
+        Text(
+          text =
+            stringResource(
+              if (serviceRunning) R.string.monitor_status_active
+              else R.string.monitor_status_standby
+            ),
+          style = MaterialTheme.typography.labelSmall,
+          color = if (serviceRunning) t.inkPrimary else t.inkMuted,
+          maxLines = 1,
+        )
+      }
     }
     TactileDivider()
   }
