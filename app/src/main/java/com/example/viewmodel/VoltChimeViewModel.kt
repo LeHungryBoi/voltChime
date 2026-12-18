@@ -40,6 +40,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -164,7 +165,22 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
         .distinctUntilChanged()
         .collect { lang -> container.announcementCoordinator.warmUpAndCheck(lang) }
     }
+    ensureMonitoringServiceRunning()
     refreshDeviceStatus()
+  }
+
+  /**
+   * If the user left the monitor enabled but the foreground service is no longer alive
+   * (process reclaimed, OEM battery manager, etc.), bring it back on app launch/resume so
+   * the persisted "on" state never becomes a silent lie.
+   */
+  private fun ensureMonitoringServiceRunning() {
+    viewModelScope.launch {
+      val settings = container.settingsRepository.settings.first()
+      if (settings.monitoringEnabled && !container.batteryStateBus.snapshot.value.serviceRunning) {
+        BatteryMonitorService.start(app)
+      }
+    }
   }
 
   fun selectTab(tab: AppTab) {
@@ -173,6 +189,7 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
   }
 
   fun refreshDeviceStatus(fromResume: Boolean = false) {
+    ensureMonitoringServiceRunning()
     val reading = BatteryReader.readCurrent(app)
     container.batteryStateBus.updateBattery(reading.level, reading.isCharging, reading.isFull)
     isSilentOrDnd.value = container.announcementCoordinator.isSilentOrDndActive()

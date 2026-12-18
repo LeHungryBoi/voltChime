@@ -8,6 +8,7 @@ import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import com.example.R
@@ -51,6 +52,12 @@ class AnnouncementCoordinator(
 
   private var mediaPlayer: MediaPlayer? = null
   private var activeFocusRequest: AudioFocusRequest? = null
+
+  private val powerManager = appContext.getSystemService(Context.POWER_SERVICE) as PowerManager
+  private val playbackWakeLock =
+    powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "VoltChime:Announcement").apply {
+      setReferenceCounted(false)
+    }
 
   private val _ttsAvailability = MutableStateFlow(TtsAvailability.CHECKING)
   val ttsAvailability: StateFlow<TtsAvailability> = _ttsAvailability.asStateFlow()
@@ -131,6 +138,9 @@ class AnnouncementCoordinator(
     }
 
     stopCurrentPlayback()
+    // Keep the CPU awake until TTS initialization / playback actually finishes. This matters
+    // for automatic alerts that fire while the screen is off and the process was just restarted.
+    acquirePlaybackWakeLock()
 
     return when (mode) {
       OutputMode.TTS -> {
@@ -143,7 +153,9 @@ class AnnouncementCoordinator(
           usedTtsFallback = false,
           wasMuted = false,
         )
-        speakWithTts(level, isCharging, settings)
+        val started = speakWithTts(level, isCharging, settings)
+        if (!started) releasePlaybackWakeLock()
+        started
       }
       OutputMode.AUDIO_FILE -> {
         val customFile = customAudioStore.getActiveCustomFile()
@@ -158,7 +170,9 @@ class AnnouncementCoordinator(
           usedTtsFallback = false,
           wasMuted = false,
         )
-        playAudioFileOrBundled(customFile, settings.audioChannel)
+        val started = playAudioFileOrBundled(customFile, settings.audioChannel)
+        if (!started) releasePlaybackWakeLock()
+        started
       }
       OutputMode.VOICE_PACK -> {
         val packId = overridePackId ?: settings.activeVoicePackId
@@ -174,7 +188,9 @@ class AnnouncementCoordinator(
             usedTtsFallback = false,
             wasMuted = false,
           )
-          playAudioFileOrBundled(clipFile, settings.audioChannel)
+          val started = playAudioFileOrBundled(clipFile, settings.audioChannel)
+          if (!started) releasePlaybackWakeLock()
+          started
         } else {
           // Confirmed preference: fall back to System TTS when a pack or clip is missing.
           val label = pack?.name ?: "TTS (${settings.ttsLanguage.name})"
@@ -186,7 +202,9 @@ class AnnouncementCoordinator(
             usedTtsFallback = true,
             wasMuted = false,
           )
-          speakWithTts(level, isCharging, settings)
+          val started = speakWithTts(level, isCharging, settings)
+          if (!started) releasePlaybackWakeLock()
+          started
         }
       }
     }
@@ -255,10 +273,12 @@ class AnnouncementCoordinator(
         player.setOnCompletionListener { mp ->
           releasePlayer(mp)
           abandonFocus()
+          releasePlaybackWakeLock()
         }
         player.setOnErrorListener { mp, _, _ ->
           releasePlayer(mp)
           abandonFocus()
+          releasePlaybackWakeLock()
           true
         }
         player.setOnPreparedListener { it.start() }
@@ -266,8 +286,9 @@ class AnnouncementCoordinator(
         player.prepareAsync()
         true
       }
-      .getOrElse {
+              .getOrElse {
         abandonFocus()
+        releasePlaybackWakeLock()
         false
       }
   }
@@ -287,15 +308,25 @@ class AnnouncementCoordinator(
             tts?.setOnUtteranceProgressListener(
               object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) = Unit
-                override fun onDone(utteranceId: String?) = abandonFocus()
+                override fun onDone(utteranceId: String?) {
+                  abandonFocus()
+                  releasePlaybackWakeLock()
+                }
                 @Deprecated("Deprecated in API 21")
-                override fun onError(utteranceId: String?) = abandonFocus()
-                override fun onError(utteranceId: String?, errorCode: Int) = abandonFocus()
+                override fun onError(utteranceId: String?) {
+                  abandonFocus()
+                  releasePlaybackWakeLock()
+                }
+                override fun onError(utteranceId: String?, errorCode: Int) {
+                  abandonFocus()
+                  releasePlaybackWakeLock()
+                }
               }
             )
           } else {
             ttsFailed = true
             _ttsAvailability.value = TtsAvailability.UNAVAILABLE
+            releasePlaybackWakeLock()
           }
         }
         val tasks = pendingTtsTasks.toList()
@@ -357,6 +388,14 @@ class AnnouncementCoordinator(
     }
   }
 
+  private fun acquirePlaybackWakeLock() {
+    runCatching { playbackWakeLock.acquire(PLAYBACK_WAKE_LOCK_TIMEOUT_MS) }
+  }
+
+  private fun releasePlaybackWakeLock() {
+    runCatching { if (playbackWakeLock.isHeld) playbackWakeLock.release() }
+  }
+
   fun stopCurrentPlayback() {
     synchronized(lock) {
       mediaPlayer?.let { releasePlayer(it) }
@@ -377,5 +416,9 @@ class AnnouncementCoordinator(
     synchronized(lock) {
       if (mediaPlayer === mp) mediaPlayer = null
     }
+  }
+
+  companion object {
+    private const val PLAYBACK_WAKE_LOCK_TIMEOUT_MS = 30_000L
   }
 }

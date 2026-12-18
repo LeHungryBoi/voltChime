@@ -39,7 +39,7 @@ All colors come from `VoltChimeTheme.tactile` (`ui/theme/Theme.kt` & `Color.kt`,
 | Composable | File | Primary Interactive Controls (`testTag`) |
 |---|---|---|
 | `VoltChimeRoot` | `ui/VoltChimeRoot.kt` | Adaptive layout, `BackHandler` to `MONITOR`, snackbar host, dialogs. |
-| `MonitorScreen` | `ui/screens/MonitorScreen.kt` | `battery_level_readout`, `step_key_10`..`step_key_100`, `switch_master_monitor`, `switch_announce_discharging`, `switch_announce_charging`, `test_announcement_button`, `clear_log_button`, `open_xiaomi_guide_button`, `dismiss_xiaomi_banner_button`. |
+| `MonitorScreen` | `ui/screens/MonitorScreen.kt` | `battery_level_readout`, `step_key_10`..`step_key_100`, `switch_master_monitor`, `switch_announce_discharging`, `switch_announce_charging`, `test_announcement_button`, `restart_monitor_button` (shown when enabled but service dead), `clear_log_button`, `open_xiaomi_guide_button`, `dismiss_xiaomi_banner_button`. |
 | `VoicesScreen` | `ui/screens/VoicesScreen.kt` | `output_mode_segmented`, `tts_language_segmented`, `tts_missing_open_settings`, `slider_tts_rate`, `slider_tts_pitch`, `preview_tts_button`, `reset_tts_button`, `pick_audio_file_button`, `preview_audio_file_button`, `reset_audio_file_button`, `import_voice_pack_button`, `open_format_guide_button`, `voice_pack_card_<id>`, `expand_pack_<id>`, `delete_pack_<id>`. |
 | `VoicePackFormatGuideDialog` | `ui/screens/VoicePackDialogs.kt` | `export_template_button`, `close_guide_button`. |
 | `DeleteVoicePackDialog` | `ui/screens/VoicePackDialogs.kt` | `confirm_delete_pack_button`, `cancel_delete_pack_button`. |
@@ -73,7 +73,7 @@ All colors come from `VoltChimeTheme.tactile` (`ui/theme/Theme.kt` & `Color.kt`,
 
 ## 5. Core Logic, Data & Services
 
-- **`BatteryTriggerEvaluator.shouldAnnounce(previousLevel, currentLevel, announceDischarging, announceCharging, lastAnnouncedLevel)`**: Pure check for crossing into a new multiple of 10 in an enabled direction.
+- **`BatteryTriggerEvaluator.evaluate(previousLevel, currentLevel, announceDischarging, announceCharging, lastAnnouncedLevel, lastAnnouncedAtMs, nowMs, cooldownMs = 120_000)`**: Returns `TriggerDecision(step, isRising)` or `null` when the move crosses no 10% boundary in an enabled direction or repeats a just-announced boundary inside the cooldown.
 - **`BatteryTriggerEvaluator.computePercent(rawLevel, rawScale)` / `nearestPreviewStep(currentLevel)`**: Battery math helpers.
 - **`TtsLanguage.buildPhrase(level, isCharging)`**: Returns English (spelling numbers as words, e.g. "eighty", without numerals) or Japanese spoken text.
 - **`Int.toEnglishWords()`**: Converts a 0..100 battery level into spelled-out English words.
@@ -81,7 +81,8 @@ All colors come from `VoltChimeTheme.tactile` (`ui/theme/Theme.kt` & `Color.kt`,
 - **`VoicePackRepository`**: `refresh()`, `findByIdSync(packId)`, `importZip(uri)`, `deletePack(packId)`, `exportStarterTemplate(uri)`. Exposes `SAMPLE_MANIFEST_JSON` and `SAMPLE_LAYOUT_TREE`.
 - **`CustomAudioStore`**: `getActiveCustomFile()`, `saveFromUri(uri)`, `clearCustomFile()`.
 - **`SettingsRepository`**: `settings: Flow<AppSettings>` and typed `set*` suspend mutators.
-- **`AnnouncementCoordinator`**: `warmUpAndCheck(language)`, `rebindAndCheck(language)`, `isSilentOrDndActive()`, `announce(level, isCharging, settings, isPreview, overridePackId?, overrideMode?)`, `stopCurrentPlayback()`.
-- **`BatteryMonitorService`**: `ensureNotificationChannel(context)`, `start(context): Boolean`, `stop(context)`.
+- **`AnnouncementCoordinator`**: `warmUpAndCheck(language)`, `rebindAndCheck(language)`, `isSilentOrDndActive()`, `announce(level, isCharging, settings, isPreview, overridePackId?, overrideMode?)` (acquires a 30 s partial wake lock released on TTS/media completion), `stopCurrentPlayback()`.
+- **`BatteryMonitorService`**: `ensureNotificationChannel(context)`, `start(context): Boolean`, `stop(context)`. `VoltChimeViewModel.ensureMonitoringServiceRunning()` calls `start()` on launch/resume when `monitoringEnabled && !serviceRunning`.
+- **Defaults** (`AppSettings` & `SettingsRepository`): `announceDischarging = true`, `announceCharging = true`, `muteInSilentOrDnd = false`, `autoStartOnBoot = true`, `monitoringEnabled = false`.
 - **`XiaomiCompatHelper`**: `isXiaomiDevice(): Boolean`, `checkBatteryOptimization(context): BatteryOptimizationStatus`, `areNotificationsActive(context, channelId): Boolean`, `openTarget(context, target): SettingsLaunchResult`.
 - **`LocaleController`**: `applyLanguage(context, language): Boolean`, `wrapContextForSavedLocale(base)`, `wrapContext(base, language)`.

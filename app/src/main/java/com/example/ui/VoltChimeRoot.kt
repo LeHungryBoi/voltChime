@@ -69,9 +69,7 @@ fun VoltChimeRoot(
             onSelectTab = viewModel::selectTab,
           )
           Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
-            TactileHeaderBar(
-              serviceRunning = state.battery.serviceRunning || state.settings.monitoringEnabled
-            )
+            TactileHeaderBar(serviceRunning = state.battery.serviceRunning)
             Box(
               modifier = Modifier.weight(1f).fillMaxWidth().navigationBarsPadding(),
               contentAlignment = Alignment.TopCenter,
@@ -88,9 +86,7 @@ fun VoltChimeRoot(
         }
       } else {
         Column(modifier = Modifier.fillMaxSize()) {
-          TactileHeaderBar(
-            serviceRunning = state.battery.serviceRunning || state.settings.monitoringEnabled
-          )
+          TactileHeaderBar(serviceRunning = state.battery.serviceRunning)
           Box(
             modifier = Modifier.weight(1f).fillMaxWidth(),
             contentAlignment = Alignment.TopCenter,

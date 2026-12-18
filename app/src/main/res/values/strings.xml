@@ -21,13 +21,16 @@
     <string name="monitor_step_cd">Preview %1$d percent announcement</string>
     <string name="monitor_controls_title">MONITOR CONTROLS</string>
     <string name="monitor_master_title">Passive Battery Monitor</string>
-    <string name="monitor_master_desc">Runs quietly via system broadcast; no polling</string>
+    <string name="monitor_master_desc">Keeps a silent status notification while listening for battery changes</string>
     <string name="monitor_discharge_title">Announce While Discharging</string>
     <string name="monitor_discharge_desc">Fires when dropping onto 90%, 80%, … 10%</string>
     <string name="monitor_charge_title">Announce While Charging</string>
     <string name="monitor_charge_desc">Fires when rising onto 10%, 20%, … 100%</string>
     <string name="monitor_test_button">Test %1$d%% Now</string>
     <string name="monitor_silent_note">Silent or Do Not Disturb is active — automatic alerts will be muted, previews still play.</string>
+    <string name="monitor_service_down_title">Monitor Service Is Not Running</string>
+    <string name="monitor_service_down_desc">Android or the device\'s battery manager stopped the background listener. Restart it to resume reminders.</string>
+    <string name="monitor_service_restart">Restart Monitor</string>
     <string name="monitor_log_title">RECENT ACTIVITY</string>
     <string name="monitor_log_clear">Clear</string>
     <string name="monitor_log_empty">No announcements yet. Enable the monitor or tap any 10% step above to test.</string>

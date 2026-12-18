@@ -419,7 +419,7 @@ private fun MonitorControlsPanel(
   val t = VoltChimeTheme.tactile
   val settings = state.settings
   val previewStep = BatteryTriggerEvaluator.nearestPreviewStep(state.battery.level)
-  val isMonitorOn = settings.monitoringEnabled || state.battery.serviceRunning
+  val isMonitorOn = settings.monitoringEnabled && state.battery.serviceRunning
 
   TactilePanel(contentPadding = PaddingValues(16.dp)) {
     TactileSectionHeader(
@@ -433,7 +433,7 @@ private fun MonitorControlsPanel(
       description = stringResource(R.string.monitor_master_desc),
       trailing = {
         TactileSwitch(
-          checked = isMonitorOn,
+          checked = settings.monitoringEnabled,
           onCheckedChange = onToggleMonitoring,
           activeLedColor = t.ledEmerald,
           modifier = Modifier.testTag("switch_master_monitor"),
@@ -480,6 +480,41 @@ private fun MonitorControlsPanel(
       leadingIcon = Icons.AutoMirrored.Filled.VolumeUp,
       modifier = Modifier.fillMaxWidth().testTag("test_announcement_button"),
     )
+
+    if (settings.monitoringEnabled && !state.battery.serviceRunning) {
+      Spacer(modifier = Modifier.height(10.dp))
+      TactileWell(softFill = true, cornerRadius = 8.dp, contentPadding = PaddingValues(10.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+              imageVector = Icons.Filled.WarningAmber,
+              contentDescription = null,
+              tint = t.warningInk,
+              modifier = Modifier.size(16.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+              text = stringResource(R.string.monitor_service_down_title),
+              style = MaterialTheme.typography.titleMedium,
+              color = t.warningInk,
+            )
+          }
+          Spacer(modifier = Modifier.height(4.dp))
+          Text(
+            text = stringResource(R.string.monitor_service_down_desc),
+            style = MaterialTheme.typography.bodySmall,
+            color = t.inkSecondary,
+          )
+          Spacer(modifier = Modifier.height(8.dp))
+          TactileButton(
+            text = stringResource(R.string.monitor_service_restart),
+            onClick = { onToggleMonitoring(true) },
+            variant = TactileButtonVariant.SECONDARY,
+            modifier = Modifier.fillMaxWidth().testTag("restart_monitor_button"),
+          )
+        }
+      }
+    }
 
     if (state.isSilentOrDnd && settings.muteInSilentOrDnd) {
       Spacer(modifier = Modifier.height(10.dp))

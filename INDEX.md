@@ -23,14 +23,14 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `docs/VOICE_PACK_FORMAT.md` — Creator specification for `.zip` voice packs (`manifest.json`, filenames, charging variants, limits, and TTS fallback).
 
 ## Android Entry & Dependency Container
-- `app/src/main/AndroidManifest.xml` — Permissions, TTS/Xiaomi `<queries>`, `localeConfig`, `VoltChimeApp`, `MainActivity`, `BatteryMonitorService` (`specialUse`), and `BootCompletedReceiver`.
+- `app/src/main/AndroidManifest.xml` — Permissions (`FOREGROUND_SERVICE*`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), TTS/Xiaomi `<queries>`, `localeConfig`, `VoltChimeApp`, `MainActivity`, `BatteryMonitorService` (`specialUse`), and `BootCompletedReceiver`.
 - `app/src/main/java/com/example/VoltChimeApp.kt` — `Application` subclass initializing `AppContainer`, notification channel, and initial battery snapshot.
 - `app/src/main/java/com/example/AppContainer.kt` — Manual singleton container for repositories, state bus, and `AnnouncementCoordinator`.
 - `app/src/main/java/com/example/MainActivity.kt` — Single-activity entry point handling edge-to-edge bars, locale wrapping, SAF file/ZIP pickers, notification permission launcher, and `ON_RESUME` status refresh.
 
 ## Domain Layer (Pure Kotlin Logic)
 - `app/src/main/java/com/example/domain/Models.kt` — Core enums, data classes, and the `Int.toEnglishWords()` helper for spelling out battery percentages in English TTS phrases.
-- `app/src/main/java/com/example/domain/BatteryTriggerEvaluator.kt` — Pure 10% step trigger decision rule, percentage normalization, and nearest preview step helper.
+- `app/src/main/java/com/example/domain/BatteryTriggerEvaluator.kt` — Pure 10% boundary-crossing trigger rule (`evaluate` → `TriggerDecision`) with 2-minute same-step cooldown, percentage normalization, and nearest preview step helper.
 - `app/src/main/java/com/example/domain/BatteryStateBus.kt` — In-memory `StateFlow` bus sharing live battery status and the capped recent-activity log between service and UI.
 
 ## Data Layer (Local Storage)
@@ -39,17 +39,17 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `app/src/main/java/com/example/data/VoicePackRepository.kt` — Safe `.zip` voice pack importer (Zip Slip protection, caps, extension allow-list), disk loader, deleter, and starter template `.zip` exporter.
 
 ## Audio & Platform Helpers
-- `app/src/main/java/com/example/audio/AnnouncementCoordinator.kt` — Orchestrates System TTS (EN/JA), `MediaPlayer` clips, bundled chime, transient audio ducking, Silent/DND gating, and automatic TTS fallback.
+- `app/src/main/java/com/example/audio/AnnouncementCoordinator.kt` — Orchestrates System TTS (EN/JA), `MediaPlayer` clips, bundled chime, transient audio ducking, short playback wake lock, opt-in Silent/DND gating, and automatic TTS fallback.
 - `app/src/main/java/com/example/platform/BatteryReader.kt` — Reads and parses Android's sticky `ACTION_BATTERY_CHANGED` intent.
 - `app/src/main/java/com/example/platform/LocaleController.kt` — Applies per-app locale (`en`, `zh-CN`, `zh-TW`) via `LocaleManager` (API 33+) or `ConfigurationContext` wrapping (API 24–32).
-- `app/src/main/java/com/example/platform/XiaomiCompatHelper.kt` — Detects Xiaomi/Redmi/POCO devices, checks public Android battery-optimization and notification-channel status, and opens MIUI/HyperOS or standard Android settings screens with safe fallbacks.
+- `app/src/main/java/com/example/platform/XiaomiCompatHelper.kt` — Detects Xiaomi/Redmi/POCO devices, checks public Android battery-optimization and notification-channel status, and opens MIUI/HyperOS or standard Android battery-exemption/settings screens with safe fallbacks.
 
 ## Background Services
 - `app/src/main/java/com/example/service/BatteryMonitorService.kt` — `START_STICKY` foreground service (`specialUse`) listening passively to `ACTION_BATTERY_CHANGED` with a silent persistent status notification and Stop action.
 - `app/src/main/java/com/example/service/BootCompletedReceiver.kt` — Resumes `BatteryMonitorService` after reboot or update when both monitoring and auto-start are enabled.
 
 ## ViewModel Layer
-- `app/src/main/java/com/example/viewmodel/VoltChimeViewModel.kt` — Exposes `VoltChimeUiState` (`StateFlow`) and `VoltChimeUiEvent` (`SharedFlow`) and executes all user actions.
+- `app/src/main/java/com/example/viewmodel/VoltChimeViewModel.kt` — Exposes `VoltChimeUiState` (`StateFlow`) and `VoltChimeUiEvent` (`SharedFlow`), executes all user actions, and restarts the monitor service on app launch/resume if monitoring is still enabled but the service died.
 
 ## UI Layer (Jetpack Compose)
 - `app/src/main/java/com/example/ui/VoltChimeRoot.kt` — Adaptive shell (`TactileBottomDock` vs `TactileNavRail`), `BackHandler`, tab cross-fade, tactile snackbar, and modal dialogs.

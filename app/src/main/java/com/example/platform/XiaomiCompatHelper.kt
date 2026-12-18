@@ -100,7 +100,7 @@ object XiaomiCompatHelper {
         tryIntents(
           context = context,
           intents =
-            listOf(
+            listOfNotNull(
               Intent().apply {
                 component =
                   ComponentName(
@@ -112,6 +112,10 @@ object XiaomiCompatHelper {
               },
               Intent("miui.intent.action.POWER_HIDE_MODE_APP_LIST").apply {
                 addCategory(Intent.CATEGORY_DEFAULT)
+              },
+              // Standard Android "allow background activity" dialog (AOSP / Pixel / others).
+              Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                data = Uri.parse("package:${context.packageName}")
               },
             ),
           allowAppDetailsFallback = true,

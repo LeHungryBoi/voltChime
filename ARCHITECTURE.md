@@ -34,16 +34,18 @@ The codebase strictly separates **what the user sees** (UI) from **how the app t
 ## How Each Subsystem Works
 
 ### 1. Passive Battery Monitoring (No Polling)
-- Android never delivers `ACTION_BATTERY_CHANGED` broadcasts to inactive apps. Instead, VoltChime starts a tiny, silent **foreground service** (`specialUse` type) only when the user turns the **Passive Battery Monitor** switch on.
-- The service registers a broadcast listener for `ACTION_BATTERY_CHANGED`. It does **not** wake up on a timer or poll the battery.
-- Every update is passed through a pure rule (`BatteryTriggerEvaluator`) that checks:
+- Android exposes no manifest-declared receiver or system wake-up trigger for battery percentage changes: `Intent.ACTION_BATTERY_CHANGED` is a sticky broadcast that the system only delivers to dynamically registered receivers in a live process, and neither `BatteryManager`, `JobScheduler`, nor `WorkManager` has a battery-percentage trigger. Only `ACTION_BATTERY_LOW`, `ACTION_BATTERY_OKAY`, `ACTION_POWER_CONNECTED`, and `ACTION_POWER_DISCONNECTED` can be received by manifest receivers, and none of them fire at arbitrary 10% steps. Because of that, VoltChime runs a tiny, silent **foreground service** (`specialUse` type) whenever the **Passive Battery Monitor** switch is on; its persistent notification is the price Android charges for staying alive, and no permission can replace it.
+- The service registers a broadcast listener for `ACTION_BATTERY_CHANGED`; it never polls. While monitoring is enabled, the app also self-heals: opening or resuming the app restarts the service if it is not running, and `BootCompletedReceiver` restarts it after a reboot or app update when **Auto-Start After Reboot** is on (on by default). The header `ACTIVE`/`STANDBY` badge reflects the real service state, and the Monitor tab shows a **Restart Monitor** notice if the service was stopped while monitoring is still enabled.
+- Every update is passed through a pure rule (`BatteryTriggerEvaluator.evaluate`) that checks:
   1. A previous percentage was already seen (so turning monitoring on never triggers an immediate announcement).
-  2. The new level differs from the previous level, is a multiple of 10, and wasn't already announced.
-  3. The direction matches an enabled toggle (**Discharging** is ON by default; **Charging** is OFF by default).
-- An optional boot receiver restarts the service after a reboot or app update when both **Passive Battery Monitor** and **Auto-Start After Reboot** are enabled.
+  2. The level moved in a direction whose toggle is enabled (**Discharging** and **Charging** are both ON by default).
+  3. At least one 10% boundary lies between the previous and current level; the boundary closest to the current level is announced, so a jump such as 82% → 78% still announces 80% instead of being missed.
+  4. The same boundary was not announced within the last 2 minutes (prevents oscillation spam such as 80% ↔ 79% flicker).
+- Automatic alerts are **not** muted in silent/vibrate/Do Not Disturb by default because output uses the media stream, which Android keeps audible in those modes; muting them there is an opt-in toggle in Settings.
+- Each announcement holds a short partial wake lock (30 s maximum) until TTS initialization and playback finish, so screen-off alerts are not stalled by CPU sleep, and the service warms up TTS when it starts.
 
 ### 2. Audio & Voice Output Pipeline
-- A single `AnnouncementCoordinator` handles playback, requests transient audio focus (briefly ducking music rather than stopping it), and skips **automatic** alerts when the phone is muted/vibrating/in Do Not Disturb (if that toggle is enabled). Manual previews always play so users can test immediately.
+- A single `AnnouncementCoordinator` handles playback, requests transient audio focus (briefly ducking music rather than stopping it), keeps the CPU awake with a short partial wake lock until playback/TTS completes, and skips **automatic** alerts when the phone is muted/vibrating/in Do Not Disturb only if that opt-in toggle is enabled (OFF by default). Manual previews always play so users can test immediately.
 - Three output modes are supported:
   - **System TTS (Default)**: Uses Android's built-in Text-to-Speech engine in **English** (spelling out percentage numbers as words, e.g. "eighty", without numerals) or **Japanese**, with adjustable speech rate and pitch, plus availability checks when voice data is missing.
   - **Audio File**: Plays a single user-picked audio file copied into private app storage, defaulting to a bundled synthesized hardware chime (`chime_default.wav`).
@@ -62,6 +64,7 @@ The codebase strictly separates **what the user sees** (UI) from **how the app t
 ### 5. Localization & Xiaomi / HyperOS Support
 - The interface strictly supports **English**, **Simplified Chinese (`zh-CN`)**, and **Traditional Chinese (`zh-TW`)**, enforced via `locales_config.xml` and Gradle `localeFilters` (no other language bundles are packaged).
 - On Xiaomi, Redmi, and POCO devices (MIUI / HyperOS), the app surfaces a guided 5-step checklist with direct shortcuts to Autostart, Battery Saver, Notifications, and System TTS settings (each falling back safely to Android App Info when a vendor screen is unavailable).
+- The Battery Saver shortcut tries the MIUI/HyperOS power-keeper screens first and then Android's standard battery-optimization exemption dialog (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), so stock Android / Pixel devices can also grant unrestricted background execution in one tap.
 - Every time the user returns to the app (`ON_RESUME`), it automatically re-verifies the three settings exposed by public Android APIs (battery optimization via `PowerManager`/`ActivityManager` with zero permissions, notifications + channel importance, and TTS voice availability—rebinding the TTS engine if returning from TTS settings). Because HyperOS does not expose a reliable public API for **Autostart** or **Lock in Recents**, those two steps use persisted manual checkboxes instead of unreliable hidden-API guesses. Once core items are satisfied, the Monitor tab banner hides automatically.
 
 ### 6. Automated Builds & Release Retention (GitHub Actions)

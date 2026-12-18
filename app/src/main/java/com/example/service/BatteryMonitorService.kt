@@ -12,6 +12,7 @@ import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.example.MainActivity
@@ -41,6 +42,7 @@ class BatteryMonitorService : Service() {
   @Volatile private var currentSettings = AppSettings()
   private var previousLevel: Int? = null
   private var lastAnnouncedLevel: Int? = null
+  private var lastAnnouncedAtMs: Long = 0L
   private var receiverRegistered = false
   private var foregroundStarted = false
 
@@ -56,31 +58,31 @@ class BatteryMonitorService : Service() {
 
         val level = reading.level ?: return
         val settings = currentSettings
-        val shouldFire =
-          BatteryTriggerEvaluator.shouldAnnounce(
+        val nowMs = SystemClock.elapsedRealtime()
+        val decision =
+          BatteryTriggerEvaluator.evaluate(
             previousLevel = previousLevel,
             currentLevel = level,
             announceDischarging = settings.announceDischarging,
             announceCharging = settings.announceCharging,
             lastAnnouncedLevel = lastAnnouncedLevel,
+            lastAnnouncedAtMs = lastAnnouncedAtMs,
+            nowMs = nowMs,
           )
 
         val levelChanged = previousLevel != level
         previousLevel = level
 
-        if (shouldFire) {
-          lastAnnouncedLevel = level
-          container.batteryStateBus.setLastAnnouncedLevel(level)
-          val rising = reading.isCharging
+        if (decision != null) {
+          lastAnnouncedLevel = decision.step
+          lastAnnouncedAtMs = nowMs
+          container.batteryStateBus.setLastAnnouncedLevel(decision.step)
           container.announcementCoordinator.announce(
-            level = level,
-            isCharging = rising,
+            level = decision.step,
+            isCharging = reading.isCharging,
             settings = settings,
             isPreview = false,
           )
-        } else if (level % 10 != 0) {
-          // Clear deduplication once battery moves off a multiple of 10 so later crossings fire.
-          lastAnnouncedLevel = null
         }
 
         if (levelChanged) {
@@ -105,6 +107,7 @@ class BatteryMonitorService : Service() {
     serviceScope.launch {
       container.settingsRepository.settings.collectLatest { settings ->
         currentSettings = settings
+        container.announcementCoordinator.warmUpAndCheck(settings.ttsLanguage)
         val level = previousLevel ?: container.batteryStateBus.snapshot.value.level ?: 0
         updateNotification(level, settings)
       }

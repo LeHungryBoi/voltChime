@@ -1,34 +1,72 @@
 package com.example.domain
 
 /**
+ * Result of evaluating a battery level change. [step] is the 10% boundary that was crossed
+ * (the value used for TTS / voice pack selection) and [isRising] is the direction of travel.
+ */
+data class TriggerDecision(val step: Int, val isRising: Boolean)
+
+/**
  * Pure, side-effect-free decision rules for deciding whether a battery percentage update
  * should trigger a 10% step announcement.
  */
 object BatteryTriggerEvaluator {
 
+  /** Minimum time between two announcements for the same 10% boundary (anti-spam). */
+  const val SAME_STEP_COOLDOWN_MS: Long = 120_000L
+
   /**
-   * Returns true only when:
+   * Returns the 10% step to announce, or null when nothing should fire.
+   *
+   * Rules:
    * 1. A previous battery level was already observed (prevents firing on initial sticky read).
-   * 2. The current level is in 0..100, differs from the previous level, and is a multiple of 10.
-   * 3. This exact level was not already the last announced level (deduplication).
-   * 4. The direction of movement matches an enabled toggle (discharging vs. charging).
+   * 2. The level actually moved; its direction must match an enabled toggle.
+   * 3. At least one 10% boundary (10, 20, …, 100) lies between the previous and current level.
+   *    The boundary closest to the current level is chosen, so a jump straight from 82 to 78
+   *    still announces 80 instead of being silently missed.
+   * 4. The same boundary is not re-announced within [cooldownMs] (stops oscillation spam
+   *    when the reported level flickers 80 ↔ 79).
    */
-  fun shouldAnnounce(
+  fun evaluate(
     previousLevel: Int?,
     currentLevel: Int,
     announceDischarging: Boolean,
     announceCharging: Boolean,
     lastAnnouncedLevel: Int?,
-  ): Boolean {
-    if (previousLevel == null) return false
-    if (currentLevel !in 0..100) return false
-    if (currentLevel == previousLevel) return false
-    if (currentLevel % 10 != 0) return false
-    if (currentLevel == lastAnnouncedLevel) return false
+    lastAnnouncedAtMs: Long,
+    nowMs: Long,
+    cooldownMs: Long = SAME_STEP_COOLDOWN_MS,
+  ): TriggerDecision? {
+    if (previousLevel == null) return null
+    if (previousLevel !in 0..100 || currentLevel !in 0..100) return null
+    if (currentLevel == previousLevel) return null
 
-    val isDropping = currentLevel < previousLevel
     val isRising = currentLevel > previousLevel
-    return (isDropping && announceDischarging) || (isRising && announceCharging)
+    if (isRising && !announceCharging) return null
+    if (!isRising && !announceDischarging) return null
+
+    val step = crossedStep(previousLevel, currentLevel) ?: return null
+    val sameRecentStep =
+      step == lastAnnouncedLevel && nowMs - lastAnnouncedAtMs < cooldownMs
+    if (sameRecentStep) return null
+
+    return TriggerDecision(step = step, isRising = isRising)
+  }
+
+  /**
+   * Returns the boundary (10..100, multiple of 10) closest to [currentLevel] that lies
+   * between [previousLevel] and [currentLevel], or null if no boundary was crossed.
+   */
+  private fun crossedStep(previousLevel: Int, currentLevel: Int): Int? {
+    return if (currentLevel > previousLevel) {
+      // Rising: boundary lies in (previousLevel, currentLevel]; most recent = highest.
+      val boundary = (currentLevel / 10) * 10
+      if (boundary in 10..100 && boundary > previousLevel) boundary else null
+    } else {
+      // Dropping: boundary lies in [currentLevel, previousLevel); most recent = lowest.
+      val boundary = ((currentLevel + 9) / 10) * 10
+      if (boundary in 10..100 && boundary < previousLevel) boundary else null
+    }
   }
 
   /**
