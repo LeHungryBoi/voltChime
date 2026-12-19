@@ -33,6 +33,11 @@ $env:HTTP_PROXY = 'http://127.0.0.1:2080'
 $env:HTTPS_PROXY = 'http://127.0.0.1:2080'
 # Plain HTTP download is much faster than Xet ranged transfers through the local proxy.
 $env:HF_HUB_DISABLE_XET = '1'
+# Optional HF token kept outside the repo, read at runtime only (never stored/committed).
+$tokenFile = 'D:\_Utils\_Token\api_key\hugging-face token r.txt'
+if (Test-Path -LiteralPath $tokenFile) {
+  $env:HF_TOKEN = (Get-Content -LiteralPath $tokenFile -Raw).Trim()
+}
 
 # Keep a current uv binary inside .local (system uv 0.5.9 is too old to read uv.lock).
 $uvBinDir = Join-Path $local 'tools\bin'

@@ -1,0 +1,12 @@
+{
+  "variant": "v4_seed42_plain_rf40",
+  "model": "Aratako/Irodori-TTS-v5-Small (RF)",
+  "num_steps": 40,
+  "cfg_scale_speaker": 7.0,
+  "seed": 42,
+  "reference_wav": "D:\\Project\\voltChime\\tools\\Irodori-TTS\\.local\\work\\ref\\oby_ref.wav",
+  "delivery_tag": "",
+  "style_caption": "",
+  "note": "Japanese sample ref, no tag, alternate seed 42",
+  "line_pattern": "{tag}バッテリー残量{kana}パーセント"
+}

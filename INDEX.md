@@ -29,7 +29,7 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `tools/voicegen/irodori.ps1` — Wrapper that runs Irodori-TTS with local env vars (proxy `127.0.0.1:2080`, Xet off, D-drive `.local` env/caches, C-drive HF model cache) and bootstraps uv/venv if missing.
 - `tools/voicegen/irodori_generate_ja.py` — Script that clones the OBY Japanese reference sample to render `OBY voice/Japanese line/ja_<level>.wav`.
 - `tools/voicegen/generate_oby_ja.ps1` — Manual entry point: `generate_oby_ja.ps1 [levels...]` runs the Japanese-line generation on a machine with enough RAM.
-- `OBY voice/` — Work-in-progress OBY voice pack assets (hand-curated AI-generated lines; partial, more to do) with `README.md`, `voice samples/`, `English line/`, and `Japanese line/` (clips cloned from `voice samples/声音样本_oby_口胡日本bo.mp3`).
+- `OBY voice/` — Work-in-progress OBY voice pack assets (hand-curated AI-generated lines; partial, more to do) with `README.md`, `voice samples/`, `English line/`, and `Japanese line/` (five 11-clip Irodori-TTS cloned variants + auditions + `Japanese line/README.md`).
 
 ## Android Entry & Dependency Container
 - `app/src/main/AndroidManifest.xml` — Permissions (`FOREGROUND_SERVICE*`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), TTS/Xiaomi `<queries>`, `localeConfig`, `VoltChimeApp`, `MainActivity`, `BatteryMonitorService` (`specialUse`), and `BootCompletedReceiver`.

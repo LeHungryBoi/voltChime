@@ -1,0 +1,12 @@
+{
+  "variant": "v2_playful_rf40",
+  "model": "Aratako/Irodori-TTS-v5-Small (RF)",
+  "num_steps": 40,
+  "cfg_scale_speaker": 7.0,
+  "seed": 12345,
+  "reference_wav": "D:\\Project\\voltChime\\tools\\Irodori-TTS\\.local\\work\\ref\\oby_ref.wav",
+  "delivery_tag": "[playful, teasing]",
+  "style_caption": "",
+  "note": "Japanese sample ref + playful/teasing delivery tag",
+  "line_pattern": "{tag}バッテリー残量{kana}パーセント"
+}

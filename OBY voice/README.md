@@ -4,7 +4,7 @@ Hand-curated AI-generated voice lines for the OBY voice pack. **Ongoing: some pa
 
 - `voice samples/` — reference samples. `声音样本_oby_口胡日本bo.mp3` is the Japanese reference for cloning (gibberish speech, but the timbre is wanted); `oby_口胡日本bo` is its plain-text transcript/notes.
 - `English line/` — English line takes (experiments in intonation/clarity).
-- `Japanese line/` — Japanese clips cloned from the sample above with Irodori-TTS, using the current Japanese line format (`バッテリー残量<kana number>パーセント`, see `docs/VOICE_SCRIPTS.md`).
+- `Japanese line/` — Japanese clips cloned from the sample above with Irodori-TTS, using the current Japanese line format (`バッテリー残量<kana number>パーセント`, see `docs/VOICE_SCRIPTS.md`). Five full 11-clip variants plus quick single-line auditions are generated — see `Japanese line/README.md` for settings, measured pitch, and which variant to hear first (`v1_plain_rf40`).
 
 Not yet packaged into a voice pack, not bundled in the app.
 

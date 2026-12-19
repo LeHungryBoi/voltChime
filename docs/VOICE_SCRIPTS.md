@@ -42,4 +42,4 @@ Format: `バッテリー残量` + kana number + `パーセント` — no particl
 
 ## OBY voice (work in progress)
 
-The Japanese OBY clips are cloned from `OBY voice/voice samples/声音样本_oby_口胡日本bo.mp3` (transcript notes in `voice samples/oby_口胡日本bo`); target lines are the Japanese table above.
+The Japanese OBY clips are cloned from `OBY voice/voice samples/声音样本_oby_口胡日本bo.mp3` (transcript notes in `voice samples/oby_口胡日本bo`); target lines are the Japanese table above. Generated variants and settings are documented in `OBY voice/Japanese line/README.md`; regenerate with `tools/voicegen/generate_oby_ja.ps1`.

@@ -1,0 +1,12 @@
+{
+  "variant": "v5_enref_plain_rf40",
+  "model": "Aratako/Irodori-TTS-v5-Small (RF)",
+  "num_steps": 40,
+  "cfg_scale_speaker": 7.0,
+  "seed": 12345,
+  "reference_wav": "D:\\Project\\voltChime\\tools\\Irodori-TTS\\.local\\work\\ref\\sleazy_ref.wav",
+  "delivery_tag": "",
+  "style_caption": "",
+  "note": "English sample ref (15s), no tag, Japanese lines",
+  "line_pattern": "{tag}バッテリー残量{kana}パーセント"
+}
