@@ -76,14 +76,15 @@
     <string name="voices_file_preview">Play</string>
     <string name="voices_file_reset">Reset to Built-in Chime</string>
 
-    <string name="voices_pack_title">IMPORTED VOICE PACKS</string>
-    <string name="voices_pack_desc">Import a .zip folder containing manifest.json and percentage audio files (10.mp3–100.mp3). Missing levels fall back to System TTS.</string>
+    <string name="voices_pack_title">VOICE PACKS</string>
+    <string name="voices_pack_desc">Use the built-in offline voice pack, or import a .zip folder containing manifest.json and percentage audio files (10.mp3–100.mp3). Missing levels fall back to System TTS.</string>
     <string name="voices_pack_import">Import .ZIP Pack</string>
     <string name="voices_pack_importing">Importing…</string>
     <string name="voices_pack_guide">Format Guide</string>
     <string name="voices_pack_empty_title">No Voice Packs Installed</string>
     <string name="voices_pack_empty_desc">Tap Import .ZIP Pack to load a custom voice preset, or open the Format Guide to export a starter template.</string>
     <string name="voices_pack_active_badge">ACTIVE</string>
+    <string name="voices_pack_builtin_badge">BUILT-IN</string>
     <string name="voices_pack_coverage">%1$d / 10 clips</string>
     <string name="voices_pack_meta">v%1$s · %2$s · %3$s</string>
     <string name="voices_pack_unknown_author">Unknown author</string>

@@ -47,14 +47,14 @@ The codebase strictly separates **what the user sees** (UI) from **how the app t
 ### 2. Audio & Voice Output Pipeline
 - A single `AnnouncementCoordinator` handles playback, requests transient audio focus (briefly ducking music rather than stopping it), keeps the CPU awake with a short partial wake lock until playback/TTS completes, and skips **automatic** alerts when the phone is muted/vibrating/in Do Not Disturb only if that opt-in toggle is enabled (OFF by default). Manual previews always play so users can test immediately.
 - Three output modes are supported:
-  - **System TTS (Default)**: Uses Android's built-in Text-to-Speech engine in **English** (spelling out percentage numbers as words, e.g. "eighty", without numerals) or **Japanese**, with adjustable speech rate and pitch, plus availability checks when voice data is missing.
+  - **Voice Pack (Default)**: Ships with a built-in offline Simplified Chinese pack (`chubby_buddy` / `憨憨胖哥`, 0–100% + 4 charging clips) bundled uncompressed inside `assets/voice_packs/`. Users can also import custom `.zip` packs (checking charging-specific variants first when charging). Whenever a pack or clip is missing for a percentage, it automatically falls back to **System TTS**.
+  - **System TTS**: Uses Android's built-in Text-to-Speech engine in **English** (spelling out percentage numbers as words, e.g. "eighty", without numerals) or **Japanese**, with adjustable speech rate and pitch, plus availability checks when voice data is missing.
   - **Audio File**: Plays a single user-picked audio file copied into private app storage, defaulting to a bundled synthesized hardware chime (`chime_default.wav`).
-  - **Voice Pack**: Plays the matching clip from the active imported `.zip` pack (checking charging-specific variants first when charging). Whenever a pack or clip is missing for a percentage, it automatically falls back to **System TTS**.
 
 ### 3. Local Storage & Safe Voice Pack Imports
 - All data stays strictly on-device (no backend server, account, or cloud database).
 - **Settings** are stored in Jetpack DataStore Preferences, with the UI language tag mirrored to a tiny preference file so Android 7–12 can apply the chosen language during startup.
-- **Voice packs** are imported via Android's zero-permission file picker (Storage Access Framework), validated inside a temporary staging folder with **Zip Slip path checks**, an audio extension allow-list, and size/file-count caps (50 MB / 120 files), then stored inside the app's private files directory. See `docs/VOICE_PACK_FORMAT.md`.
+- **Built-in & imported voice packs**: Built-in packs are read directly from `assets/voice_packs/` (protected from deletion/overwrite) and played zero-copy via `AssetFileDescriptor`. User `.zip` packs are imported via Android's zero-permission file picker (Storage Access Framework), validated inside a temporary staging folder with **Zip Slip path checks**, an audio extension allow-list, and size/file-count caps (50 MB / 120 files), then stored inside the app's private files directory. See `docs/VOICE_PACK_FORMAT.md`.
 
 ### 4. Visual System & Adaptive UI
 - Styled as **tactile hardware** with both **light brushed warm aluminum** and **dark anodized graphite** palettes, featuring raised beveled panels with top highlights and drop shadows, recessed LCD readouts (sage in light mode, backlit charcoal-sage in dark mode), embossed groove dividers, and animated pressable keycaps.

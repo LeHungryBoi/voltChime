@@ -30,6 +30,7 @@ android {
 
   androidResources {
     localeFilters += listOf("en", "zh-rCN", "zh-rTW")
+    noCompress += listOf("mp3", "wav", "ogg", "m4a", "flac", "aac")
   }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,

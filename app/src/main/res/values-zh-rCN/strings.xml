@@ -76,14 +76,15 @@
     <string name="voices_file_preview">试听</string>
     <string name="voices_file_reset">恢复内置提示音</string>
 
-    <string name="voices_pack_title">已导入语音包</string>
-    <string name="voices_pack_desc">导入包含 manifest.json 与整点音频（10.mp3–100.mp3）的 .zip 压缩包。缺失的电量会自动回退到系统 TTS。</string>
+    <string name="voices_pack_title">语音包</string>
+    <string name="voices_pack_desc">可直接使用内置离线语音包，或导入包含 manifest.json 与整点音频（10.mp3–100.mp3）的 .zip 压缩包。缺失的电量会自动回退到系统 TTS。</string>
     <string name="voices_pack_import">导入 .ZIP 语音包</string>
     <string name="voices_pack_importing">正在导入…</string>
     <string name="voices_pack_guide">格式说明</string>
     <string name="voices_pack_empty_title">尚未导入语音包</string>
     <string name="voices_pack_empty_desc">点击「导入 .ZIP 语音包」加载自定义语音，或打开「格式说明」导出示例模板。</string>
     <string name="voices_pack_active_badge">使用中</string>
+    <string name="voices_pack_builtin_badge">内置</string>
     <string name="voices_pack_coverage">%1$d / 10 个音频</string>
     <string name="voices_pack_meta">v%1$s · %2$s · %3$s</string>
     <string name="voices_pack_unknown_author">未知作者</string>

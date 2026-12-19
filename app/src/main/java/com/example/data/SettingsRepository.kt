@@ -12,6 +12,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.example.domain.AppLanguage
 import com.example.domain.AppSettings
 import com.example.domain.AudioChannel
+import com.example.domain.DEFAULT_BUILTIN_PACK_ID
 import com.example.domain.OutputMode
 import com.example.domain.ThemeMode
 import com.example.domain.TtsLanguage
@@ -59,12 +60,12 @@ class SettingsRepository(private val appContext: Context) {
           monitoringEnabled = prefs[Keys.MONITORING_ENABLED] ?: false,
           announceDischarging = prefs[Keys.ANNOUNCE_DISCHARGING] ?: true,
           announceCharging = prefs[Keys.ANNOUNCE_CHARGING] ?: true,
-          outputMode = OutputMode.fromKey(prefs[Keys.OUTPUT_MODE]),
+          outputMode = prefs[Keys.OUTPUT_MODE]?.let(OutputMode::fromKey) ?: OutputMode.VOICE_PACK,
           ttsLanguage = TtsLanguage.fromKey(prefs[Keys.TTS_LANGUAGE]),
           ttsSpeechRate = (prefs[Keys.TTS_SPEECH_RATE] ?: 1.0f).coerceIn(0.5f, 1.8f),
           ttsPitch = (prefs[Keys.TTS_PITCH] ?: 1.0f).coerceIn(0.6f, 1.5f),
           customAudioLabel = prefs[Keys.CUSTOM_AUDIO_LABEL],
-          activeVoicePackId = prefs[Keys.ACTIVE_VOICE_PACK_ID],
+          activeVoicePackId = prefs[Keys.ACTIVE_VOICE_PACK_ID] ?: DEFAULT_BUILTIN_PACK_ID,
           appLanguage = AppLanguage.fromTag(prefs[Keys.APP_LANGUAGE] ?: readCachedLocaleTag(appContext)),
           themeMode = ThemeMode.fromKey(prefs[Keys.THEME_MODE]),
           muteInSilentOrDnd = prefs[Keys.MUTE_IN_SILENT_OR_DND] ?: false,

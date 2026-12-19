@@ -65,7 +65,7 @@ data class VoltChimeUiState(
     get() = voicePacks.firstOrNull { it.id == settings.activeVoicePackId }
 
   val totalPackStorageBytes: Long
-    get() = voicePacks.sumOf { it.sizeBytes }
+    get() = voicePacks.filterNot { it.isBuiltIn }.sumOf { it.sizeBytes }
 }
 
 sealed interface VoltChimeUiEvent {
@@ -393,6 +393,7 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
   }
 
   fun requestDeletePack(pack: VoicePack) {
+    if (pack.isBuiltIn) return
     pendingDeletePack.value = pack
   }
 
@@ -403,6 +404,7 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
   fun confirmDeletePack() {
     val pack = pendingDeletePack.value ?: return
     pendingDeletePack.value = null
+    if (pack.isBuiltIn) return
     viewModelScope.launch {
       container.voicePackRepository.deletePack(pack.id)
       if (uiState.value.settings.activeVoicePackId == pack.id) {

@@ -33,14 +33,16 @@ class VoicePackRepository(private val appContext: Context) {
   val packs: StateFlow<List<VoicePack>> = _packs.asStateFlow()
 
   suspend fun refresh() {
-    val loaded = withContext(Dispatchers.IO) { loadAllFromDisk() }
+    val loaded = withContext(Dispatchers.IO) { loadAllPacks() }
     _packs.value = loaded
   }
 
   fun findByIdSync(packId: String?): VoicePack? {
     if (packId.isNullOrBlank()) return null
-    return _packs.value.firstOrNull { it.id == packId }
-      ?: loadSinglePack(File(packsRoot, sanitizeId(packId)))
+    val safeId = sanitizeId(packId)
+    return _packs.value.firstOrNull { it.id == packId || it.id == safeId }
+      ?: loadSingleBuiltInPack(safeId)
+      ?: loadSinglePack(File(packsRoot, safeId))
   }
 
   suspend fun importZip(uri: Uri): VoicePackImportResult =
@@ -127,7 +129,9 @@ class VoicePackRepository(private val appContext: Context) {
         }
 
         if (!packsRoot.exists()) packsRoot.mkdirs()
-        val finalId = sanitizeId(parsed.rawId.ifBlank { parsed.name })
+        val rawFinalId = sanitizeId(parsed.rawId.ifBlank { parsed.name })
+        val finalId =
+          if (rawFinalId in builtInPackIds()) "${rawFinalId}_custom" else rawFinalId
         val targetDir = File(packsRoot, finalId)
         if (targetDir.exists()) targetDir.deleteRecursively()
         targetDir.mkdirs()
@@ -139,7 +143,7 @@ class VoicePackRepository(private val appContext: Context) {
           loadSinglePack(targetDir)
             ?: return@withContext VoicePackImportResult.Failure(VoicePackImportError.BAD_MANIFEST)
 
-        _packs.value = loadAllFromDisk()
+        _packs.value = loadAllPacks()
         VoicePackImportResult.Success(pack)
       } catch (_: ZipException) {
         VoicePackImportResult.Failure(VoicePackImportError.INVALID_ZIP)
@@ -152,9 +156,11 @@ class VoicePackRepository(private val appContext: Context) {
 
   suspend fun deletePack(packId: String) {
     withContext(Dispatchers.IO) {
-      val dir = File(packsRoot, sanitizeId(packId))
+      val safeId = sanitizeId(packId)
+      if (safeId in builtInPackIds()) return@withContext
+      val dir = File(packsRoot, safeId)
       if (dir.exists()) dir.deleteRecursively()
-      _packs.value = loadAllFromDisk()
+      _packs.value = loadAllPacks()
     }
   }
 
@@ -180,6 +186,117 @@ class VoicePackRepository(private val appContext: Context) {
     zos.write(content.toByteArray(Charsets.UTF_8))
     zos.closeEntry()
   }
+
+  private fun loadAllPacks(): List<VoicePack> {
+    val builtIns = loadBuiltInPacks()
+    val imported = loadAllFromDisk()
+    return builtIns + imported
+  }
+
+  private fun builtInPackIds(): Set<String> =
+    runCatching { appContext.assets.list(ASSETS_PACKS_DIR)?.toSet().orEmpty() }.getOrDefault(emptySet())
+
+  private fun loadBuiltInPacks(): List<VoicePack> {
+    val names = runCatching { appContext.assets.list(ASSETS_PACKS_DIR)?.toList().orEmpty() }.getOrDefault(emptyList())
+    return names.mapNotNull { loadSingleBuiltInPack(it) }.sortedBy { it.name }
+  }
+
+  private fun loadSingleBuiltInPack(dirName: String): VoicePack? {
+    val assetDir = "$ASSETS_PACKS_DIR/$dirName"
+    val assets = appContext.assets
+    val manifestText =
+      runCatching {
+          assets.open("$assetDir/$MANIFEST_FILE").bufferedReader(Charsets.UTF_8).use { it.readText() }
+        }
+        .getOrNull() ?: return null
+
+    return runCatching {
+        val json = JSONObject(manifestText)
+        val name = json.optString("name", "").trim()
+        if (name.isBlank()) return null
+
+        val author = json.optString("author", "").trim()
+        val version = json.optString("version", "1.0").trim().ifBlank { "1.0" }
+        val language = json.optString("language", "custom").trim().ifBlank { "custom" }
+        val description = json.optString("description", "").trim()
+
+        val relFiles = mutableListOf<String>()
+        val rootEntries = assets.list(assetDir).orEmpty()
+        for (entry in rootEntries) {
+          val ext = entry.substringAfterLast('.', "").lowercase(Locale.ROOT)
+          if (ext in ALLOWED_AUDIO_EXTENSIONS) {
+            relFiles.add(entry)
+          } else if (entry.lowercase(Locale.ROOT) == "charging") {
+            val chargingEntries = assets.list("$assetDir/$entry").orEmpty()
+            for (cEntry in chargingEntries) {
+              val cExt = cEntry.substringAfterLast('.', "").lowercase(Locale.ROOT)
+              if (cExt in ALLOWED_AUDIO_EXTENSIONS) {
+                relFiles.add("$entry/$cEntry")
+              }
+            }
+          }
+        }
+
+        val clips = linkedMapOf<String, String>()
+        var totalSizeBytes = 0L
+        for (rel in relFiles) {
+          val fullAssetPath = "$assetDir/$rel"
+          totalSizeBytes += readAssetSize(fullAssetPath)
+          val key = conventionKeyForRelativePath(rel)
+          if (key != null) {
+            clips.putIfAbsent(key, "$ASSET_URI_PREFIX$fullAssetPath")
+          }
+        }
+
+        val clipsObj = json.optJSONObject("clips")
+        if (clipsObj != null) {
+          val keys = clipsObj.keys()
+          while (keys.hasNext()) {
+            val rawKey = keys.next().trim()
+            val normalizedKey = normalizeStepKey(rawKey) ?: continue
+            val relPath = clipsObj.optString(rawKey, "").trim().replace('\\', '/')
+            if (relPath.isBlank() || relPath.contains("..") || relPath.startsWith("/")) continue
+            if (relPath in relFiles) {
+              clips[normalizedKey] = "$ASSET_URI_PREFIX$assetDir/$relPath"
+            }
+          }
+        }
+
+        if (clips.isEmpty()) return null
+
+        VoicePack(
+          id = sanitizeId(dirName),
+          name = name,
+          author = author,
+          version = version,
+          language = language,
+          description = description,
+          clips = clips,
+          sizeBytes = totalSizeBytes,
+          importedAtEpochMs = 0L,
+          isBuiltIn = true,
+        )
+      }
+      .getOrNull()
+  }
+
+  private fun readAssetSize(assetPath: String): Long =
+    runCatching { appContext.assets.openFd(assetPath).use { it.length } }
+      .getOrElse {
+        runCatching {
+            appContext.assets.open(assetPath).use { input ->
+              val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+              var count = 0L
+              while (true) {
+                val read = input.read(buffer)
+                if (read <= 0) break
+                count += read
+              }
+              count
+            }
+          }
+          .getOrDefault(0L)
+      }
 
   private fun loadAllFromDisk(): List<VoicePack> {
     val root = packsRoot
@@ -349,6 +466,8 @@ class VoicePackRepository(private val appContext: Context) {
 
   companion object {
     const val MANIFEST_FILE = "manifest.json"
+    const val ASSETS_PACKS_DIR = "voice_packs"
+    const val ASSET_URI_PREFIX = "asset://"
     private const val IMPORTED_AT_FILE = ".imported_at"
     private const val MAX_ENTRIES = 120
     private const val MAX_TOTAL_BYTES = 50L * 1024L * 1024L

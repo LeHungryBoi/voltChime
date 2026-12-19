@@ -159,12 +159,12 @@ data class AppSettings(
   val monitoringEnabled: Boolean = false,
   val announceDischarging: Boolean = true,
   val announceCharging: Boolean = true,
-  val outputMode: OutputMode = OutputMode.TTS,
+  val outputMode: OutputMode = OutputMode.VOICE_PACK,
   val ttsLanguage: TtsLanguage = TtsLanguage.EN,
   val ttsSpeechRate: Float = 1.0f,
   val ttsPitch: Float = 1.0f,
   val customAudioLabel: String? = null,
-  val activeVoicePackId: String? = null,
+  val activeVoicePackId: String? = DEFAULT_BUILTIN_PACK_ID,
   val appLanguage: AppLanguage = AppLanguage.EN,
   val themeMode: ThemeMode = ThemeMode.SYSTEM,
   val muteInSilentOrDnd: Boolean = false,
@@ -220,6 +220,7 @@ data class VoicePack(
   val clips: Map<String, String>,
   val sizeBytes: Long,
   val importedAtEpochMs: Long,
+  val isBuiltIn: Boolean = false,
 ) {
   val standardCoverageCount: Int
     get() = STANDARD_BATTERY_STEPS.count { clips.containsKey(it.toString()) }
@@ -240,6 +241,8 @@ data class VoicePack(
     const val CHARGING_SUFFIX = "_charging"
   }
 }
+
+const val DEFAULT_BUILTIN_PACK_ID = "chubby_buddy"
 
 enum class VoicePackImportError {
   INVALID_ZIP,

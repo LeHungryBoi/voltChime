@@ -608,16 +608,18 @@ private fun VoicePackCard(
           modifier = Modifier.size(22.dp),
         )
       }
-      IconButton(
-        onClick = onRequestDelete,
-        modifier = Modifier.testTag("delete_pack_${pack.id}"),
-      ) {
-        Icon(
-          imageVector = Icons.Filled.DeleteOutline,
-          contentDescription = stringResource(R.string.voices_pack_delete_cd, pack.name),
-          tint = t.dangerInk,
-          modifier = Modifier.size(20.dp),
-        )
+      if (!pack.isBuiltIn) {
+        IconButton(
+          onClick = onRequestDelete,
+          modifier = Modifier.testTag("delete_pack_${pack.id}"),
+        ) {
+          Icon(
+            imageVector = Icons.Filled.DeleteOutline,
+            contentDescription = stringResource(R.string.voices_pack_delete_cd, pack.name),
+            tint = t.dangerInk,
+            modifier = Modifier.size(20.dp),
+          )
+        }
       }
     }
 
@@ -650,12 +652,25 @@ private fun VoicePackCard(
       }
     }
 
-    if (pack.chargingVariantCount > 0) {
+    if (pack.isBuiltIn || pack.chargingVariantCount > 0) {
       Spacer(modifier = Modifier.height(6.dp))
-      TactileBadge(
-        text = stringResource(R.string.voices_pack_charging_variants, pack.chargingVariantCount),
-        ledColor = t.ledAmber,
-      )
+      Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        if (pack.isBuiltIn) {
+          TactileBadge(
+            text = stringResource(R.string.voices_pack_builtin_badge),
+            ledColor = t.ledEmerald,
+          )
+        }
+        if (pack.chargingVariantCount > 0) {
+          TactileBadge(
+            text = stringResource(R.string.voices_pack_charging_variants, pack.chargingVariantCount),
+            ledColor = t.ledAmber,
+          )
+        }
+      }
     }
 
     AnimatedVisibility(visible = isExpanded) {

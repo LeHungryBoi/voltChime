@@ -77,12 +77,12 @@ All colors come from `VoltChimeTheme.tactile` (`ui/theme/Theme.kt` & `Color.kt`,
 - **`BatteryTriggerEvaluator.computePercent(rawLevel, rawScale)` / `nearestPreviewStep(currentLevel)`**: Battery math helpers.
 - **`TtsLanguage.buildPhrase(level, isCharging)`**: Returns English (spelling numbers as words, e.g. "eighty", without numerals) or Japanese spoken text.
 - **`Int.toEnglishWords()`**: Converts a 0..100 battery level into spelled-out English words.
-- **`VoicePack.resolveClipPath(level, isCharging)`**: Returns charging clip if present & charging, else standard clip, else `null` (triggering TTS fallback).
-- **`VoicePackRepository`**: `refresh()`, `findByIdSync(packId)`, `importZip(uri)`, `deletePack(packId)`, `exportStarterTemplate(uri)`. Exposes `SAMPLE_MANIFEST_JSON` and `SAMPLE_LAYOUT_TREE`.
+- **`VoicePack.resolveClipPath(level, isCharging)`**: Returns charging clip if present & charging, else standard clip, else `null` (triggering TTS fallback). Includes `isBuiltIn: Boolean` flag; `DEFAULT_BUILTIN_PACK_ID = "chubby_buddy"`.
+- **`VoicePackRepository`**: `refresh()`, `findByIdSync(packId)`, `importZip(uri)`, `deletePack(packId)` (ignores built-in packs), `exportStarterTemplate(uri)`. Loads read-only packs from `assets/voice_packs/` using `asset://` URIs alongside user-imported packs. Exposes `ASSETS_PACKS_DIR`, `ASSET_URI_PREFIX`, `SAMPLE_MANIFEST_JSON`, and `SAMPLE_LAYOUT_TREE`.
 - **`CustomAudioStore`**: `getActiveCustomFile()`, `saveFromUri(uri)`, `clearCustomFile()`.
 - **`SettingsRepository`**: `settings: Flow<AppSettings>` and typed `set*` suspend mutators.
-- **`AnnouncementCoordinator`**: `warmUpAndCheck(language)`, `rebindAndCheck(language)`, `isSilentOrDndActive()`, `announce(level, isCharging, settings, isPreview, overridePackId?, overrideMode?)` (acquires a 30 s partial wake lock released on TTS/media completion), `stopCurrentPlayback()`.
+- **`AnnouncementCoordinator`**: `warmUpAndCheck(language)`, `rebindAndCheck(language)`, `isSilentOrDndActive()`, `announce(level, isCharging, settings, isPreview, overridePackId?, overrideMode?)` (supports `asset://` clips via `AssetFileDescriptor` with cache fallback and holds a 30 s partial wake lock released on TTS/media completion), `stopCurrentPlayback()`.
 - **`BatteryMonitorService`**: `ensureNotificationChannel(context)`, `start(context): Boolean`, `stop(context)`. `VoltChimeViewModel.ensureMonitoringServiceRunning()` calls `start()` on launch/resume when `monitoringEnabled && !serviceRunning`.
-- **Defaults** (`AppSettings` & `SettingsRepository`): `announceDischarging = true`, `announceCharging = true`, `muteInSilentOrDnd = false`, `autoStartOnBoot = true`, `monitoringEnabled = false`.
+- **Defaults** (`AppSettings` & `SettingsRepository`): `outputMode = OutputMode.VOICE_PACK`, `activeVoicePackId = "chubby_buddy"`, `announceDischarging = true`, `announceCharging = true`, `muteInSilentOrDnd = false`, `autoStartOnBoot = true`, `monitoringEnabled = false`.
 - **`XiaomiCompatHelper`**: `isXiaomiDevice(): Boolean`, `checkBatteryOptimization(context): BatteryOptimizationStatus`, `areNotificationsActive(context, channelId): Boolean`, `openTarget(context, target): SettingsLaunchResult`.
 - **`LocaleController`**: `applyLanguage(context, language): Boolean`, `wrapContextForSavedLocale(base)`, `wrapContext(base, language)`.

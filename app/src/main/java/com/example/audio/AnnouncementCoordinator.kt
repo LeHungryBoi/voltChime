@@ -178,8 +178,8 @@ class AnnouncementCoordinator(
         val packId = overridePackId ?: settings.activeVoicePackId
         val pack = voicePackRepository.findByIdSync(packId)
         val clipPath = pack?.resolveClipPath(level, isCharging)
-        val clipFile = clipPath?.let { File(it) }?.takeIf { it.isFile && it.length() > 0L }
-        if (pack != null && clipFile != null) {
+        val canPlayClip = pack != null && clipPath != null && isClipAvailable(clipPath)
+        if (pack != null && clipPath != null && canPlayClip) {
           batteryStateBus.recordEvent(
             level = level,
             isCharging = isCharging,
@@ -188,7 +188,7 @@ class AnnouncementCoordinator(
             usedTtsFallback = false,
             wasMuted = false,
           )
-          val started = playAudioFileOrBundled(clipFile, settings.audioChannel)
+          val started = playVoicePackClip(clipPath, settings.audioChannel)
           if (!started) releasePlaybackWakeLock()
           started
         } else {
@@ -256,6 +256,66 @@ class AnnouncementCoordinator(
       ensureTtsInitialized(action)
     }
     return true
+  }
+
+  private fun isClipAvailable(clipPath: String): Boolean {
+    if (clipPath.startsWith(VoicePackRepository.ASSET_URI_PREFIX)) return true
+    val file = File(clipPath)
+    return file.isFile && file.length() > 0L
+  }
+
+  private fun playVoicePackClip(clipPath: String, channel: AudioChannel): Boolean {
+    if (clipPath.startsWith(VoicePackRepository.ASSET_URI_PREFIX)) {
+      val assetPath = clipPath.removePrefix(VoicePackRepository.ASSET_URI_PREFIX)
+      return playAssetAudio(assetPath, channel)
+    }
+    return playAudioFileOrBundled(File(clipPath), channel)
+  }
+
+  private fun playAssetAudio(assetPath: String, channel: AudioChannel): Boolean {
+    val attrs = buildAudioAttributes(channel)
+    return runCatching {
+        requestTransientDuckFocus(attrs)
+        val player = MediaPlayer()
+        player.setAudioAttributes(attrs)
+        val openedDirect =
+          runCatching {
+              appContext.assets.openFd(assetPath).use { afd ->
+                player.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+              }
+            }
+            .isSuccess
+        if (!openedDirect) {
+          val cacheDir = File(appContext.cacheDir, "builtin_clips").apply { mkdirs() }
+          val cached = File(cacheDir, assetPath.replace('/', '_'))
+          if (!cached.isFile || cached.length() == 0L) {
+            appContext.assets.open(assetPath).use { input ->
+              cached.outputStream().use { out -> input.copyTo(out) }
+            }
+          }
+          player.setDataSource(cached.absolutePath)
+        }
+        player.setOnCompletionListener { mp ->
+          releasePlayer(mp)
+          abandonFocus()
+          releasePlaybackWakeLock()
+        }
+        player.setOnErrorListener { mp, _, _ ->
+          releasePlayer(mp)
+          abandonFocus()
+          releasePlaybackWakeLock()
+          true
+        }
+        player.setOnPreparedListener { it.start() }
+        synchronized(lock) { mediaPlayer = player }
+        player.prepareAsync()
+        true
+      }
+      .getOrElse {
+        abandonFocus()
+        releasePlaybackWakeLock()
+        false
+      }
   }
 
   private fun playAudioFileOrBundled(file: File?, channel: AudioChannel): Boolean {

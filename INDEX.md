@@ -12,7 +12,7 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `gradle.properties` — JVM memory, parallel builds, Gradle caching, configuration cache, and VFS watching.
 - `gradle/libs.versions.toml` — Central dependency version catalog.
 - `.gitignore` — Excludes build caches, `.env`, `.env.example`, and `debug.keystore`.
-- `app/build.gradle.kts` — Android module config (`applicationId`, run-number versioning, trilingual `localeFilters`, DataStore enabled, unused deps commented out, preserved signing configs).
+- `app/build.gradle.kts` — Android module config (`applicationId`, run-number versioning, trilingual `localeFilters`, uncompressed audio assets, DataStore enabled, unused deps commented out, preserved signing configs).
 
 ## GitHub Actions (CI/CD)
 - `.github/workflows/build-release.yml` — Builds cached, debug-signed APK numbered `1.0.<run_number>` and publishes a GitHub Release on push to `main`/`master`.
@@ -29,17 +29,17 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `app/src/main/java/com/example/MainActivity.kt` — Single-activity entry point handling edge-to-edge bars, locale wrapping, SAF file/ZIP pickers, notification permission launcher, and `ON_RESUME` status refresh.
 
 ## Domain Layer (Pure Kotlin Logic)
-- `app/src/main/java/com/example/domain/Models.kt` — Core enums, data classes, and the `Int.toEnglishWords()` helper for spelling out battery percentages in English TTS phrases.
+- `app/src/main/java/com/example/domain/Models.kt` — Core enums, data classes (including `VoicePack.isBuiltIn` and `DEFAULT_BUILTIN_PACK_ID`), and `Int.toEnglishWords()` helper.
 - `app/src/main/java/com/example/domain/BatteryTriggerEvaluator.kt` — Pure 10% boundary-crossing trigger rule (`evaluate` → `TriggerDecision`) with 2-minute same-step cooldown, percentage normalization, and nearest preview step helper.
 - `app/src/main/java/com/example/domain/BatteryStateBus.kt` — In-memory `StateFlow` bus sharing live battery status and the capped recent-activity log between service and UI.
 
 ## Data Layer (Local Storage)
-- `app/src/main/java/com/example/data/SettingsRepository.kt` — Jetpack DataStore Preferences wrapper for `AppSettings` plus lightweight locale-tag cache for API 24–32 startup.
+- `app/src/main/java/com/example/data/SettingsRepository.kt` — Jetpack DataStore Preferences wrapper for `AppSettings` (defaulting to `VOICE_PACK` + `chubby_buddy`) plus lightweight locale-tag cache for API 24–32 startup.
 - `app/src/main/java/com/example/data/CustomAudioStore.kt` — Copies and resets the user's single default audio file in private storage.
-- `app/src/main/java/com/example/data/VoicePackRepository.kt` — Safe `.zip` voice pack importer (Zip Slip protection, caps, extension allow-list), disk loader, deleter, and starter template `.zip` exporter.
+- `app/src/main/java/com/example/data/VoicePackRepository.kt` — Loads bundled read-only built-in packs from `assets/voice_packs/`, safely imports `.zip` voice packs (Zip Slip protection, caps, extension allow-list), protects built-in IDs from overwrite/deletion, and exports starter templates.
 
 ## Audio & Platform Helpers
-- `app/src/main/java/com/example/audio/AnnouncementCoordinator.kt` — Orchestrates System TTS (EN/JA), `MediaPlayer` clips, bundled chime, transient audio ducking, short playback wake lock, opt-in Silent/DND gating, and automatic TTS fallback.
+- `app/src/main/java/com/example/audio/AnnouncementCoordinator.kt` — Orchestrates System TTS (EN/JA), `MediaPlayer` file and `asset://` clips (with cache fallback), bundled chime, transient audio ducking, short playback wake lock, opt-in Silent/DND gating, and automatic TTS fallback.
 - `app/src/main/java/com/example/platform/BatteryReader.kt` — Reads and parses Android's sticky `ACTION_BATTERY_CHANGED` intent.
 - `app/src/main/java/com/example/platform/LocaleController.kt` — Applies per-app locale (`en`, `zh-CN`, `zh-TW`) via `LocaleManager` (API 33+) or `ConfigurationContext` wrapping (API 24–32).
 - `app/src/main/java/com/example/platform/XiaomiCompatHelper.kt` — Detects Xiaomi/Redmi/POCO devices, checks public Android battery-optimization and notification-channel status, and opens MIUI/HyperOS or standard Android battery-exemption/settings screens with safe fallbacks.
@@ -73,6 +73,7 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `app/src/main/res/xml/locales_config.xml` — Per-app locale manifest (`en`, `zh-CN`, `zh-TW`).
 - `app/src/main/res/font/space_grotesk.ttf` & `jetbrains_mono.ttf` — Locally bundled fonts.
 - `app/src/main/res/raw/chime_default.wav` — Bundled dual-tone hardware chime for Audio File mode.
+- `app/src/main/assets/voice_packs/chubby_buddy/` — Built-in offline Simplified Chinese voice pack (`manifest.json`, `0.mp3`–`100.mp3`, and `charging/20,50,80,100.mp3`).
 - `app/src/main/res/drawable/voltchime_icon_art_*.jpg` — Generated launcher icon artwork.
 - `app/src/main/res/drawable/ic_launcher_foreground.xml` & `ic_launcher_background.xml` — Adaptive icon layers (`#E6E2D8` solid background).
 - `app/src/main/res/drawable/img_brushed_chassis_*.jpg` — Subtle brushed aluminum background texture.

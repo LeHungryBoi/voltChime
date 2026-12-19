@@ -1,0 +1,10 @@
+{
+  "formatVersion": 1,
+  "id": "chubby_buddy",
+  "name": "憨憨胖哥",
+  "author": "VoltChime",
+  "version": "1.0",
+  "language": "zh-CN",
+  "description": "憨态可掬的胖哥语音包，用饱腹感幽默播报电量，可爱又贴心。",
+  "builtin": true
+}
