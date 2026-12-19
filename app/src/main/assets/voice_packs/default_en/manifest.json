@@ -3,8 +3,8 @@
   "id": "default_en",
   "name": "Standard English",
   "author": "VoltChime",
-  "version": "1.0",
+  "version": "1.1",
   "language": "en",
-  "description": "Clean offline English battery announcements matching the default TTS phrasing.",
+  "description": "Clean offline English battery announcements (1.5× speed).",
   "builtin": true
 }
