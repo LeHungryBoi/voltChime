@@ -242,7 +242,7 @@ data class VoicePack(
   }
 }
 
-const val DEFAULT_BUILTIN_PACK_ID = "chubby_buddy"
+const val DEFAULT_BUILTIN_PACK_ID = "default_en"
 
 enum class VoicePackImportError {
   INVALID_ZIP,

@@ -1,0 +1,10 @@
+{
+  "formatVersion": 1,
+  "id": "default_ja",
+  "name": "標準日本語",
+  "author": "VoltChime",
+  "version": "1.0",
+  "language": "ja",
+  "description": "標準TTSと同じ文面のクリーンなオフライン日本語音声パック。",
+  "builtin": true
+}

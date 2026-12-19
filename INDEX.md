@@ -34,7 +34,7 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `app/src/main/java/com/example/domain/BatteryStateBus.kt` — In-memory `StateFlow` bus sharing live battery status and the capped recent-activity log between service and UI.
 
 ## Data Layer (Local Storage)
-- `app/src/main/java/com/example/data/SettingsRepository.kt` — Jetpack DataStore Preferences wrapper for `AppSettings` (defaulting to `VOICE_PACK` + `chubby_buddy`) plus lightweight locale-tag cache for API 24–32 startup.
+- `app/src/main/java/com/example/data/SettingsRepository.kt` — Jetpack DataStore Preferences wrapper for `AppSettings` (defaulting to `VOICE_PACK` + `default_en`) plus lightweight locale-tag cache for API 24–32 startup.
 - `app/src/main/java/com/example/data/CustomAudioStore.kt` — Copies and resets the user's single default audio file in private storage.
 - `app/src/main/java/com/example/data/VoicePackRepository.kt` — Loads bundled read-only built-in packs from `assets/voice_packs/`, safely imports `.zip` voice packs (Zip Slip protection, caps, extension allow-list), protects built-in IDs from overwrite/deletion, and exports starter templates.
 
@@ -73,6 +73,8 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `app/src/main/res/xml/locales_config.xml` — Per-app locale manifest (`en`, `zh-CN`, `zh-TW`).
 - `app/src/main/res/font/space_grotesk.ttf` & `jetbrains_mono.ttf` — Locally bundled fonts.
 - `app/src/main/res/raw/chime_default.wav` — Bundled dual-tone hardware chime for Audio File mode.
+- `app/src/main/assets/voice_packs/default_en/` — Built-in offline Standard English voice pack matching default TTS phrasing (`manifest.json`, `0.mp3`–`100.mp3`, `charging/100.mp3`).
+- `app/src/main/assets/voice_packs/default_ja/` — Built-in offline Standard Japanese voice pack matching default TTS phrasing (`manifest.json`, `0.mp3`–`100.mp3`, `charging/100.mp3`).
 - `app/src/main/assets/voice_packs/chubby_buddy/` — Built-in offline Simplified Chinese voice pack (`manifest.json`, `0.mp3`–`100.mp3`, and `charging/20,50,80,100.mp3`).
 - `app/src/main/res/drawable/voltchime_icon_art_*.jpg` — Generated launcher icon artwork.
 - `app/src/main/res/drawable/ic_launcher_foreground.xml` & `ic_launcher_background.xml` — Adaptive icon layers (`#E6E2D8` solid background).
