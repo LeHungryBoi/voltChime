@@ -1,37 +1,53 @@
 # OBY Japanese lines — generated variants
 
-All 11 lines (`ja_0.mp3`–`ja_100.mp3`, 48 kHz mono mp3) in each folder use the current phrasing from `docs/VOICE_SCRIPTS.md` (`バッテリー残量<kana number>パーセント`), cloned with **Irodori-TTS v5 RF** (40 steps, `cfg_scale_speaker=7`, one fixed seed per variant so the clips stay consistent). None were listened to by the AI; the stats are measured median f0 / duration.
+Each folder holds all 11 lines (`ja_0.mp3`–`ja_100.mp3`, 48 kHz mono 128k mp3) in the current phrasing from `docs/VOICE_SCRIPTS.md` (`バッテリー残量<kana number>パーセント`), cloned with **Irodori-TTS v5 RF** (40 steps, `cfg_scale_speaker=7`, one fixed seed per variant). Similarity = cosine of `microsoft/wavlm-base-plus-sv` x-vectors vs the reference; f0 = measured median pitch across clips. Nobody listened to these — use your ears to pick.
 
-| Folder | Reference | Delivery tag | Seed | Measured median f0 (across clips) | Notes |
-|---|---|---|---|---|---|
-| `v1_plain_rf40/` | Japanese sample | — | 12345 | 230 Hz (range 188–251) | Closest overall to the Japanese sample (220 Hz); recommended first listen |
-| `v2_playful_rf40/` | Japanese sample | `[playful, teasing]` | 12345 | 223 Hz (range 216–275) | Playful delivery; slightly longer clips |
-| `v3_refx3_plain_rf40/` | Japanese sample ×3 (~29 s) | — | 12345 | 190 Hz (range 183–197) | Very consistent, lower/steadier pitch |
-| `v4_seed42_plain_rf40/` | Japanese sample | — | 42 | 173 Hz (range 168–176) | Different take from the same reference; lower timbre |
-| `v5_enref_plain_rf40/` | English sample (15 s) | — | 12345 | 122 Hz (range 119–126) | Japanese lines in the English sample's male voice (sample ≈ 118 Hz) |
+| Folder | Reference | Delivery tag + style | Seed | WavLM sim (mean, min–max) | f0 mean (range) | Notes |
+|---|---|---|---|---|---|---|
+| `v7_seg_style3_s12345/` | `segs` | `[playful, breathy]` + STYLE3 | 12345 | **0.953** (0.935–0.965) | 230 Hz (213–244) | Best Japanese-sample match; **packaged as `OBY voice/packs/oby_ja.zip` — listen first** |
+| `v8_clean_style3_s777/` | `clean` | `[playful, breathy]` + STYLE3 | 777 | 0.950 (0.932–0.960) | 212 Hz (193–229) | Slightly lower, tight spread |
+| `v6_seg_style3_s777/` | `segs` | `[playful, breathy]` + STYLE3 | 777 | 0.947 (0.935–0.970) | 210 Hz (186–241) | Has the single best Japanese-ref clip (`ja_80`, 0.970) |
+| `v9_seg_plain_s22/` | `segs` | — | 22 | 0.942 (0.929–0.956) | 216 Hz (188–240) | Plain delivery, no tag/style |
+| `v4_seed42_plain_rf40/` | `ja` | — | 42 | 0.933 (0.918–0.954) | 173 Hz | Lower timbre |
+| `v1_plain_rf40/` | `ja` | — | 12345 | 0.930 (0.912–0.950) | 226 Hz | First good plain clone |
+| `v3_refx3_plain_rf40/` | `ja_x3` | — | 12345 | 0.929 (0.891–0.955) | 190 Hz | Sample repeated 3×; duplicated content, lower score |
+| `v2_playful_rf40/` | `ja` | `[playful, teasing]` | 12345 | 0.911 (0.857–0.963) | 229 Hz | Playful but less consistent |
+| `v5_enref_plain_rf40/` | `en` | — | 12345 | 0.959 vs English ref | 122 Hz | Japanese lines in the English sample's male voice (sample ≈ 118 Hz) |
 
-Each folder also has `variant.json` with the exact settings. Reference pitch: Japanese sample ≈ 220 Hz, English sample ≈ 118 Hz.
+- `segs` = Japanese sample split at its long silences into 3 speech segments, encoded separately (no duplicated audio); `clean` = same segments joined with 0.25 s gaps. Both trim the 1.5 s internal gap.
+- `STYLE3` = `A cheeky, playful line spoken in a relaxed, breathy tone with a hint of vocal fry.`
+- WavLM similarity compresses: cosine(Japanese ref, English ref) is already 0.786, so ±0.02 is roughly noise. Use it to rank, not as an absolute truth.
+- Reference pitch: Japanese sample ≈ 220 Hz, English sample ≈ 118 Hz.
 
-## Why the first attempt was wrong
+## What the experiments showed
 
-The first clip (and the old `30_tag-casual_mf4` audition) used MeanFlow + `[casual, conversational]`; that tag pulled the cloned voice up to ~273 Hz, which sounds like a generic woman. Dropping the tag and using the RF model keeps it around 226–230 Hz.
+- **The bad first clip**: MeanFlow + `[casual, conversational]` pulled the voice to ~273 Hz (sounds like a generic woman). Dropping the tag and using RF gave ~226–230 Hz.
+- **Avoid pitch-lifter tags**: `[mischievous, playful]` gave f0 ≈ 300 Hz; `[casual, conversational]` consistently ~274 Hz. `[playful, breathy]` stayed ≈ 215–232 Hz and scored best.
+- **Preprocessing the reference helps**: trimming silence / splitting the 9.64 s sample raised similarity from ~0.92–0.93 to ~0.95.
+- **Seeds matter a lot**: same config across 30 seeds scored 0.853–0.962 (best: 777, 22, 99999, 19, 23). `v7`/`v8`/`v6` use the best two seeds.
+- **Emoji**: Irodori **v5 removed emoji control** (v4 only); use `[...]` tags and style captions.
 
-## `_auditions/` (single 30% line, quicker tests)
+## `_auditions/`
 
-20-step RF previews: `30_plain_rf20_spk7` (236 Hz), `30_playful_rf20_spk7` (232 Hz), `30_style_rf20_spk7` (233 Hz, style caption), `30_refx3_plain_rf20_spk7` (189 Hz), `30_plain_rf20_spk7_seed42` (175 Hz).
-Bad-tag baseline (sounded like a generic woman): `30_tag-casual_rf20_spk7` (274 Hz) and `30_tag-casual_mf4` (273 Hz).
+Single 30% quick screens (20-step RF): `30_plain_rf20_spk7` (236 Hz, 0.921), `30_playful_rf20_spk7` (232 Hz), `30_style_rf20_spk7` (233 Hz), `30_refx3_plain_rf20_spk7` (189 Hz), `30_plain_rf20_spk7_seed42` (175 Hz), plus the bad-tag baselines `30_tag-casual_rf20_spk7` (274 Hz, 0.879) and `30_tag-casual_mf4` (273 Hz, 0.875).
 
-## Emoji / emotion control
+## Packaging
 
-Irodori-TTS **v5 dropped emoji control** (v4 supported emoji; v5 replaces them with `[...]` tags). Use tags like `[playful, teasing]` and optional style captions; emoji are not understood.
+`OBY voice/packs/oby_ja.zip` is built from `v7_seg_style3_s12345` (id `oby_ja`, name `OBY (Japanese)`, 13 entries, 0.47 MB; includes `0–100.mp3` + `charging/100.mp3` + manifest). Rebuild with:
+
+```powershell
+python tools\voicegen\package_voice_pack.py v7_seg_style3_s12345 --id oby_ja --name "OBY (Japanese)"
+```
 
 ## Regenerating
 
 ```powershell
-.\tools\voicegen\generate_oby_ja.ps1                       # defaults = v1 settings -> plain_rf40/
-.\tools\voicegen\generate_oby_ja.ps1 30                     # one level only
-.\tools\voicegen\generate_oby_ja.ps1 --variant v6_test --tag "[playful, teasing]" --seed 7
-.\tools\voicegen\generate_oby_ja.ps1 --ref en --variant v7_enref
+.\tools\voicegen\generate_oby_ja.ps1                                     # defaults: plain RF clone, all levels
+.\tools\voicegen\generate_oby_ja.ps1 30                                   # one level
+.\tools\voicegen\generate_oby_ja.ps1 --ref segs --tag "[playful, breathy]" `
+  --style-caption "A cheeky, playful line spoken in a relaxed, breathy tone with a hint of vocal fry." `
+  --seed 12345 --variant v7_copy
+.\tools\voicegen\generate_oby_ja.ps1 --ref en --variant v5_enref_copy
 ```
 
-`generate_oby_ja.ps1` writes 48 kHz mono 128k mp3s into the variant folder and keeps WAV masters in `tools/Irodori-TTS/.local/work/wav_masters/`.
+It writes 48 kHz mono 128k mp3s into the variant folder and keeps WAV masters in `tools/Irodori-TTS/.local/work/wav_masters/`.

@@ -1,0 +1,12 @@
+{
+  "variant": "v9_seg_plain_s22",
+  "model": "Aratako/Irodori-TTS-v5-Small (RF)",
+  "num_steps": 40,
+  "cfg_scale_speaker": 7.0,
+  "seed": 22,
+  "reference_wav": "D:\\Project\\voltChime\\tools\\Irodori-TTS\\.local\\work\\ref\\oby_ref_seg1.wav; D:\\Project\\voltChime\\tools\\Irodori-TTS\\.local\\work\\ref\\oby_ref_seg2.wav; D:\\Project\\voltChime\\tools\\Irodori-TTS\\.local\\work\\ref\\oby_ref_seg3.wav",
+  "reference_source": "声音样本_oby_口胡日本bo.mp3 (trimmed/split)",
+  "delivery_tag": "",
+  "style_caption": "",
+  "line_pattern": "{tag}バッテリー残量{kana}パーセント"
+}

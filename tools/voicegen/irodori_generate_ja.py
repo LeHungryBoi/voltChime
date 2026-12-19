@@ -7,8 +7,12 @@ Examples (run through tools/voicegen/irodori.ps1 or generate_oby_ja.ps1):
   irodori_generate_ja.py                          # all levels -> OBY voice/Japanese line/plain_rf40
   irodori_generate_ja.py 30                       # only 30%
   irodori_generate_ja.py --variant v2_playful --tag "[playful, teasing]"
+  irodori_generate_ja.py --ref segs --tag "[playful, breathy]" --style-caption "..." --seed 777
   irodori_generate_ja.py --ref en --variant v5_enref
   irodori_generate_ja.py --model mf --steps 4 --variant mf_plain
+
+--ref segs splits the Japanese sample into its 3 speech segments (encoded separately) and
+--ref clean joins those segments with 0.25 s gaps; both trim the long silence gaps.
 
 Output: "OBY voice/Japanese line/<variant>/ja_<level>.mp3" (48 kHz mono 128k) plus variant.json
 with settings; lossless WAV masters stay in tools/Irodori-TTS/.local/work/wav_masters/<variant>/.
@@ -67,25 +71,70 @@ def _ffmpeg(*args: str) -> None:
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *args], check=True)
 
 
-def ensure_refs() -> dict[str, Path]:
+def _build_clean_refs(ja_wav: Path, work_ref: Path) -> list[Path]:
+    """Split the Japanese sample at long silences into speech segments and write clean refs."""
+    import numpy as np
+    import soundfile as sf
+
+    data, sr = sf.read(str(ja_wav), dtype="float32")
+    x = data if data.ndim == 1 else data.mean(axis=1)
+    frame = int(0.02 * sr)
+    hop = int(0.01 * sr)
+    rms = np.array([np.sqrt(np.mean(x[i : i + frame] ** 2)) for i in range(0, len(x) - frame, hop)])
+    active = rms > max(0.008, float(np.max(rms)) * 0.06)
+    segments: list[tuple[float, float]] = []
+    i = 0
+    while i < len(active):
+        if active[i]:
+            j = last = i
+            while j < len(active) and (active[j] or (j - last) * 0.01 < 0.25):
+                if active[j]:
+                    last = j
+                j += 1
+            start, end = i * 0.01, min(len(x) / sr, (last + 1) * 0.01 + frame / sr)
+            if end - start > 0.15:
+                segments.append((start, end))
+            i = j
+        else:
+            i += 1
+    if not segments:
+        raise SystemExit("could not find speech segments in the Japanese reference")
+    pieces = []
+    seg_paths = []
+    for k, (a, b) in enumerate(segments, 1):
+        piece = x[max(0, int((a - 0.03) * sr)) : min(len(x), int((b + 0.03) * sr))]
+        seg_path = work_ref / f"oby_ref_seg{k}.wav"
+        sf.write(str(seg_path), piece, sr)
+        seg_paths.append(seg_path)
+        pieces.append(piece)
+    gap = np.zeros(int(0.25 * sr), dtype=np.float32)
+    clean = np.concatenate([p for pair in zip(pieces, [gap] * len(pieces)) for p in pair][:-1])
+    sf.write(str(work_ref / "oby_ref_clean.wav"), clean, sr)
+    return seg_paths
+
+
+def ensure_refs() -> dict[str, object]:
     """Build the reference wavs from the OBY samples on first use."""
-    refs = {
-        "ja": WORK_REF / "oby_ref.wav",
-        "ja_x3": WORK_REF / "oby_ref_x3.wav",
-        "en": WORK_REF / "sleazy_ref.wav",
-    }
-    WORK_REF.mkdir(parents=True, exist_ok=True)
-    if not refs["ja"].exists():
-        _ffmpeg("-i", str(JA_SAMPLE), "-ac", "1", "-ar", "48000", str(refs["ja"]))
-    if not refs["ja_x3"].exists():
+    work_ref = WORK_REF
+    work_ref.mkdir(parents=True, exist_ok=True)
+    ja = work_ref / "oby_ref.wav"
+    ja_x3 = work_ref / "oby_ref_x3.wav"
+    en = work_ref / "sleazy_ref.wav"
+    clean = work_ref / "oby_ref_clean.wav"
+    segs = [work_ref / f"oby_ref_seg{i}.wav" for i in (1, 2, 3)]
+    if not ja.exists():
+        _ffmpeg("-i", str(JA_SAMPLE), "-ac", "1", "-ar", "48000", str(ja))
+    if not ja_x3.exists():
         _ffmpeg(
-            "-i", str(refs["ja"]),
+            "-i", str(ja),
             "-filter_complex", "[0:a][0:a][0:a]concat=n=3:v=0:a=1",
-            str(refs["ja_x3"]),
+            str(ja_x3),
         )
-    if not refs["en"].exists():
-        _ffmpeg("-i", str(EN_SAMPLE), "-t", "15", "-ac", "1", "-ar", "48000", str(refs["en"]))
-    return refs
+    if not en.exists():
+        _ffmpeg("-i", str(EN_SAMPLE), "-t", "15", "-ac", "1", "-ar", "48000", str(en))
+    if not clean.exists() or not all(p.exists() for p in segs):
+        segs = _build_clean_refs(ja, work_ref)
+    return {"ja": ja, "ja_x3": ja_x3, "en": en, "clean": clean, "segs": segs}
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
@@ -93,7 +142,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("levels", nargs="*", type=int, help="levels to render (default: 0, 10, ..., 100)")
     parser.add_argument("--variant", default="plain_rf40", help="output subfolder under 'OBY voice/Japanese line'")
     parser.add_argument("--model", choices=sorted(MODELS), default="rf")
-    parser.add_argument("--ref", choices=["ja", "ja_x3", "en"], default="ja")
+    parser.add_argument("--ref", choices=["ja", "ja_x3", "en", "clean", "segs"], default="ja")
     parser.add_argument("--steps", type=int, default=None, help="sampling steps (default: 40 RF / 4 MF)")
     parser.add_argument("--cfg-speaker", type=float, default=7.0, help="RF speaker guidance (ignored by MF)")
     parser.add_argument("--cfg-tag", type=float, default=5.0, help="RF tag guidance (ignored by MF)")
@@ -114,7 +163,13 @@ def main(argv: list[str]) -> int:
         return 2
 
     refs = ensure_refs()
-    ref_wav = refs[args.ref]
+    if args.ref == "segs":
+        ref_desc = "; ".join(str(p) for p in refs["segs"])
+        ref_kwargs = {"ref_wavs": [str(p) for p in refs["segs"]]}
+    else:
+        ref_wav = refs[args.ref]
+        ref_desc = str(ref_wav)
+        ref_kwargs = {"ref_wav": ref_desc}
     steps = args.steps if args.steps is not None else (40 if args.model == "rf" else 4)
     out_dir = OUT_ROOT / args.variant
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -126,8 +181,8 @@ def main(argv: list[str]) -> int:
         "cfg_scale_tag": args.cfg_tag if args.model == "rf" else None,
         "cfg_scale_style": args.cfg_style if args.model == "rf" else None,
         "seed": args.seed,
-        "reference_wav": str(ref_wav),
-        "reference_source": {"ja": JA_SAMPLE, "ja_x3": JA_SAMPLE, "en": EN_SAMPLE}[args.ref].name,
+        "reference_wav": ref_desc,
+        "reference_source": EN_SAMPLE.name if args.ref == "en" else JA_SAMPLE.name,
         "delivery_tag": args.tag,
         "style_caption": args.style_caption,
         "line_pattern": "{tag}バッテリー残量{kana}パーセント",
@@ -155,7 +210,7 @@ def main(argv: list[str]) -> int:
         result = runtime.synthesize(
             SamplingRequest(
                 text=text,
-                ref_wav=str(ref_wav),
+                **ref_kwargs,
                 style_caption=args.style_caption or None,
                 seed=args.seed,
                 num_steps=steps,
