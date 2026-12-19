@@ -1,0 +1,45 @@
+# Voice Scripts (0–100% steps)
+
+Exact spoken lines used by VoltChime's System TTS (`TtsLanguage.buildPhrase` in `domain/Models.kt`). Voice-pack clips for each step should speak the same line.
+
+## English (`en`)
+
+Numbers are spelled out in words.
+
+| Step | Standard line | Charging line |
+|---|---|---|
+| 0% | Battery at zero percent. | — |
+| 10% | Battery at ten percent. | — |
+| 20% | Battery at twenty percent. | — |
+| 30% | Battery at thirty percent. | — |
+| 40% | Battery at forty percent. | — |
+| 50% | Battery at fifty percent. | — |
+| 60% | Battery at sixty percent. | — |
+| 70% | Battery at seventy percent. | — |
+| 80% | Battery at eighty percent. | — |
+| 90% | Battery at ninety percent. | — |
+| 100% | Battery at one hundred percent. | Battery fully charged, one hundred percent. |
+
+## Japanese (`ja`)
+
+Format: `バッテリー残量` + kana number + `パーセント` — no particle `は`, no `です`, no trailing punctuation; numbers are written in kana, never digits or kanji. 100% uses the same form as every other step (there is no "fully charged" variant; `isCharging` has no effect on the Japanese line).
+
+| Step | Line |
+|---|---|
+| 0% | バッテリー残量ゼロパーセント |
+| 10% | バッテリー残量じゅうパーセント |
+| 20% | バッテリー残量にじゅうパーセント |
+| 30% | バッテリー残量さんじゅうパーセント |
+| 40% | バッテリー残量よんじゅうパーセント |
+| 50% | バッテリー残量ごじゅうパーセント |
+| 60% | バッテリー残量ろくじゅうパーセント |
+| 70% | バッテリー残量ななじゅうパーセント |
+| 80% | バッテリー残量はちじゅうパーセント |
+| 90% | バッテリー残量きゅうじゅうパーセント |
+| 100% | バッテリー残量ひゃくパーセント |
+
+> Note: the bundled `default_ja` pack's pre-rendered clips still speak the older `バッテリー残量は…パーセントです。` wording.
+
+## OBY voice (work in progress)
+
+The Japanese OBY clips are cloned from `OBY voice/voice samples/声音样本_oby_口胡日本bo.mp3` (transcript notes in `voice samples/oby_口胡日本bo`); target lines are the Japanese table above.

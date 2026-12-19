@@ -75,8 +75,9 @@ All colors come from `VoltChimeTheme.tactile` (`ui/theme/Theme.kt` & `Color.kt`,
 
 - **`BatteryTriggerEvaluator.evaluate(previousLevel, currentLevel, announceDischarging, announceCharging, lastAnnouncedLevel, lastAnnouncedAtMs, nowMs, cooldownMs = 120_000)`**: Returns `TriggerDecision(step, isRising)` or `null` when the move crosses no 10% boundary in an enabled direction or repeats a just-announced boundary inside the cooldown.
 - **`BatteryTriggerEvaluator.computePercent(rawLevel, rawScale)` / `nearestPreviewStep(currentLevel)`**: Battery math helpers.
-- **`TtsLanguage.buildPhrase(level, isCharging)`**: Returns English (spelling numbers as words, e.g. "eighty", without numerals) or Japanese spoken text.
+- **`TtsLanguage.buildPhrase(level, isCharging)`**: Returns English (spelling numbers as words, e.g. "eighty", without numerals; special charging line at 100%) or Japanese (`バッテリー残量<kana number>パーセント`, no `は`/`です`/punctuation, kana numbers, same form for every step including 100% and charging). Exact lines are listed in `docs/VOICE_SCRIPTS.md`.
 - **`Int.toEnglishWords()`**: Converts a 0..100 battery level into spelled-out English words.
+- **`Int.toJapaneseKana()`**: Converts a 0..100 battery level into hiragana number words (0 → `ゼロ`, 30 → `さんじゅう`, 100 → `ひゃく`).
 - **`VoicePack.resolveClipPath(level, isCharging)`**: Returns charging clip if present & charging, else standard clip, else `null` (triggering TTS fallback). Includes `isBuiltIn: Boolean` flag; `DEFAULT_BUILTIN_PACK_ID = "default_en"`.
 - **`VoicePackRepository`**: `refresh()`, `findByIdSync(packId)`, `importZip(uri)`, `deletePack(packId)` (ignores built-in packs), `exportStarterTemplate(uri)`. Loads read-only packs from `assets/voice_packs/` using `asset://` URIs alongside user-imported packs. Exposes `ASSETS_PACKS_DIR`, `ASSET_URI_PREFIX`, `SAMPLE_MANIFEST_JSON`, and `SAMPLE_LAYOUT_TREE`.
 - **`CustomAudioStore`**: `getActiveCustomFile()`, `saveFromUri(uri)`, `clearCustomFile()`.

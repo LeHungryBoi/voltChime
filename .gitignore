@@ -18,3 +18,7 @@ local.properties
 .env.example
 debug.keystore
 .android-preview/
+
+# Local external tool checkout (not tracked; recreate with:
+# git clone https://github.com/Aratako/Irodori-TTS tools/Irodori-TTS)
+tools/Irodori-TTS/

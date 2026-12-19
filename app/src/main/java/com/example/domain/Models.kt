@@ -26,11 +26,7 @@ enum class TtsLanguage(val storageKey: String, val localeTag: String) {
           else -> "Battery at $word percent."
         }
       }
-      JA ->
-        when {
-          clamped == 100 && isCharging -> "充電完了、100パーセントです。"
-          else -> "バッテリー残量は${clamped}パーセントです。"
-        }
+      JA -> "バッテリー残量${clamped.toJapaneseKana()}パーセント"
     }
   }
 
@@ -106,6 +102,46 @@ fun Int.toEnglishWords(): String {
       if (tensWord.isNotEmpty() && unitsWord.isNotEmpty()) "$tensWord-$unitsWord" else n.toString()
     }
   }
+}
+
+/**
+ * Converts a 0..100 integer into hiragana Japanese number words (e.g. 30 -> "さんじゅう", 100 -> "ひゃく").
+ * 0 is rendered as "ゼロ" (spoken zero) rather than a numeral.
+ */
+fun Int.toJapaneseKana(): String {
+  val n = this
+  if (n < 0 || n > 100) return n.toString()
+  if (n == 0) return "ゼロ"
+  if (n == 100) return "ひゃく"
+  val units =
+    when (n % 10) {
+      1 -> "いち"
+      2 -> "に"
+      3 -> "さん"
+      4 -> "よん"
+      5 -> "ご"
+      6 -> "ろく"
+      7 -> "なな"
+      8 -> "はち"
+      9 -> "きゅう"
+      else -> ""
+    }
+  val tens = n / 10
+  if (tens == 0) return units
+  val tensWord =
+    when (tens) {
+      1 -> "じゅう"
+      2 -> "にじゅう"
+      3 -> "さんじゅう"
+      4 -> "よんじゅう"
+      5 -> "ごじゅう"
+      6 -> "ろくじゅう"
+      7 -> "ななじゅう"
+      8 -> "はちじゅう"
+      9 -> "きゅうじゅう"
+      else -> ""
+    }
+  return tensWord + units
 }
 
 enum class AppLanguage(val tag: String, val nativeLabel: String) {

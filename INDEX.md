@@ -21,6 +21,15 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 ## Documentation (`/docs/`)
 - `docs/FUNCTIONS.md` — Concise catalog of UI components, screens, ViewModel state/actions, repositories, services, and helpers for fast edits without re-reading source files.
 - `docs/VOICE_PACK_FORMAT.md` — Creator specification for `.zip` voice packs (`manifest.json`, filenames, charging variants, limits, and TTS fallback).
+- `docs/VOICE_SCRIPTS.md` — Exact English and Japanese spoken lines for every 10% step (System TTS phrasing reference) plus the OBY voice source notes.
+
+## Voice Pack Tooling (`/tools/`) & Working Assets
+- `tools/voicegen/chuck_voicegen_colab.ipynb` — Google Colab notebook (Qwen3-TTS VoiceDesign → VoiceClone on a free T4) that renders the bundled `chuck_en` / `chuck_ja` character voice pack clips and zips them with manifests.
+- `tools/Irodori-TTS/` — Cloned `Aratako/Irodori-TTS` v5 repo (Japanese voice-cloning TTS); venv/Python/uv/temp live in `.local/` while the ~4.9 GB HF model cache sits in `C:\Users\fatty\.cache\huggingface`.
+- `tools/voicegen/irodori.ps1` — Wrapper that runs Irodori-TTS with local env vars (proxy `127.0.0.1:2080`, Xet off, D-drive `.local` env/caches, C-drive HF model cache) and bootstraps uv/venv if missing.
+- `tools/voicegen/irodori_generate_ja.py` — Script that clones the OBY Japanese reference sample to render `OBY voice/Japanese line/ja_<level>.wav`.
+- `tools/voicegen/generate_oby_ja.ps1` — Manual entry point: `generate_oby_ja.ps1 [levels...]` runs the Japanese-line generation on a machine with enough RAM.
+- `OBY voice/` — Work-in-progress OBY voice pack assets (hand-curated AI-generated lines; partial, more to do) with `README.md`, `voice samples/`, `English line/`, and `Japanese line/` (clips cloned from `voice samples/声音样本_oby_口胡日本bo.mp3`).
 
 ## Android Entry & Dependency Container
 - `app/src/main/AndroidManifest.xml` — Permissions (`FOREGROUND_SERVICE*`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), TTS/Xiaomi `<queries>`, `localeConfig`, `VoltChimeApp`, `MainActivity`, `BatteryMonitorService` (`specialUse`), and `BootCompletedReceiver`.
