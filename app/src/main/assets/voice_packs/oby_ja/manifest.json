@@ -1,0 +1,10 @@
+{
+  "formatVersion": 1,
+  "id": "oby_ja",
+  "name": "OBY (Japanese)",
+  "author": "VoltChime",
+  "version": "1.0",
+  "language": "ja",
+  "description": "OBY character voice (Japanese), cloned from the OBY sample with Irodori-TTS (RF 40 steps).",
+  "builtin": true
+}

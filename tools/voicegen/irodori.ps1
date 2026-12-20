@@ -1,5 +1,5 @@
-# Run Irodori-TTS commands with the Python env, uv cache, temp and other state kept in
-# tools/Irodori-TTS/.local, and the ~4.9 GB HF model cache in the default C-drive HF cache.
+# Run Irodori-TTS commands with the Python env, uv cache, temp, other state and the
+# HF model cache kept in tools/Irodori-TTS/.local (HF cache under .local/hf).
 # First run bootstraps uv / Python 3.12 / the CPU venv as needed.
 #
 # Usage:  .\tools\voicegen\irodori.ps1 infer.py --help
@@ -13,7 +13,7 @@ if (-not (Test-Path (Join-Path $repo 'pyproject.toml'))) {
 }
 $repo = (Resolve-Path $repo).Path
 $local = Join-Path $repo '.local'
-foreach ($d in 'uv-cache', 'python', 'python-bin', 'tools', 'torch', 'tmp', 'xdg') {
+foreach ($d in 'uv-cache', 'python', 'python-bin', 'tools', 'torch', 'tmp', 'xdg', 'hf') {
   New-Item -ItemType Directory -Force -Path (Join-Path $local $d) | Out-Null
 }
 
@@ -23,7 +23,7 @@ $env:UV_PYTHON_BIN_DIR = Join-Path $local 'python-bin'
 $env:UV_TOOL_DIR = Join-Path $local 'tools'
 $env:UV_TOOL_BIN_DIR = Join-Path $local 'tools\bin'
 $env:UV_PROJECT_ENVIRONMENT = Join-Path $repo '.venv'
-$env:HF_HOME = Join-Path $env:USERPROFILE '.cache\huggingface'
+$env:HF_HOME = Join-Path $local 'hf'
 $env:XDG_CACHE_HOME = Join-Path $local 'xdg'
 $env:TORCH_HOME = Join-Path $local 'torch'
 $env:TMP = Join-Path $local 'tmp'

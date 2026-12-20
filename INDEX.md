@@ -25,12 +25,12 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 
 ## Voice Pack Tooling (`/tools/`) & Working Assets
 - `tools/voicegen/chuck_voicegen_colab.ipynb` — Google Colab notebook (Qwen3-TTS VoiceDesign → VoiceClone on a free T4) that renders the bundled `chuck_en` / `chuck_ja` character voice pack clips and zips them with manifests.
-- `tools/Irodori-TTS/` — Cloned `Aratako/Irodori-TTS` v5 repo (Japanese voice-cloning TTS, git-ignored); venv/Python/uv/temp live in `.local/` and HF model weights live in the HF cache (`C:\Users\fatty\.cache\huggingface` is a symlink to `D:\IDE\huggingface`).
-- `tools/voicegen/irodori.ps1` — Wrapper that runs Irodori-TTS with local env vars (proxy `127.0.0.1:2080`, Xet off, `.local` env/caches, HF token read from local token file at runtime) and bootstraps uv/venv if missing.
+- `tools/Irodori-TTS/` — Cloned `Aratako/Irodori-TTS` v5 repo (Japanese voice-cloning TTS, git-ignored); venv/Python/uv/temp and the ~10 GB Hugging Face model cache all live inside `.local/` (weights in `.local/hf`).
+- `tools/voicegen/irodori.ps1` — Wrapper that runs Irodori-TTS with local env vars (proxy `127.0.0.1:2080`, Xet off, `.local` env + `.local/hf` model cache, HF token read from local token file at runtime) and bootstraps uv/venv if missing.
 - `tools/voicegen/irodori_generate_ja.py` — Script that clones the OBY voice samples (`--ref ja|ja_x3|en|clean|segs`, tags/style captions, seeds, RF/MF) to render `OBY voice/Japanese line/<variant>/ja_<level>.mp3` + `variant.json`.
 - `tools/voicegen/generate_oby_ja.ps1` — Manual entry point forwarding args to `irodori_generate_ja.py` (all levels by default).
-- `tools/voicegen/package_voice_pack.py` — Builds a VoltChime-importable `.zip` voice pack (`manifest.json` + `0–100.mp3` for the levels present) from a variant folder, e.g. `OBY voice/packs/oby_ja.zip`.
-- `OBY voice/` — Work-in-progress OBY voice pack assets (hand-curated AI-generated lines; partial, more to do) with `README.md`, `voice samples/`, `English line/`, `Japanese line/` (nine 11-clip Irodori-TTS cloned variants + auditions + `Japanese line/README.md`), and `packs/oby_ja.zip` (importable pack built from best variant `v7_seg_style3_s12345`).
+- `tools/voicegen/package_voice_pack.py` — Optional builder of a custom importable `.zip` voice pack (`manifest.json` + `0–100.mp3` for the levels present) from a variant folder; OBY itself is bundled as a built-in asset, not a zip.
+- `OBY voice/` — Work-in-progress OBY voice pack assets (hand-curated AI-generated lines; partial, more to do) with `README.md`, `voice samples/`, `English line/`, and `Japanese line/` (nine 11-clip Irodori-TTS cloned variants + auditions + `Japanese line/README.md`; best variant `v7_seg_style3_s12345` is bundled as built-in pack `oby_ja`).
 
 ## Android Entry & Dependency Container
 - `app/src/main/AndroidManifest.xml` — Permissions (`FOREGROUND_SERVICE*`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), TTS/Xiaomi `<queries>`, `localeConfig`, `VoltChimeApp`, `MainActivity`, `BatteryMonitorService` (`specialUse`), and `BootCompletedReceiver`.
@@ -86,6 +86,7 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `app/src/main/assets/voice_packs/default_en/` — Built-in offline Standard English voice pack matching default TTS phrasing (`manifest.json`, `0.mp3`–`100.mp3`, `charging/100.mp3`).
 - `app/src/main/assets/voice_packs/default_ja/` — Built-in offline Standard Japanese voice pack matching default TTS phrasing (`manifest.json`, `0.mp3`–`100.mp3`, `charging/100.mp3`).
 - `app/src/main/assets/voice_packs/chubby_buddy/` — Built-in offline Simplified Chinese voice pack (`manifest.json`, `0.mp3`–`100.mp3`, and `charging/20,50,80,100.mp3`).
+- `app/src/main/assets/voice_packs/oby_ja/` — Built-in offline OBY Japanese voice pack cloned with Irodori-TTS (`manifest.json`, `0.mp3`–`100.mp3`; no `charging/` folder — 100% is a normal clip).
 - `app/src/main/res/drawable/voltchime_icon_art_*.jpg` — Generated launcher icon artwork.
 - `app/src/main/res/drawable/ic_launcher_foreground.xml` & `ic_launcher_background.xml` — Adaptive icon layers (`#E6E2D8` solid background).
 - `app/src/main/res/drawable/img_brushed_chassis_*.jpg` — Subtle brushed aluminum background texture.

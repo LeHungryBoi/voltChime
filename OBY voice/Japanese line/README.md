@@ -4,7 +4,7 @@ Each folder holds all 11 lines (`ja_0.mp3`–`ja_100.mp3`, 48 kHz mono 128k mp3)
 
 | Folder | Reference | Delivery tag + style | Seed | WavLM sim (mean, min–max) | f0 mean (range) | Notes |
 |---|---|---|---|---|---|---|
-| `v7_seg_style3_s12345/` | `segs` | `[playful, breathy]` + STYLE3 | 12345 | **0.953** (0.935–0.965) | 230 Hz (213–244) | Best Japanese-sample match; **packaged as `OBY voice/packs/oby_ja.zip` — listen first** |
+| `v7_seg_style3_s12345/` | `segs` | `[playful, breathy]` + STYLE3 | 12345 | **0.953** (0.935–0.965) | 230 Hz (213–244) | Best Japanese-sample match; **bundled as built-in pack `oby_ja` — listen first** |
 | `v8_clean_style3_s777/` | `clean` | `[playful, breathy]` + STYLE3 | 777 | 0.950 (0.932–0.960) | 212 Hz (193–229) | Slightly lower, tight spread |
 | `v6_seg_style3_s777/` | `segs` | `[playful, breathy]` + STYLE3 | 777 | 0.947 (0.935–0.970) | 210 Hz (186–241) | Has the single best Japanese-ref clip (`ja_80`, 0.970) |
 | `v9_seg_plain_s22/` | `segs` | — | 22 | 0.942 (0.929–0.956) | 216 Hz (188–240) | Plain delivery, no tag/style |
@@ -33,10 +33,12 @@ Single 30% quick screens (20-step RF): `30_plain_rf20_spk7` (236 Hz, 0.921), `30
 
 ## Packaging
 
-`OBY voice/packs/oby_ja.zip` is built from `v7_seg_style3_s12345` (id `oby_ja`, name `OBY (Japanese)`, 12 entries, 0.44 MB; includes `0–100.mp3` + manifest, no `charging/` entries). Rebuild with:
+The best variant `v7_seg_style3_s12345` is bundled directly as a read-only built-in pack in `app/src/main/assets/voice_packs/oby_ja/` (`manifest.json` + `0.mp3`–`100.mp3`, no `charging/` folder, id `oby_ja`, name `OBY (Japanese)`). The app reads it straight from the APK assets — nothing is unzipped or copied on the phone.
+
+`tools/voicegen/package_voice_pack.py` can still build a custom importable `.zip` from any variant (e.g. for sharing):
 
 ```powershell
-python tools\voicegen\package_voice_pack.py v7_seg_style3_s12345 --id oby_ja --name "OBY (Japanese)"
+python tools\voicegen\package_voice_pack.py v7_seg_style3_s12345 --id oby_ja_custom --name "OBY (Japanese) custom"
 ```
 
 ## Regenerating
