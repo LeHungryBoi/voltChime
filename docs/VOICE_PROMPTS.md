@@ -90,6 +90,7 @@ Reference audition line: `Hey, it's Chuck! Battery's at eighty percent. Not bad,
 - The bundled OBY Japanese multi-take pack (`oby_ja_takes`) is a separate Irodori-TTS clone of the OBY reference sample — see
   [`tools/voicegen/README.md`](../tools/voicegen/README.md) and
   [`voice-material/OBY voice/Japanese line/README.md`](../voice-material/OBY%20voice/Japanese%20line/README.md).
+  Its cross-lingual English version (`oby_kouhu_en`, "OBY (English · Cross-Lingual)") is a Kyutai Pocket TTS clone of six v7 Japanese clips (`ja_0/20/40/60/80/100`) speaking the standard English lines — no text-design prompt.
 - The bundled MouthBreather English pack (`mouthbreather_en`) is a direct Pocket TTS clone of its own reference sample (a separate identity from OBY, no text-design prompt) — see
   [`voice-material/MouthBreather/README.md`](../voice-material/MouthBreather/README.md).
 

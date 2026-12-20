@@ -106,6 +106,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--prefix", default="en", help="output clip filename prefix (<prefix>_<level>.mp3)")
     parser.add_argument("--language", default="english", help="Pocket TTS language config (english = english_2026-10 snapshot)")
     parser.add_argument("--ref-seconds", type=int, default=15, help="seconds of the English sample used as voice prompt")
+    parser.add_argument("--ref-source", default=None, help="reference source label recorded in variant.json (default: reference file name)")
     parser.add_argument("--temperature", type=float, default=None, help="sampling temperature (default: model config)")
     parser.add_argument("--steps", type=int, default=1, help="sampler decode steps")
     parser.add_argument("--seed", type=int, default=12345)
@@ -148,7 +149,7 @@ def main(argv: list[str]) -> int:
         "sampler_decode_steps": args.steps,
         "seed": args.seed,
         "reference_wav": str(ref.relative_to(REPO_ROOT)),
-        "reference_source": sample.name,
+        "reference_source": args.ref_source or sample.name,
         "reference_seconds": args.ref_seconds,
         "levels": levels,
         "lines": {str(k): v for k, v in EN_LINES.items()},
