@@ -87,8 +87,7 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `app/src/main/assets/voice_packs/default_ja/` — Built-in offline Standard Japanese voice pack matching default TTS phrasing (`manifest.json`, `0.mp3`–`100.mp3`, `charging/100.mp3`).
 - `app/src/main/assets/voice_packs/chubby_buddy/` — Built-in offline Simplified Chinese voice pack (`manifest.json`, `0.mp3`–`100.mp3`, and `charging/20,50,80,100.mp3`).
 - `app/src/main/assets/voice_packs/oby_ja/` — Built-in offline OBY Japanese voice pack cloned with Irodori-TTS (`manifest.json`, `0.mp3`–`100.mp3`; no `charging/` folder — 100% is a normal clip).
-- `app/src/main/res/drawable/voltchime_icon_art_*.jpg` — Generated launcher icon artwork.
-- `app/src/main/res/drawable/ic_launcher_foreground.xml` & `ic_launcher_background.xml` — Adaptive icon layers (`#E6E2D8` solid background).
+- `app/src/main/res/drawable/ic_launcher_foreground.xml` & `ic_launcher_background.xml` — Pure VectorDrawable adaptive icon layers ("Graphite Spark"): radial anodized-graphite background and a signal-orange bolt with cream/taupe chime waves foreground.
 - `app/src/main/res/drawable/img_brushed_chassis_*.jpg` — Subtle brushed aluminum background texture.
 - `app/src/main/res/drawable/ic_stat_voltchime.xml` — Monochrome notification status bar icon.
 - `app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml` & `mipmap-*/ic_launcher*.png` — Adaptive and legacy raster launcher icons across all densities.
