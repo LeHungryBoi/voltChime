@@ -16,6 +16,10 @@ enum class TtsLanguage(val storageKey: String, val localeTag: String) {
   EN("en", "en-US"),
   JA("ja", "ja-JP");
 
+  /**
+   * Builds the System TTS line. Discharge lines are uniform for every level (100% is not special);
+   * the only charging-direction override is the optional English line at 100%.
+   */
   fun buildPhrase(level: Int, isCharging: Boolean): String {
     val clamped = level.coerceIn(0, 100)
     return when (this) {
@@ -266,6 +270,11 @@ data class VoicePack(
 
   fun hasStandardClip(level: Int): Boolean = clips.containsKey(level.toString())
 
+  /**
+   * Resolves the clip for [level]. The discharge clip (`clips["100"]`) is the default/fallback;
+   * a charging-direction override (`clips["100_charging"]`, `charging/100.mp3`) is used only while
+   * charging. 100% is not special.
+   */
   fun resolveClipPath(level: Int, isCharging: Boolean): String? {
     if (isCharging) {
       clips["${level}$CHARGING_SUFFIX"]?.let { return it }

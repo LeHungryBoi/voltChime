@@ -2,11 +2,16 @@
 
 Exact spoken lines used by VoltChime's System TTS (`TtsLanguage.buildPhrase` in `domain/Models.kt`). Voice-pack clips for each step should speak the same line.
 
+## Terminology: discharge lines vs charging lines
+
+- **Discharge line** (default): the regular per-level line for 0%–100%. It plays while the battery is discharging, and it is also the fallback while charging when a pack has no charging override. All levels are uniform — the 100% discharge line is **not** special (it follows the same pattern as every other step).
+- **Charging line** (optional): an extra per-level override that plays only while the battery is **charging** (level going up). Packs may supply it per level as `charging/<level>.<ext>` or `<level>_charging.<ext>`. It is a charging-direction override, **not** a "battery full" special case: missing charging lines fall back to the discharge line.
+
 ## English (`en`)
 
-Numbers are spelled out in words. Both bundled English packs (`default_en` and `xiaomi_en`) speak these exact lines; `xiaomi_en` is rendered by a Xiaomi phone's built-in TTS engine via `tools/voicegen/android_tts_helper/`.
+Numbers are spelled out in words. Both bundled English packs (`default_en` and `xiaomi_en`) speak these exact discharge lines (plus the optional `charging/100.mp3` charging line); `xiaomi_en` is rendered by a Xiaomi phone's built-in TTS engine via `tools/voicegen/android_tts_helper/`.
 
-| Step | Standard line | Charging line |
+| Step | Discharge line | Charging line (optional, only while charging) |
 |---|---|---|
 | 0% | Battery at zero percent. | — |
 | 10% | Battery at ten percent. | — |

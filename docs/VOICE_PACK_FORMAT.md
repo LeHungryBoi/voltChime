@@ -16,7 +16,7 @@ my_voice_pack.zip
     ├── ...
     ├── 90.mp3
     ├── 100.mp3
-    └── charging/            (optional charging-only variants)
+    └── charging/            (optional charging-direction overrides, only while charging)
         ├── 50.mp3
         └── 100.mp3
 ```
@@ -34,7 +34,7 @@ my_voice_pack.zip
   "description": "Custom 10% battery voice pack",
   "clips": {
     "80": "optional_custom_filename.wav",
-    "100_charging": "optional_full_charge.mp3"
+    "100_charging": "optional_charging_100.mp3"
   }
 }
 ```
@@ -52,8 +52,8 @@ my_voice_pack.zip
 
 ## 3. Filename Conventions & Supported Audio
 
-- **Standard clips**: `10.<ext>` through `100.<ext>` (plus optional `0.<ext>`).
-- **Charging-specific clips (optional)**: Either `80_charging.<ext>` in the pack root or `charging/80.<ext>`. When charging, VoltChime checks the charging clip first and falls back to the standard clip.
+- **Discharge clips (default)**: `10.<ext>` through `100.<ext>` (plus optional `0.<ext>`). Played while discharging and used as the fallback while charging; every level is uniform — `100.<ext>` is just the 100% discharge clip, with no special "fully charged" requirement.
+- **Charging-direction override clips (optional)**: Either `<level>_charging.<ext>` in the pack root or `charging/<level>.<ext>`. Checked only while the battery is charging (level going up); if absent, VoltChime falls back to that level's discharge clip. Not a "battery full" special case.
 - **Supported formats**: `.mp3`, `.wav`, `.ogg`, `.m4a`, `.flac`, `.aac`.
 - **Missing clips**: You do **not** need to supply all 10 files. Any percentage without a clip automatically falls back to **System TTS** (using your selected TTS language, rate, and pitch).
 
