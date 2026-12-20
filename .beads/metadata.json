@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "voltChime",
+  "project_id": "25f873a4-80c0-4d64-93d3-6536e859344a"
+}

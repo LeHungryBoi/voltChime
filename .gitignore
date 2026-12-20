@@ -18,3 +18,10 @@ local.properties
 .env.example
 debug.keystore
 .android-preview/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*
