@@ -96,10 +96,10 @@ import kotlinx.coroutines.launch
 @Composable
 fun VoicePackTakeEditorDialog(
   pack: VoicePack,
-  disabledTakeIds: Set<String>,
+  disabledTakesByLevel: Map<Int, Set<String>>,
   activePlayback: ActiveVoicePlayback?,
   onToggleTakePreview: (Int, String) -> Unit,
-  onToggleTake: (String, Boolean) -> Unit,
+  onToggleTake: (Int, String, Boolean) -> Unit,
   onDismiss: () -> Unit,
 ) {
   val t = VoltChimeTheme.tactile
@@ -190,7 +190,7 @@ fun VoicePackTakeEditorDialog(
             TakeLevelBox(
               pack = pack,
               level = level,
-              disabledTakeIds = disabledTakeIds,
+              disabledTakeIds = disabledTakesByLevel[level].orEmpty(),
               activeTakeId =
                 activePlayback
                   ?.takeIf { it.packId == pack.id && it.level == level }
@@ -286,7 +286,7 @@ private fun TakeLevelBox(
   pulseLevel: Int?,
   pulseToken: Int,
   onToggleTakePreview: (Int, String) -> Unit,
-  onToggleTake: (String, Boolean) -> Unit,
+  onToggleTake: (Int, String, Boolean) -> Unit,
 ) {
   val t = VoltChimeTheme.tactile
   val pulse = remember { Animatable(0f) }
@@ -381,7 +381,7 @@ private fun TakeLevelBox(
                     color = t.takeColorAt(takeIndex),
                     enabled = enabled,
                     playing = activeTakeId == take.id,
-                    onToggleEnabled = { onToggleTake(take.id, !enabled) },
+                    onToggleEnabled = { onToggleTake(level, take.id, !enabled) },
                     onTogglePlay = { onToggleTakePreview(level, take.id) },
                     modifier = Modifier.weight(1f),
                   )

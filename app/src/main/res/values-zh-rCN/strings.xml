@@ -100,7 +100,8 @@
     <string name="voices_pack_takes_none_on">该档位没有录音 — 将回退到系统 TTS。</string>
     <string name="voices_pack_take_number">录音 %1$d</string>
     <string name="voices_pack_take_play_cd">试听或暂停录音 %1$d</string>
-    <string name="voices_pack_take_switch_cd">启用或停用录音 %1$d</string>
+    <string name="voices_pack_take_switch_cd">启用或停用该档位的录音 %1$d</string>
+    <string name="voices_pack_take_whole_toggle_cd">启用或停用录音 %1$d（全部档位）</string>
     <string name="voices_pack_takes_cycle_all">轮播（全部）</string>
     <string name="voices_pack_takes_solo_cd">仅使用录音 %1$d %2$s</string>
     <string name="voices_pack_takes_jump_cd">跳转到 %1$d%%</string>
@@ -115,7 +116,7 @@
     <string name="guide_layout_label">目录结构</string>
     <string name="guide_manifest_label">manifest.json 示例</string>
     <string name="guide_multitake_label">多条录音语音包（可选）</string>
-    <string name="guide_rules">• 文件命名为 10.mp3 至 100.mp3（可选 0.mp3）。\n• 可选充电专用音频：80_charging.mp3 或 charging/80.mp3。\n• 多条录音包：使用 "type": "multi_take" 与 takes[]，每条录音一个包含 10.mp3–100.mp3 的文件夹；可在应用内的录音编辑中逐条启停各条录音。\n• 若压缩包内多套了一层文件夹，会自动解包识别。\n• 缺失的电量会自动回退到系统 TTS 播报。</string>
+    <string name="guide_rules">• 文件命名为 10.mp3 至 100.mp3（可选 0.mp3）。\n• 可选充电专用音频：80_charging.mp3 或 charging/80.mp3。\n• 多条录音包：使用 "type": "multi_take" 与 takes[]，每条录音一个包含 10.mp3–100.mp3 的文件夹；可在录音编辑中按档位逐条启停录音，或在预览的 Take Bar 中整条启停。\n• 若压缩包内多套了一层文件夹，会自动解包识别。\n• 缺失的电量会自动回退到系统 TTS 播报。</string>
     <string name="guide_export_template">导出模板 .ZIP</string>
     <string name="guide_close">关闭</string>
 

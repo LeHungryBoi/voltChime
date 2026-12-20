@@ -66,7 +66,7 @@ internal fun VoicePackCard(
   pack: VoicePack,
   isActive: Boolean,
   isExpanded: Boolean,
-  disabledTakeIds: Set<String>,
+  disabledTakesByLevel: Map<Int, Set<String>>,
   soloTakeId: String?,
   lastPlayedTakeId: String?,
   activePlayback: ActiveVoicePlayback?,
@@ -74,6 +74,7 @@ internal fun VoicePackCard(
   onToggleExpand: () -> Unit,
   onPreviewStep: (Int) -> Unit,
   onSelectSoloTake: (String) -> Unit,
+  onToggleWholeTake: (String, Boolean) -> Unit,
   onOpenTakeEditor: () -> Unit,
   onRequestDelete: () -> Unit,
 ) {
@@ -188,13 +189,13 @@ internal fun VoicePackCard(
         Spacer(modifier = Modifier.height(10.dp))
         if (pack.isMultiTake) {
           MultiTakeBar(
-            packId = pack.id,
-            takes = pack.takes,
-            disabledTakeIds = disabledTakeIds,
+            pack = pack,
+            disabledTakesByLevel = disabledTakesByLevel,
             soloTakeId = soloTakeId,
             activePlayback = activePlayback,
             lastPlayedTakeId = lastPlayedTakeId,
             onSelectSoloTake = onSelectSoloTake,
+            onToggleWholeTake = onToggleWholeTake,
             modifier = Modifier.padding(bottom = 8.dp),
           )
         }
@@ -202,7 +203,7 @@ internal fun VoicePackCard(
           PackClipRow(
             steps = STANDARD_BATTERY_STEPS.take(5),
             pack = pack,
-            disabledTakeIds = disabledTakeIds,
+            disabledTakesByLevel = disabledTakesByLevel,
             soloTakeId = soloTakeId,
             activePlayback = activePlayback,
             onPreview = onPreviewStep,
@@ -210,7 +211,7 @@ internal fun VoicePackCard(
           PackClipRow(
             steps = STANDARD_BATTERY_STEPS.drop(5),
             pack = pack,
-            disabledTakeIds = disabledTakeIds,
+            disabledTakesByLevel = disabledTakesByLevel,
             soloTakeId = soloTakeId,
             activePlayback = activePlayback,
             onPreview = onPreviewStep,
@@ -314,7 +315,7 @@ private fun PackChargingIndicator(chargingCount: Int) {
 private fun PackClipRow(
   steps: List<Int>,
   pack: VoicePack,
-  disabledTakeIds: Set<String>,
+  disabledTakesByLevel: Map<Int, Set<String>>,
   soloTakeId: String?,
   activePlayback: ActiveVoicePlayback?,
   onPreview: (Int) -> Unit,
@@ -322,6 +323,7 @@ private fun PackClipRow(
   val t = VoltChimeTheme.tactile
   Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
     steps.forEach { step ->
+      val disabledTakeIds = disabledTakesByLevel[step].orEmpty()
       val hasClip = pack.hasEnabledClip(step, disabledTakeIds)
       val activeTakeId =
         activePlayback?.takeIf { it.packId == pack.id && it.level == step }?.takeId

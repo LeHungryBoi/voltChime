@@ -213,9 +213,15 @@ data class AppSettings(
   val xiaomiBannerDismissed: Boolean = false,
   val xiaomiAutostartConfirmed: Boolean = false,
   val xiaomiRecentsConfirmed: Boolean = false,
-  /** Disabled take ids per multi-take voice pack id; absent means every take is enabled. */
-  val disabledVoiceTakes: Map<String, Set<String>> = emptyMap(),
-)
+  /**
+   * Disabled take ids per multi-take voice pack id, keyed by battery level (e.g. 100);
+   * absent means every take is enabled for that level.
+   */
+  val disabledVoiceTakes: Map<String, Map<Int, Set<String>>> = emptyMap(),
+) {
+  fun disabledTakeIdsFor(packId: String, level: Int): Set<String> =
+    disabledVoiceTakes[packId]?.get(level).orEmpty()
+}
 
 enum class BatteryOptimizationStatus {
   UNRESTRICTED,
@@ -301,6 +307,12 @@ data class VoicePack(
   }
 
   fun takeLabel(takeId: String): String? = takes.firstOrNull { it.id == takeId }?.label
+
+  /** True when [takeId] still has at least one enabled clip across the 10% preview levels. */
+  fun isTakeEnabledAnywhere(takeId: String, disabledByLevel: Map<Int, Set<String>>): Boolean =
+    STANDARD_BATTERY_STEPS.any { level ->
+      hasTakeClip(takeId, level) && takeId !in disabledByLevel[level].orEmpty()
+    }
 
   /**
    * Resolves the clip for [level]. The discharge clip (`clips["100"]`) is the default/fallback;

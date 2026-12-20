@@ -395,14 +395,21 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
     soloTakeByPack.update { map ->
       if (next == null) map - packId else map + (packId to next)
     }
-    if (next != null && next in uiState.value.settings.disabledVoiceTakes[packId].orEmpty()) {
-      viewModelScope.launch {
-        container.settingsRepository.setVoiceTakeEnabled(packId, next, true)
+  }
+
+  fun setVoiceTakeEnabled(packId: String, level: Int, takeId: String, enabled: Boolean) {
+    if (!enabled) {
+      val active = container.announcementCoordinator.activeVoicePlayback.value
+      if (active?.packId == packId && active.level == level && active.takeId == takeId) {
+        container.announcementCoordinator.stopCurrentPlayback()
       }
+    }
+    viewModelScope.launch {
+      container.settingsRepository.setVoiceTakeEnabled(packId, level, takeId, enabled)
     }
   }
 
-  fun setVoiceTakeEnabled(packId: String, takeId: String, enabled: Boolean) {
+  fun setWholeVoiceTakeEnabled(packId: String, takeId: String, enabled: Boolean) {
     if (!enabled) {
       if (soloTakeByPack.value[packId] == takeId) {
         soloTakeByPack.update { it - packId }
@@ -413,7 +420,7 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
       }
     }
     viewModelScope.launch {
-      container.settingsRepository.setVoiceTakeEnabled(packId, takeId, enabled)
+      container.settingsRepository.setVoiceTakeEnabledAllLevels(packId, takeId, enabled)
     }
   }
 

@@ -100,7 +100,8 @@
     <string name="voices_pack_takes_none_on">No takes for this step — falls back to System TTS.</string>
     <string name="voices_pack_take_number">Take %1$d</string>
     <string name="voices_pack_take_play_cd">Play or pause take %1$d</string>
-    <string name="voices_pack_take_switch_cd">Enable or disable take %1$d</string>
+    <string name="voices_pack_take_switch_cd">Enable or disable take %1$d for this level</string>
+    <string name="voices_pack_take_whole_toggle_cd">Enable or disable take %1$d for every level</string>
     <string name="voices_pack_takes_cycle_all">Cycling all</string>
     <string name="voices_pack_takes_solo_cd">Only use take %1$d %2$s</string>
     <string name="voices_pack_takes_jump_cd">Jump to %1$d%%</string>
@@ -115,7 +116,7 @@
     <string name="guide_layout_label">FOLDER LAYOUT</string>
     <string name="guide_manifest_label">SAMPLE manifest.json</string>
     <string name="guide_multitake_label">MULTI-TAKE PACK (OPTIONAL)</string>
-    <string name="guide_rules">• Name files 10.mp3 through 100.mp3 (0.mp3 optional).\n• Optional charging clips: 80_charging.mp3 or charging/80.mp3.\n• Multi-take packs: type "multi_take" + takes[] each with its own folder of 10.mp3–100.mp3; enable/disable each take inside the app\'s take editor.\n• A single outer folder inside the ZIP is unwrapped automatically.\n• Any missing percentage falls back to System TTS.</string>
+    <string name="guide_rules">• Name files 10.mp3 through 100.mp3 (0.mp3 optional).\n• Optional charging clips: 80_charging.mp3 or charging/80.mp3.\n• Multi-take packs: type "multi_take" + takes[] each with its own folder of 10.mp3–100.mp3; enable/disable each take per level in the take editor, or toggle a whole take from the preview take bar.\n• A single outer folder inside the ZIP is unwrapped automatically.\n• Any missing percentage falls back to System TTS.</string>
     <string name="guide_export_template">Export Starter .ZIP</string>
     <string name="guide_close">Close</string>
 

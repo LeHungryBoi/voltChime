@@ -15,6 +15,7 @@ import com.example.domain.AppSettings
 import com.example.domain.AudioChannel
 import com.example.domain.DEFAULT_BUILTIN_PACK_ID
 import com.example.domain.OutputMode
+import com.example.domain.STANDARD_BATTERY_STEPS
 import com.example.domain.ThemeMode
 import com.example.domain.TtsLanguage
 import java.io.IOException
@@ -122,11 +123,47 @@ class SettingsRepository(private val appContext: Context) {
     }
   }
 
-  suspend fun setVoiceTakeEnabled(packId: String, takeId: String, enabled: Boolean) {
+  suspend fun setVoiceTakeEnabled(packId: String, level: Int, takeId: String, enabled: Boolean) {
+    editDisabledTokens(packId) { disabled ->
+      if (enabled) {
+        disabled[level]?.let { ids ->
+          ids.remove(takeId)
+          if (ids.isEmpty()) disabled.remove(level)
+        }
+      } else {
+        disabled.getOrPut(level) { mutableSetOf() }.add(takeId)
+      }
+    }
+  }
+
+  suspend fun setVoiceTakeEnabledAllLevels(packId: String, takeId: String, enabled: Boolean) {
+    editDisabledTokens(packId) { disabled ->
+      if (enabled) {
+        disabled.values.forEach { it.remove(takeId) }
+        disabled.entries.removeAll { it.value.isEmpty() }
+      } else {
+        ALL_TAKE_LEVELS.forEach { level ->
+          disabled.getOrPut(level) { mutableSetOf() }.add(takeId)
+        }
+      }
+    }
+  }
+
+  private suspend fun editDisabledTokens(
+    packId: String,
+    transform: (MutableMap<Int, MutableSet<String>>) -> Unit,
+  ) {
     val key = stringSetPreferencesKey("$DISABLED_TAKES_PREFIX$packId")
     appContext.voltChimeDataStore.edit { prefs ->
-      val disabled = prefs[key].orEmpty()
-      val updated = if (enabled) disabled - takeId else disabled + takeId
+      val disabled = mutableMapOf<Int, MutableSet<String>>()
+      decodeDisabledTokens(prefs[key].orEmpty()).forEach { (level, ids) ->
+        disabled[level] = ids.toMutableSet()
+      }
+      transform(disabled)
+      val updated =
+        disabled.entries
+          .flatMap { (level, ids) -> ids.map { "$level$LEVEL_TAKE_SEPARATOR$it" } }
+          .toSet()
       if (updated.isEmpty()) prefs.remove(key) else prefs[key] = updated
     }
   }
@@ -186,6 +223,8 @@ class SettingsRepository(private val appContext: Context) {
     private const val LOCALE_PREFS = "voltchime_locale_cache"
     private const val LOCALE_KEY = "tag"
     private const val DISABLED_TAKES_PREFIX = "disabled_takes_"
+    private const val LEVEL_TAKE_SEPARATOR = ":"
+    private val ALL_TAKE_LEVELS = listOf(0) + STANDARD_BATTERY_STEPS
 
     private val LEGACY_PACK_ID_MIGRATIONS =
       mapOf(
@@ -199,16 +238,40 @@ class SettingsRepository(private val appContext: Context) {
     private fun migrateVoicePackId(packId: String): String =
       LEGACY_PACK_ID_MIGRATIONS[packId] ?: packId
 
-    private fun parseDisabledVoiceTakes(prefs: Preferences): Map<String, Set<String>> =
+    private fun parseDisabledVoiceTakes(prefs: Preferences): Map<String, Map<Int, Set<String>>> =
       prefs.asMap().entries
         .mapNotNull { (key, value) ->
           val name = key.name
           if (!name.startsWith(DISABLED_TAKES_PREFIX)) return@mapNotNull null
-          val disabled = (value as? Set<*>)?.filterIsInstance<String>()?.toSet().orEmpty()
-          if (disabled.isEmpty()) null
-          else name.removePrefix(DISABLED_TAKES_PREFIX) to disabled
+          val raw = (value as? Set<*>)?.filterIsInstance<String>().orEmpty()
+          val perLevel = decodeDisabledTokens(raw)
+          if (perLevel.isEmpty()) null
+          else name.removePrefix(DISABLED_TAKES_PREFIX) to perLevel
         }
         .toMap()
+
+    /**
+     * Decodes stored `level:takeId` tokens into per-level disabled sets. Legacy bare take ids
+     * (from the former whole-take switches) apply to every level until rewritten.
+     */
+    private fun decodeDisabledTokens(raw: Collection<String>): Map<Int, Set<String>> {
+      val perLevel = linkedMapOf<Int, MutableSet<String>>()
+      raw.forEach { token ->
+        val sep = token.indexOf(LEVEL_TAKE_SEPARATOR)
+        if (sep > 0) {
+          val level = token.substring(0, sep).toIntOrNull()
+          val takeId = token.substring(sep + LEVEL_TAKE_SEPARATOR.length)
+          if (level != null && takeId.isNotBlank()) {
+            perLevel.getOrPut(level) { mutableSetOf() }.add(takeId)
+          }
+        } else if (token.isNotBlank()) {
+          ALL_TAKE_LEVELS.forEach { level ->
+            perLevel.getOrPut(level) { mutableSetOf() }.add(token)
+          }
+        }
+      }
+      return perLevel.mapValues { it.value.toSet() }
+    }
 
     fun readCachedLocaleTag(context: Context): String? =
       context.getSharedPreferences(LOCALE_PREFS, Context.MODE_PRIVATE).getString(LOCALE_KEY, null)

@@ -259,7 +259,7 @@ class AnnouncementCoordinator(
       val path = pack.resolveTakeClipPath(level, isCharging, overrideTakeId) ?: return null
       return ResolvedPackClip(path, overrideTakeId, pack.takeLabel(overrideTakeId))
     }
-    val disabledTakeIds = settings.disabledVoiceTakes[pack.id].orEmpty()
+    val disabledTakeIds = settings.disabledTakeIdsFor(pack.id, level)
     val available =
       pack
         .resolveEnabledTakeClips(level, isCharging, disabledTakeIds)

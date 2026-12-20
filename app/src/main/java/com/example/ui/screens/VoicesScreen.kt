@@ -94,6 +94,7 @@ fun VoicesScreen(
   onTogglePackExpanded: (String) -> Unit,
   onPreviewPackStep: (String, Int) -> Unit,
   onSelectSoloTake: (String, String) -> Unit,
+  onToggleWholeTake: (String, String, Boolean) -> Unit,
   onRequestDeletePack: (VoicePack) -> Unit,
   onOpenTakeEditor: (String) -> Unit,
   modifier: Modifier = Modifier,
@@ -166,7 +167,7 @@ fun VoicesScreen(
             pack = pack,
             isActive = pack.id == state.settings.activeVoicePackId,
             isExpanded = pack.id == state.expandedPackId,
-            disabledTakeIds = state.settings.disabledVoiceTakes[pack.id].orEmpty(),
+            disabledTakesByLevel = state.settings.disabledVoiceTakes[pack.id].orEmpty(),
             soloTakeId = state.soloTakeByPack[pack.id],
             lastPlayedTakeId = state.lastPlayedTakeByPack[pack.id],
             activePlayback = state.activeVoicePlayback,
@@ -174,6 +175,9 @@ fun VoicesScreen(
             onToggleExpand = { onTogglePackExpanded(pack.id) },
             onPreviewStep = { step -> onPreviewPackStep(pack.id, step) },
             onSelectSoloTake = { takeId -> onSelectSoloTake(pack.id, takeId) },
+            onToggleWholeTake = { takeId, enabled ->
+              onToggleWholeTake(pack.id, takeId, enabled)
+            },
             onOpenTakeEditor = { onOpenTakeEditor(pack.id) },
             onRequestDelete = { onRequestDeletePack(pack) },
           )
