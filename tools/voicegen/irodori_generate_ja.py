@@ -59,7 +59,9 @@ JA_NUMS = {
     50: "ごじゅう",
     60: "ろくじゅう",
     70: "ななじゅう",
-    80: "はちじゅう",
+    # Katakana: after 残量, hiragana は would be parsed as the topic particle (wa) and the
+    # "ha" of hachijuu gets swallowed ("...ryou wa chijuu paasento").
+    80: "ハチジュウ",
     90: "きゅうじゅう",
     100: "ひゃく",
 }

@@ -18,6 +18,7 @@ Each folder holds all 11 lines (`ja_0.mp3`–`ja_100.mp3`, 48 kHz mono 128k mp3)
 - `STYLE3` = `A cheeky, playful line spoken in a relaxed, breathy tone with a hint of vocal fry.`
 - WavLM similarity compresses: cosine(Japanese ref, English ref) is already 0.786, so ±0.02 is roughly noise. Use it to rank, not as an absolute truth.
 - Reference pitch: Japanese sample ≈ 220 Hz, English sample ≈ 118 Hz.
+- **80% line**: all variants were re-rendered for `ja_80` with the number written in katakana (`バッテリー残量ハチジュウパーセント`) using each variant's recorded seed. With hiragana `はちじゅう` the は after `残量` was parsed as the topic particle and the clip sounded like "…chijū percent". See `docs/VOICE_SCRIPTS.md`.
 
 ## What the experiments showed
 

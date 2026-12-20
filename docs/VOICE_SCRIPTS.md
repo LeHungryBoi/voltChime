@@ -44,6 +44,8 @@ Format: `バッテリー残量` + kana number + `パーセント` — no particl
 | 100% | バッテリー残量ひゃくパーセント |
 
 > Note: the bundled `default_ja` pack's pre-rendered clips still speak the older `バッテリー残量は…パーセントです。` wording.
+>
+> Render note (80% only): Irodori-TTS reads hiragana `は` right after `残量` as the topic particle (wa), swallowing the `は` of `はちじゅう` ("…ryō wa chijū paasento"). Pre-rendered Irodori clips therefore render 80% as `バッテリー残量ハチジュウパーセント` (katakana number, same sound); the in-app/system-TTS line stays `バッテリー残量はちじゅうパーセント`.
 
 ## OBY voice (work in progress)
 
