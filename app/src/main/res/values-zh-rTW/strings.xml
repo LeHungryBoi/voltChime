@@ -95,6 +95,13 @@
     <string name="voices_pack_clips_hint">點擊刻度試聽。橘色指示燈 = 自訂音訊，灰色 = 回退 TTS。</string>
     <string name="voices_pack_clip_custom">音訊</string>
     <string name="voices_pack_clip_tts">TTS</string>
+    <string name="voices_pack_takes_badge">%1$d 條錄音</string>
+    <string name="voices_pack_takes_hint">點擊 ▶ 試聽該條錄音。關閉開關即可將其移出輪替；每次播報會隨機選用一條已啟用的錄音。</string>
+    <string name="voices_pack_takes_on">%1$d/%2$d 開啟</string>
+    <string name="voices_pack_takes_none_on">該檔位錄音已全部關閉 — 將回退至系統 TTS。</string>
+    <string name="voices_pack_take_number">錄音 %1$d</string>
+    <string name="voices_pack_take_play_cd">播放錄音 %1$d</string>
+    <string name="voices_pack_take_switch_cd">啟用錄音 %1$d</string>
     <string name="voices_pack_delete_title">刪除語音包？</string>
     <string name="voices_pack_delete_message">確定要移除「%1$s」及其已解壓縮的音訊檔案嗎？</string>
     <string name="voices_pack_delete_confirm">刪除</string>
@@ -105,7 +112,8 @@
     <string name="guide_intro">建立資料夾並放入 manifest.json 與音訊檔案，壓縮為 .zip 後即可匯入。支援格式：MP3、WAV、OGG、M4A、FLAC、AAC。</string>
     <string name="guide_layout_label">資料夾結構</string>
     <string name="guide_manifest_label">manifest.json 範例</string>
-    <string name="guide_rules">• 檔案命名為 10.mp3 至 100.mp3（可選 0.mp3）。\n• 可選充電專用音訊：80_charging.mp3 或 charging/80.mp3。\n• 若壓縮檔內多包了一層資料夾，會自動解包辨識。\n• 缺少的電量會自動回退至系統 TTS 播報。</string>
+    <string name="guide_multitake_label">多條錄音語音包（可選）</string>
+    <string name="guide_rules">• 檔案命名為 10.mp3 至 100.mp3（可選 0.mp3）。\n• 可選充電專用音訊：80_charging.mp3 或 charging/80.mp3。\n• 多條錄音包：使用 "type": "multi_take" 與 takes[]，每條錄音一個含 10.mp3–100.mp3 的資料夾；可在應用內按檔位啟停各條錄音。\n• 若壓縮檔內多包了一層資料夾，會自動解包辨識。\n• 缺少的電量會自動回退至系統 TTS 播報。</string>
     <string name="guide_export_template">匯出範本 .ZIP</string>
     <string name="guide_close">關閉</string>
 
@@ -194,7 +202,7 @@
     <string name="msg_pack_err_no_manifest">壓縮檔中缺少 manifest.json 檔案。</string>
     <string name="msg_pack_err_bad_manifest">manifest.json 格式無效或缺少名稱欄位。</string>
     <string name="msg_pack_err_unsafe_path">已攔截壓縮檔中的不安全檔案路徑。</string>
-    <string name="msg_pack_err_too_large">語音包超過 50 MB 或 120 個檔案的安全限制。</string>
+    <string name="msg_pack_err_too_large">語音包超過 50 MB 或 400 個檔案的安全限制。</string>
     <string name="msg_pack_err_no_audio">壓縮檔中找不到支援的音訊檔案。</string>
     <string name="msg_template_exported">已匯出語音包範例範本 ZIP。</string>
     <string name="msg_template_failed">無法匯出範本 ZIP。</string>

@@ -301,6 +301,7 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
     level: Int,
     overrideMode: OutputMode? = null,
     overridePackId: String? = null,
+    overrideTakeId: String? = null,
   ) {
     isSilentOrDnd.value = container.announcementCoordinator.isSilentOrDndActive()
     val state = uiState.value
@@ -312,9 +313,25 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
         isPreview = true,
         overridePackId = overridePackId,
         overrideMode = overrideMode,
+        overrideTakeId = overrideTakeId,
       )
     if (!started) {
       _events.tryEmit(VoltChimeUiEvent.ShowMessage(R.string.msg_tts_not_ready))
+    }
+  }
+
+  fun previewVoiceTake(packId: String, level: Int, takeId: String) {
+    previewAnnouncement(
+      level = level,
+      overrideMode = OutputMode.VOICE_PACK,
+      overridePackId = packId,
+      overrideTakeId = takeId,
+    )
+  }
+
+  fun setVoiceTakeEnabled(packId: String, takeId: String, enabled: Boolean) {
+    viewModelScope.launch {
+      container.settingsRepository.setVoiceTakeEnabled(packId, takeId, enabled)
     }
   }
 

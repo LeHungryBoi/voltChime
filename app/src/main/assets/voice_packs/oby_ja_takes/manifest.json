@@ -1,0 +1,22 @@
+{
+  "formatVersion": 2,
+  "type": "multi_take",
+  "id": "oby_ja_takes",
+  "name": "OBY (Japanese · Multi-Take)",
+  "author": "VoltChime",
+  "version": "1.0",
+  "language": "ja",
+  "description": "OBY Japanese voice with 9 takes per level. Audition each take, then keep only the ones you like — playback picks a random enabled take.",
+  "builtin": true,
+  "takes": [
+    { "id": "v1", "label": "v1 · Plain", "dir": "takes/v1" },
+    { "id": "v2", "label": "v2 · Playful", "dir": "takes/v2" },
+    { "id": "v3", "label": "v3 · Ref x3", "dir": "takes/v3" },
+    { "id": "v4", "label": "v4 · Seed 42", "dir": "takes/v4" },
+    { "id": "v5", "label": "v5 · English-ref (male)", "dir": "takes/v5" },
+    { "id": "v6", "label": "v6 · Seg Style3 (s777)", "dir": "takes/v6" },
+    { "id": "v7", "label": "v7 · Seg Style3 (s12345)", "dir": "takes/v7" },
+    { "id": "v8", "label": "v8 · Clean Style3 (s777)", "dir": "takes/v8" },
+    { "id": "v9", "label": "v9 · Seg Plain (s22)", "dir": "takes/v9" }
+  ]
+}

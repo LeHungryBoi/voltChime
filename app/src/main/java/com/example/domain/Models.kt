@@ -213,6 +213,8 @@ data class AppSettings(
   val xiaomiBannerDismissed: Boolean = false,
   val xiaomiAutostartConfirmed: Boolean = false,
   val xiaomiRecentsConfirmed: Boolean = false,
+  /** Disabled take ids per multi-take voice pack id; absent means every take is enabled. */
+  val disabledVoiceTakes: Map<String, Set<String>> = emptyMap(),
 )
 
 enum class BatteryOptimizationStatus {
@@ -250,6 +252,16 @@ data class XiaomiSetupStatus(
     get() = isBatteryOk && notificationsEnabled && isTtsOk && autostartConfirmed
 }
 
+data class VoicePackTake(
+  val id: String,
+  val label: String = "",
+)
+
+data class VoicePackTakeClip(
+  val takeId: String,
+  val path: String,
+)
+
 data class VoicePack(
   val id: String,
   val name: String,
@@ -261,19 +273,32 @@ data class VoicePack(
   val sizeBytes: Long,
   val importedAtEpochMs: Long,
   val isBuiltIn: Boolean = false,
+  val takes: List<VoicePackTake> = emptyList(),
+  val takeClips: Map<String, List<VoicePackTakeClip>> = emptyMap(),
 ) {
+  val isMultiTake: Boolean
+    get() = takes.isNotEmpty() && takeClips.isNotEmpty()
+
   val standardCoverageCount: Int
-    get() = STANDARD_BATTERY_STEPS.count { clips.containsKey(it.toString()) }
+    get() = STANDARD_BATTERY_STEPS.count { hasStandardClip(it) }
 
   val chargingVariantCount: Int
-    get() = clips.keys.count { it.endsWith(CHARGING_SUFFIX) }
+    get() =
+      clips.keys.count { it.endsWith(CHARGING_SUFFIX) } +
+        takeClips.keys.count { it.endsWith(CHARGING_SUFFIX) }
 
-  fun hasStandardClip(level: Int): Boolean = clips.containsKey(level.toString())
+  fun hasStandardClip(level: Int): Boolean =
+    clips.containsKey(level.toString()) || takeClips.containsKey(level.toString())
+
+  fun hasTakeClip(takeId: String, level: Int): Boolean =
+    takeClips[level.toString()]?.any { it.takeId == takeId } == true
+
+  fun takeLabel(takeId: String): String? = takes.firstOrNull { it.id == takeId }?.label
 
   /**
    * Resolves the clip for [level]. The discharge clip (`clips["100"]`) is the default/fallback;
    * a charging-direction override (`clips["100_charging"]`, `charging/100.mp3`) is used only while
-   * charging. 100% is not special.
+   * charging. 100% is not special. Multi-take packs resolve through [resolveEnabledTakeClips].
    */
   fun resolveClipPath(level: Int, isCharging: Boolean): String? {
     if (isCharging) {
@@ -281,6 +306,37 @@ data class VoicePack(
     }
     return clips[level.toString()]
   }
+
+  /**
+   * Returns one clip per enabled take for [level], in declared take order. While charging, a take's
+   * charging-direction clip is preferred over its discharge clip. Takes that are disabled, or that
+   * have no clip for this level, are omitted.
+   */
+  fun resolveEnabledTakeClips(
+    level: Int,
+    isCharging: Boolean,
+    disabledTakeIds: Set<String>,
+  ): List<VoicePackTakeClip> {
+    val keys = levelKeys(level, isCharging)
+    return takes.mapNotNull { take ->
+      if (take.id in disabledTakeIds) return@mapNotNull null
+      val path =
+        keys.firstNotNullOfOrNull { key ->
+          takeClips[key]?.firstOrNull { it.takeId == take.id }?.path
+        } ?: return@mapNotNull null
+      VoicePackTakeClip(take.id, path)
+    }
+  }
+
+  /** Resolves a specific take's clip for [level], ignoring enabled/disabled state. */
+  fun resolveTakeClipPath(level: Int, isCharging: Boolean, takeId: String): String? =
+    levelKeys(level, isCharging).firstNotNullOfOrNull { key ->
+      takeClips[key]?.firstOrNull { it.takeId == takeId }?.path
+    }
+
+  private fun levelKeys(level: Int, isCharging: Boolean): List<String> =
+    if (isCharging) listOf("$level$CHARGING_SUFFIX", level.toString())
+    else listOf(level.toString())
 
   companion object {
     const val CHARGING_SUFFIX = "_charging"

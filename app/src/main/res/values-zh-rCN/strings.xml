@@ -95,6 +95,13 @@
     <string name="voices_pack_clips_hint">点击刻度试听。橙色指示灯 = 自定义音频，灰色 = 回退 TTS。</string>
     <string name="voices_pack_clip_custom">音频</string>
     <string name="voices_pack_clip_tts">TTS</string>
+    <string name="voices_pack_takes_badge">%1$d 条录音</string>
+    <string name="voices_pack_takes_hint">点击 ▶ 试听该条录音。关闭开关即可将其移出轮换；每次播报会随机选用一条已启用的录音。</string>
+    <string name="voices_pack_takes_on">%1$d/%2$d 开启</string>
+    <string name="voices_pack_takes_none_on">该档位录音已全部关闭 — 将回退到系统 TTS。</string>
+    <string name="voices_pack_take_number">录音 %1$d</string>
+    <string name="voices_pack_take_play_cd">播放录音 %1$d</string>
+    <string name="voices_pack_take_switch_cd">启用录音 %1$d</string>
     <string name="voices_pack_delete_title">删除语音包？</string>
     <string name="voices_pack_delete_message">确定要移除“%1$s”及其已解压的音频文件吗？</string>
     <string name="voices_pack_delete_confirm">删除</string>
@@ -105,7 +112,8 @@
     <string name="guide_intro">新建文件夹并放入 manifest.json 与音频文件，压缩为 .zip 后即可导入。支持格式：MP3、WAV、OGG、M4A、FLAC、AAC。</string>
     <string name="guide_layout_label">目录结构</string>
     <string name="guide_manifest_label">manifest.json 示例</string>
-    <string name="guide_rules">• 文件命名为 10.mp3 至 100.mp3（可选 0.mp3）。\n• 可选充电专用音频：80_charging.mp3 或 charging/80.mp3。\n• 若压缩包内多套了一层文件夹，会自动解包识别。\n• 缺失的电量会自动回退到系统 TTS 播报。</string>
+    <string name="guide_multitake_label">多条录音语音包（可选）</string>
+    <string name="guide_rules">• 文件命名为 10.mp3 至 100.mp3（可选 0.mp3）。\n• 可选充电专用音频：80_charging.mp3 或 charging/80.mp3。\n• 多条录音包：使用 "type": "multi_take" 与 takes[]，每条录音一个包含 10.mp3–100.mp3 的文件夹；可在应用内按档位启停各条录音。\n• 若压缩包内多套了一层文件夹，会自动解包识别。\n• 缺失的电量会自动回退到系统 TTS 播报。</string>
     <string name="guide_export_template">导出模板 .ZIP</string>
     <string name="guide_close">关闭</string>
 
@@ -194,7 +202,7 @@
     <string name="msg_pack_err_no_manifest">压缩包中缺少 manifest.json 文件。</string>
     <string name="msg_pack_err_bad_manifest">manifest.json 格式无效或缺少名称字段。</string>
     <string name="msg_pack_err_unsafe_path">已拦截压缩包中的不安全文件路径。</string>
-    <string name="msg_pack_err_too_large">语音包超过 50 MB 或 120 个文件的安全限制。</string>
+    <string name="msg_pack_err_too_large">语音包超过 50 MB 或 400 个文件的安全限制。</string>
     <string name="msg_pack_err_no_audio">压缩包中未找到受支持的音频文件。</string>
     <string name="msg_template_exported">已导出语音包示例模板 ZIP。</string>
     <string name="msg_template_failed">无法导出模板 ZIP。</string>

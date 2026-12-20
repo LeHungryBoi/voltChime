@@ -20,9 +20,11 @@ import com.example.domain.BatteryStateBus
 import com.example.domain.OutputMode
 import com.example.domain.TtsAvailability
 import com.example.domain.TtsLanguage
+import com.example.domain.VoicePack
 import java.io.File
 import java.util.Locale
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -63,6 +65,7 @@ class AnnouncementCoordinator(
   val ttsAvailability: StateFlow<TtsAvailability> = _ttsAvailability.asStateFlow()
 
   private var lastCheckedLanguage: TtsLanguage = TtsLanguage.EN
+  private val lastTakeIdByKey = ConcurrentHashMap<String, String>()
 
   fun warmUpAndCheck(language: TtsLanguage) {
     lastCheckedLanguage = language
@@ -123,6 +126,7 @@ class AnnouncementCoordinator(
     isPreview: Boolean,
     overridePackId: String? = null,
     overrideMode: OutputMode? = null,
+    overrideTakeId: String? = null,
   ): Boolean {
     val mode = overrideMode ?: settings.outputMode
     if (!isPreview && settings.muteInSilentOrDnd && isSilentOrDndActive()) {
@@ -177,18 +181,20 @@ class AnnouncementCoordinator(
       OutputMode.VOICE_PACK -> {
         val packId = overridePackId ?: settings.activeVoicePackId
         val pack = voicePackRepository.findByIdSync(packId)
-        val clipPath = pack?.resolveClipPath(level, isCharging)
-        val canPlayClip = pack != null && clipPath != null && isClipAvailable(clipPath)
-        if (pack != null && clipPath != null && canPlayClip) {
+        val resolved = resolvePackClip(pack, level, isCharging, overrideTakeId, settings)
+        if (pack != null && resolved != null) {
+          val sourceLabel =
+            resolved.takeLabel?.takeIf { it.isNotBlank() }?.let { "${pack.name} · $it" }
+              ?: pack.name
           batteryStateBus.recordEvent(
             level = level,
             isCharging = isCharging,
-            sourceLabel = pack.name,
+            sourceLabel = sourceLabel,
             isPreview = isPreview,
             usedTtsFallback = false,
             wasMuted = false,
           )
-          val started = playVoicePackClip(clipPath, settings.audioChannel)
+          val started = playVoicePackClip(resolved.path, settings.audioChannel)
           if (!started) releasePlaybackWakeLock()
           started
         } else {
@@ -208,6 +214,43 @@ class AnnouncementCoordinator(
         }
       }
     }
+  }
+
+  private data class ResolvedPackClip(val path: String, val takeLabel: String?)
+
+  /**
+   * Resolves which clip to play for a voice pack. Regular packs use their single clip map;
+   * multi-take packs honor [overrideTakeId] when auditioning, otherwise pick a random enabled
+   * take that has a clip for [level], avoiding an immediate repeat of the last take played there.
+   */
+  private fun resolvePackClip(
+    pack: VoicePack?,
+    level: Int,
+    isCharging: Boolean,
+    overrideTakeId: String?,
+    settings: AppSettings,
+  ): ResolvedPackClip? {
+    if (pack == null) return null
+    if (!pack.isMultiTake) {
+      val path = pack.resolveClipPath(level, isCharging) ?: return null
+      return ResolvedPackClip(path, null)
+    }
+    if (overrideTakeId != null) {
+      val path = pack.resolveTakeClipPath(level, isCharging, overrideTakeId) ?: return null
+      return ResolvedPackClip(path, pack.takeLabel(overrideTakeId))
+    }
+    val disabledTakeIds = settings.disabledVoiceTakes[pack.id].orEmpty()
+    val available =
+      pack
+        .resolveEnabledTakeClips(level, isCharging, disabledTakeIds)
+        .filter { isClipAvailable(it.path) }
+    if (available.isEmpty()) return null
+    val key = "${pack.id}:${if (isCharging) "c" else "d"}:$level"
+    val lastTakeId = lastTakeIdByKey[key]
+    val pool = available.filter { it.takeId != lastTakeId }.ifEmpty { available }
+    val chosen = pool.random()
+    lastTakeIdByKey[key] = chosen.takeId
+    return ResolvedPackClip(chosen.path, pack.takeLabel(chosen.takeId))
   }
 
   private fun describeMode(mode: OutputMode, settings: AppSettings, overridePackId: String?): String {

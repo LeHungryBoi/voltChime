@@ -9,6 +9,7 @@ Hand-curated AI-generated voice lines for the OBY voice pack. **Ongoing: some pa
 The best variants are bundled directly as read-only built-in packs — no `.zip` import or unzip step:
 
 - `v7_seg_style3_s12345` → `oby_ja`, "OBY (Japanese)", in `app/src/main/assets/voice_packs/oby_ja/` (`0.mp3`–`100.mp3`, no charging line).
+- all nine Japanese variants `v1`–`v9` → `oby_ja_takes`, "OBY (Japanese · Multi-Take)", in `app/src/main/assets/voice_packs/oby_ja_takes/` (`manifest.json` with `"type": "multi_take"` + `takes[]`; each take lives in `takes/<id>/0.mp3`–`100.mp3`). In the app, every 10% level lists each take with a play button and on/off switch; playback picks a random enabled take, and all takes start enabled.
 - `pocket_v1` → `oby_en`, "OBY (English)", in `app/src/main/assets/voice_packs/oby_en/` (`0.mp3`–`100.mp3`, no charging line).
 
 ## Generating the English clips manually

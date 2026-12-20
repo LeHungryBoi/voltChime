@@ -89,6 +89,26 @@ fun VoicePackFormatGuideDialog(
           )
         }
 
+        Text(
+          text = stringResource(R.string.guide_multitake_label),
+          style = MaterialTheme.typography.labelMedium,
+          color = t.inkPrimary,
+        )
+        TactileWell(isLcd = true, cornerRadius = 8.dp, contentPadding = PaddingValues(10.dp)) {
+          Text(
+            text = VoicePackRepository.SAMPLE_MULTITAKE_TREE,
+            style = MaterialTheme.typography.bodySmall.copy(fontFamily = JetBrainsMonoFamily),
+            color = t.lcdInk,
+          )
+        }
+        TactileWell(softFill = true, cornerRadius = 8.dp, contentPadding = PaddingValues(10.dp)) {
+          Text(
+            text = VoicePackRepository.SAMPLE_MULTITAKE_MANIFEST_JSON,
+            style = MaterialTheme.typography.bodySmall.copy(fontFamily = JetBrainsMonoFamily),
+            color = t.inkPrimary,
+          )
+        }
+
         TactileWell(softFill = true, cornerRadius = 8.dp, contentPadding = PaddingValues(10.dp)) {
           Text(
             text = stringResource(R.string.guide_rules),

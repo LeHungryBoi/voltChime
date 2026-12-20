@@ -191,6 +191,8 @@ private fun TabContent(
             )
           },
           onRequestDeletePack = viewModel::requestDeletePack,
+          onPreviewPackTake = viewModel::previewVoiceTake,
+          onTogglePackTake = viewModel::setVoiceTakeEnabled,
         )
       AppTab.SETTINGS ->
         SettingsScreen(

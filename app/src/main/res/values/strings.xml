@@ -95,6 +95,13 @@
     <string name="voices_pack_clips_hint">Tap a step to preview. Orange LED = custom clip, grey = TTS fallback.</string>
     <string name="voices_pack_clip_custom">CLIP</string>
     <string name="voices_pack_clip_tts">TTS</string>
+    <string name="voices_pack_takes_badge">%1$d TAKES</string>
+    <string name="voices_pack_takes_hint">Tap ▶ to audition a take. Switch a take off to leave it out of rotation; each announcement picks a random enabled take.</string>
+    <string name="voices_pack_takes_on">%1$d/%2$d ON</string>
+    <string name="voices_pack_takes_none_on">All takes off — this step falls back to System TTS.</string>
+    <string name="voices_pack_take_number">Take %1$d</string>
+    <string name="voices_pack_take_play_cd">Play take %1$d</string>
+    <string name="voices_pack_take_switch_cd">Enable take %1$d</string>
     <string name="voices_pack_delete_title">Delete Voice Pack?</string>
     <string name="voices_pack_delete_message">Remove “%1$s” and its extracted audio files from this device?</string>
     <string name="voices_pack_delete_confirm">Delete</string>
@@ -105,7 +112,8 @@
     <string name="guide_intro">Create a folder with manifest.json and your audio clips, zip the folder, then import it here. Supported formats: MP3, WAV, OGG, M4A, FLAC, AAC.</string>
     <string name="guide_layout_label">FOLDER LAYOUT</string>
     <string name="guide_manifest_label">SAMPLE manifest.json</string>
-    <string name="guide_rules">• Name files 10.mp3 through 100.mp3 (0.mp3 optional).\n• Optional charging clips: 80_charging.mp3 or charging/80.mp3.\n• A single outer folder inside the ZIP is unwrapped automatically.\n• Any missing percentage falls back to System TTS.</string>
+    <string name="guide_multitake_label">MULTI-TAKE PACK (OPTIONAL)</string>
+    <string name="guide_rules">• Name files 10.mp3 through 100.mp3 (0.mp3 optional).\n• Optional charging clips: 80_charging.mp3 or charging/80.mp3.\n• Multi-take packs: type "multi_take" + takes[] each with its own folder of 10.mp3–100.mp3; enable/disable takes per level inside the app.\n• A single outer folder inside the ZIP is unwrapped automatically.\n• Any missing percentage falls back to System TTS.</string>
     <string name="guide_export_template">Export Starter .ZIP</string>
     <string name="guide_close">Close</string>
 
@@ -194,7 +202,7 @@
     <string name="msg_pack_err_no_manifest">Missing manifest.json inside the ZIP archive.</string>
     <string name="msg_pack_err_bad_manifest">manifest.json is invalid or missing a pack name.</string>
     <string name="msg_pack_err_unsafe_path">Blocked unsafe file path inside the ZIP archive.</string>
-    <string name="msg_pack_err_too_large">Voice pack exceeds the 50 MB / 120 file safety limit.</string>
+    <string name="msg_pack_err_too_large">Voice pack exceeds the 50 MB / 400 file safety limit.</string>
     <string name="msg_pack_err_no_audio">No supported audio clips were found in the ZIP archive.</string>
     <string name="msg_template_exported">Exported starter voice pack template ZIP.</string>
     <string name="msg_template_failed">Could not export the template ZIP.</string>

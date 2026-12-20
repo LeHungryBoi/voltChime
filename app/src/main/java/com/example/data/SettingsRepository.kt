@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.domain.AppLanguage
 import com.example.domain.AppSettings
@@ -74,6 +75,7 @@ class SettingsRepository(private val appContext: Context) {
           xiaomiBannerDismissed = prefs[Keys.XIAOMI_BANNER_DISMISSED] ?: false,
           xiaomiAutostartConfirmed = prefs[Keys.XIAOMI_AUTOSTART_CONFIRMED] ?: false,
           xiaomiRecentsConfirmed = prefs[Keys.XIAOMI_RECENTS_CONFIRMED] ?: false,
+          disabledVoiceTakes = parseDisabledVoiceTakes(prefs),
         )
       }
 
@@ -116,6 +118,15 @@ class SettingsRepository(private val appContext: Context) {
     appContext.voltChimeDataStore.edit { prefs ->
       if (packId.isNullOrBlank()) prefs.remove(Keys.ACTIVE_VOICE_PACK_ID)
       else prefs[Keys.ACTIVE_VOICE_PACK_ID] = packId
+    }
+  }
+
+  suspend fun setVoiceTakeEnabled(packId: String, takeId: String, enabled: Boolean) {
+    val key = stringSetPreferencesKey("$DISABLED_TAKES_PREFIX$packId")
+    appContext.voltChimeDataStore.edit { prefs ->
+      val disabled = prefs[key].orEmpty()
+      val updated = if (enabled) disabled - takeId else disabled + takeId
+      if (updated.isEmpty()) prefs.remove(key) else prefs[key] = updated
     }
   }
 
@@ -173,6 +184,18 @@ class SettingsRepository(private val appContext: Context) {
   companion object {
     private const val LOCALE_PREFS = "voltchime_locale_cache"
     private const val LOCALE_KEY = "tag"
+    private const val DISABLED_TAKES_PREFIX = "disabled_takes_"
+
+    private fun parseDisabledVoiceTakes(prefs: Preferences): Map<String, Set<String>> =
+      prefs.asMap().entries
+        .mapNotNull { (key, value) ->
+          val name = key.name
+          if (!name.startsWith(DISABLED_TAKES_PREFIX)) return@mapNotNull null
+          val disabled = (value as? Set<*>)?.filterIsInstance<String>()?.toSet().orEmpty()
+          if (disabled.isEmpty()) null
+          else name.removePrefix(DISABLED_TAKES_PREFIX) to disabled
+        }
+        .toMap()
 
     fun readCachedLocaleTag(context: Context): String? =
       context.getSharedPreferences(LOCALE_PREFS, Context.MODE_PRIVATE).getString(LOCALE_KEY, null)

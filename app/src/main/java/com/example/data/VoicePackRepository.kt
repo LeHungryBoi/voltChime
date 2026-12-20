@@ -5,6 +5,8 @@ import android.net.Uri
 import com.example.domain.VoicePack
 import com.example.domain.VoicePackImportError
 import com.example.domain.VoicePackImportResult
+import com.example.domain.VoicePackTake
+import com.example.domain.VoicePackTakeClip
 import java.io.BufferedInputStream
 import java.io.File
 import java.util.Locale
@@ -124,7 +126,7 @@ class VoicePackRepository(private val appContext: Context) {
           parseManifestAndClips(contentRoot, manifestFile)
             ?: return@withContext VoicePackImportResult.Failure(VoicePackImportError.BAD_MANIFEST)
 
-        if (parsed.clips.isEmpty()) {
+        if (parsed.clips.isEmpty() && parsed.takeClips.isEmpty()) {
           return@withContext VoicePackImportResult.Failure(VoicePackImportError.NO_AUDIO_FILES)
         }
 
@@ -204,13 +206,14 @@ class VoicePackRepository(private val appContext: Context) {
         "default_ja" to 1,
         "chubby_buddy" to 2,
         "oby_ja" to 3,
-        "xiaomi_en" to 4,
-        "oby_en" to 5,
-        "regal_monarch_en" to 6,
-        "regal_monarch_mimo_v1_with_at" to 7,
-        "regal_monarch_mimo_v1_without_at" to 8,
-        "regal_monarch_mimo_v2_with_at" to 9,
-        "regal_monarch_mimo_v2_without_at" to 10,
+        "oby_ja_takes" to 4,
+        "xiaomi_en" to 5,
+        "oby_en" to 6,
+        "regal_monarch_en" to 7,
+        "regal_monarch_mimo_v1_with_at" to 8,
+        "regal_monarch_mimo_v1_without_at" to 9,
+        "regal_monarch_mimo_v2_with_at" to 10,
+        "regal_monarch_mimo_v2_without_at" to 11,
       )
     return names
       .mapNotNull { loadSingleBuiltInPack(it) }
@@ -236,49 +239,66 @@ class VoicePackRepository(private val appContext: Context) {
         val language = json.optString("language", "custom").trim().ifBlank { "custom" }
         val description = json.optString("description", "").trim()
 
-        val relFiles = mutableListOf<String>()
-        val rootEntries = assets.list(assetDir).orEmpty()
-        for (entry in rootEntries) {
-          val ext = entry.substringAfterLast('.', "").lowercase(Locale.ROOT)
-          if (ext in ALLOWED_AUDIO_EXTENSIONS) {
-            relFiles.add(entry)
-          } else if (entry.lowercase(Locale.ROOT) == "charging") {
-            val chargingEntries = assets.list("$assetDir/$entry").orEmpty()
-            for (cEntry in chargingEntries) {
-              val cExt = cEntry.substringAfterLast('.', "").lowercase(Locale.ROOT)
-              if (cExt in ALLOWED_AUDIO_EXTENSIONS) {
-                relFiles.add("$entry/$cEntry")
+        val takeSpecs = parseTakeSpecs(json)
+        val takes = mutableListOf<VoicePackTake>()
+        val takeClips = mutableMapOf<String, MutableList<VoicePackTakeClip>>()
+        val clips = linkedMapOf<String, String>()
+        var totalSizeBytes = 0L
+
+        if (takeSpecs != null) {
+          for (spec in takeSpecs) {
+            val collected = mutableMapOf<String, MutableList<VoicePackTakeClip>>()
+            totalSizeBytes += collectAssetTakeClips("$assetDir/${spec.dir}", spec.id, collected)
+            if (collected.isEmpty()) continue
+            takes += VoicePackTake(id = spec.id, label = spec.label)
+            for ((key, list) in collected) {
+              takeClips.getOrPut(key) { mutableListOf() }.addAll(list)
+            }
+          }
+          if (takes.isEmpty()) return null
+        } else {
+          val relFiles = mutableListOf<String>()
+          val rootEntries = assets.list(assetDir).orEmpty()
+          for (entry in rootEntries) {
+            val ext = entry.substringAfterLast('.', "").lowercase(Locale.ROOT)
+            if (ext in ALLOWED_AUDIO_EXTENSIONS) {
+              relFiles.add(entry)
+            } else if (entry.lowercase(Locale.ROOT) == "charging") {
+              val chargingEntries = assets.list("$assetDir/$entry").orEmpty()
+              for (cEntry in chargingEntries) {
+                val cExt = cEntry.substringAfterLast('.', "").lowercase(Locale.ROOT)
+                if (cExt in ALLOWED_AUDIO_EXTENSIONS) {
+                  relFiles.add("$entry/$cEntry")
+                }
               }
             }
           }
-        }
 
-        val clips = linkedMapOf<String, String>()
-        var totalSizeBytes = 0L
-        for (rel in relFiles) {
-          val fullAssetPath = "$assetDir/$rel"
-          totalSizeBytes += readAssetSize(fullAssetPath)
-          val key = conventionKeyForRelativePath(rel)
-          if (key != null) {
-            clips.putIfAbsent(key, "$ASSET_URI_PREFIX$fullAssetPath")
-          }
-        }
-
-        val clipsObj = json.optJSONObject("clips")
-        if (clipsObj != null) {
-          val keys = clipsObj.keys()
-          while (keys.hasNext()) {
-            val rawKey = keys.next().trim()
-            val normalizedKey = normalizeStepKey(rawKey) ?: continue
-            val relPath = clipsObj.optString(rawKey, "").trim().replace('\\', '/')
-            if (relPath.isBlank() || relPath.contains("..") || relPath.startsWith("/")) continue
-            if (relPath in relFiles) {
-              clips[normalizedKey] = "$ASSET_URI_PREFIX$assetDir/$relPath"
+          for (rel in relFiles) {
+            val fullAssetPath = "$assetDir/$rel"
+            totalSizeBytes += readAssetSize(fullAssetPath)
+            val key = conventionKeyForRelativePath(rel)
+            if (key != null) {
+              clips.putIfAbsent(key, "$ASSET_URI_PREFIX$fullAssetPath")
             }
           }
-        }
 
-        if (clips.isEmpty()) return null
+          val clipsObj = json.optJSONObject("clips")
+          if (clipsObj != null) {
+            val keys = clipsObj.keys()
+            while (keys.hasNext()) {
+              val rawKey = keys.next().trim()
+              val normalizedKey = normalizeStepKey(rawKey) ?: continue
+              val relPath = clipsObj.optString(rawKey, "").trim().replace('\\', '/')
+              if (relPath.isBlank() || relPath.contains("..") || relPath.startsWith("/")) continue
+              if (relPath in relFiles) {
+                clips[normalizedKey] = "$ASSET_URI_PREFIX$assetDir/$relPath"
+              }
+            }
+          }
+
+          if (clips.isEmpty()) return null
+        }
 
         VoicePack(
           id = sanitizeId(dirName),
@@ -291,6 +311,8 @@ class VoicePackRepository(private val appContext: Context) {
           sizeBytes = totalSizeBytes,
           importedAtEpochMs = 0L,
           isBuiltIn = true,
+          takes = takes,
+          takeClips = takeClips.mapValues { it.value.toList() },
         )
       }
       .getOrNull()
@@ -344,6 +366,8 @@ class VoicePackRepository(private val appContext: Context) {
       clips = parsed.clips,
       sizeBytes = sizeBytes,
       importedAtEpochMs = importedAt,
+      takes = parsed.takes,
+      takeClips = parsed.takeClips,
     )
   }
 
@@ -355,7 +379,105 @@ class VoicePackRepository(private val appContext: Context) {
     val language: String,
     val description: String,
     val clips: Map<String, String>,
+    val takes: List<VoicePackTake> = emptyList(),
+    val takeClips: Map<String, List<VoicePackTakeClip>> = emptyMap(),
   )
+
+  private data class TakeSpec(
+    val id: String,
+    val label: String,
+    val dir: String,
+  )
+
+  /**
+   * Parses the optional multi-take declaration from a manifest. Returns `null` for regular
+   * single-clip packs, or the list of take specs (possibly empty when the declaration is invalid).
+   */
+  private fun parseTakeSpecs(json: JSONObject): List<TakeSpec>? {
+    val isMultiTake =
+      json.optString("type", "").trim().equals(MULTITAKE_TYPE, ignoreCase = true) ||
+        json.optJSONArray("takes") != null
+    if (!isMultiTake) return null
+
+    val array = json.optJSONArray("takes") ?: return emptyList()
+    val specs = mutableListOf<TakeSpec>()
+    val usedIds = mutableSetOf<String>()
+    for (index in 0 until array.length()) {
+      val obj = array.optJSONObject(index) ?: continue
+      val rawDir = obj.optString("dir", "").trim().replace('\\', '/').trim('/')
+      if (rawDir.isBlank()) continue
+      val parts = rawDir.split('/')
+      if (parts.any { it.isBlank() || it == "." || it == ".." }) continue
+      val baseId = sanitizeTakeId(obj.optString("id", "").trim().ifBlank { parts.last() })
+      if (baseId.isBlank()) continue
+      var id = baseId
+      var suffix = 2
+      while (id in usedIds) {
+        id = "${baseId}_$suffix"
+        suffix++
+      }
+      usedIds += id
+      specs += TakeSpec(id = id, label = obj.optString("label", "").trim(), dir = rawDir)
+    }
+    return specs
+  }
+
+  private fun sanitizeTakeId(raw: String): String =
+    raw.lowercase(Locale.ROOT).replace(Regex("[^a-z0-9_-]+"), "_").trim('_').take(32)
+
+  private fun collectDiskTakeClips(
+    takeDir: File,
+    takeId: String,
+    into: MutableMap<String, MutableList<VoicePackTakeClip>>,
+  ) {
+    takeDir
+      .walkTopDown()
+      .filter { it.isFile && it.extension.lowercase(Locale.ROOT) in ALLOWED_AUDIO_EXTENSIONS }
+      .forEach { file ->
+        val rel = file.relativeTo(takeDir).path.replace('\\', '/')
+        val key = conventionKeyForRelativePath(rel) ?: return@forEach
+        val list = into.getOrPut(key) { mutableListOf() }
+        if (list.none { it.takeId == takeId }) {
+          list.add(VoicePackTakeClip(takeId, file.absolutePath))
+        }
+      }
+  }
+
+  private fun collectAssetTakeClips(
+    takeAssetDir: String,
+    takeId: String,
+    into: MutableMap<String, MutableList<VoicePackTakeClip>>,
+  ): Long {
+    val assets = appContext.assets
+    var totalSizeBytes = 0L
+    val entries =
+      runCatching { assets.list(takeAssetDir)?.toList().orEmpty() }.getOrDefault(emptyList())
+    val relFiles = mutableListOf<String>()
+    for (entry in entries) {
+      val ext = entry.substringAfterLast('.', "").lowercase(Locale.ROOT)
+      if (ext in ALLOWED_AUDIO_EXTENSIONS) {
+        relFiles.add(entry)
+      } else if (entry.lowercase(Locale.ROOT) == "charging") {
+        val chargingEntries =
+          runCatching { assets.list("$takeAssetDir/$entry")?.toList().orEmpty() }
+            .getOrDefault(emptyList())
+        for (cEntry in chargingEntries) {
+          val cExt = cEntry.substringAfterLast('.', "").lowercase(Locale.ROOT)
+          if (cExt in ALLOWED_AUDIO_EXTENSIONS) relFiles.add("$entry/$cEntry")
+        }
+      }
+    }
+    for (rel in relFiles) {
+      val key = conventionKeyForRelativePath(rel) ?: continue
+      val fullAssetPath = "$takeAssetDir/$rel"
+      val list = into.getOrPut(key) { mutableListOf() }
+      if (list.none { it.takeId == takeId }) {
+        totalSizeBytes += readAssetSize(fullAssetPath)
+        list.add(VoicePackTakeClip(takeId, "$ASSET_URI_PREFIX$fullAssetPath"))
+      }
+    }
+    return totalSizeBytes
+  }
 
   private fun parseManifestAndClips(dir: File, manifestFile: File): ParsedManifest? {
     return runCatching {
@@ -370,37 +492,56 @@ class VoicePackRepository(private val appContext: Context) {
         val description = json.optString("description", "").trim()
 
         val clips = linkedMapOf<String, String>()
+        val takes = mutableListOf<VoicePackTake>()
+        val takeClips = mutableMapOf<String, MutableList<VoicePackTakeClip>>()
         val rootCanonical = dir.canonicalPath + File.separator
 
-        // 1. Discover convention-named audio files (e.g., 80.mp3, 80_charging.wav, charging/80.ogg)
-        dir
-          .walkTopDown()
-          .filter { it.isFile && it.extension.lowercase(Locale.ROOT) in ALLOWED_AUDIO_EXTENSIONS }
-          .forEach { file ->
-            val rel = file.relativeTo(dir).path.replace('\\', '/')
-            val key = conventionKeyForRelativePath(rel)
-            if (key != null) {
-              clips.putIfAbsent(key, file.absolutePath)
+        val takeSpecs = parseTakeSpecs(json)
+        if (takeSpecs != null) {
+          // Multi-take pack: each take folder follows the same level/charging filename convention.
+          for (spec in takeSpecs) {
+            val takeDir = File(dir, spec.dir)
+            if (!takeDir.isDirectory || !takeDir.canonicalPath.startsWith(rootCanonical)) continue
+            val collected = mutableMapOf<String, MutableList<VoicePackTakeClip>>()
+            collectDiskTakeClips(takeDir, spec.id, collected)
+            if (collected.isEmpty()) continue
+            takes += VoicePackTake(id = spec.id, label = spec.label)
+            for ((key, list) in collected) {
+              takeClips.getOrPut(key) { mutableListOf() }.addAll(list)
             }
           }
+          if (takes.isEmpty()) return null
+        } else {
+          // 1. Discover convention-named audio files (e.g., 80.mp3, 80_charging.wav, charging/80.ogg)
+          dir
+            .walkTopDown()
+            .filter { it.isFile && it.extension.lowercase(Locale.ROOT) in ALLOWED_AUDIO_EXTENSIONS }
+            .forEach { file ->
+              val rel = file.relativeTo(dir).path.replace('\\', '/')
+              val key = conventionKeyForRelativePath(rel)
+              if (key != null) {
+                clips.putIfAbsent(key, file.absolutePath)
+              }
+            }
 
-        // 2. Apply explicit overrides from manifest "clips": { "80": "foo.mp3", "80_charging": "bar.mp3" }
-        val clipsObj = json.optJSONObject("clips")
-        if (clipsObj != null) {
-          val keys = clipsObj.keys()
-          while (keys.hasNext()) {
-            val rawKey = keys.next().trim()
-            val normalizedKey = normalizeStepKey(rawKey) ?: continue
-            val relPath = clipsObj.optString(rawKey, "").trim()
-            if (relPath.isBlank()) continue
-            val candidate = File(dir, relPath)
-            val canonical = candidate.canonicalPath
-            if (
-              canonical.startsWith(rootCanonical) &&
-                candidate.isFile &&
-                candidate.extension.lowercase(Locale.ROOT) in ALLOWED_AUDIO_EXTENSIONS
-            ) {
-              clips[normalizedKey] = candidate.absolutePath
+          // 2. Apply explicit overrides from manifest "clips": { "80": "foo.mp3", "80_charging": "bar.mp3" }
+          val clipsObj = json.optJSONObject("clips")
+          if (clipsObj != null) {
+            val keys = clipsObj.keys()
+            while (keys.hasNext()) {
+              val rawKey = keys.next().trim()
+              val normalizedKey = normalizeStepKey(rawKey) ?: continue
+              val relPath = clipsObj.optString(rawKey, "").trim()
+              if (relPath.isBlank()) continue
+              val candidate = File(dir, relPath)
+              val canonical = candidate.canonicalPath
+              if (
+                canonical.startsWith(rootCanonical) &&
+                  candidate.isFile &&
+                  candidate.extension.lowercase(Locale.ROOT) in ALLOWED_AUDIO_EXTENSIONS
+              ) {
+                clips[normalizedKey] = candidate.absolutePath
+              }
             }
           }
         }
@@ -413,6 +554,8 @@ class VoicePackRepository(private val appContext: Context) {
           language = language,
           description = description,
           clips = clips,
+          takes = takes,
+          takeClips = takeClips.mapValues { it.value.toList() },
         )
       }
       .getOrNull()
@@ -484,8 +627,9 @@ class VoicePackRepository(private val appContext: Context) {
     const val MANIFEST_FILE = "manifest.json"
     const val ASSETS_PACKS_DIR = "voice_packs"
     const val ASSET_URI_PREFIX = "asset://"
+    const val MULTITAKE_TYPE = "multi_take"
     private const val IMPORTED_AT_FILE = ".imported_at"
-    private const val MAX_ENTRIES = 120
+    private const val MAX_ENTRIES = 400
     private const val MAX_TOTAL_BYTES = 50L * 1024L * 1024L
     val ALLOWED_AUDIO_EXTENSIONS = setOf("mp3", "wav", "ogg", "m4a", "flac", "aac")
 
@@ -512,6 +656,27 @@ class VoicePackRepository(private val appContext: Context) {
     └── charging/          (optional)
         └── 100.mp3"""
 
+    const val SAMPLE_MULTITAKE_TREE =
+      """my_multitake_pack.zip
+└── my_multitake_pack/
+    ├── manifest.json
+    └── takes/
+        ├── take1/         (10.mp3 … 100.mp3)
+        └── take2/         (10.mp3 … 100.mp3)"""
+
+    const val SAMPLE_MULTITAKE_MANIFEST_JSON =
+      """{
+  "formatVersion": 2,
+  "type": "multi_take",
+  "id": "my_multitake_voice",
+  "name": "My Multi-Take Voice",
+  "language": "ja",
+  "takes": [
+    { "id": "take1", "label": "Warm", "dir": "takes/take1" },
+    { "id": "take2", "label": "Calm", "dir": "takes/take2" }
+  ]
+}"""
+
     private const val TEMPLATE_README =
       """VoltChime Voice Pack Starter Template
 =====================================
@@ -526,6 +691,10 @@ class VoicePackRepository(private val appContext: Context) {
 5. Supported audio formats: MP3, WAV, OGG, M4A, FLAC, AAC.
 6. Zip this folder and import the .zip file inside VoltChime -> Voices -> Voice Pack.
    Any percentage without a clip automatically falls back to System TTS.
+7. Multi-take packs: set "type": "multi_take" and list each take under "takes"
+   ({ "id", "label", "dir" }); every take folder uses the same 10.mp3-100.mp3 layout.
+   In the app you can audition each take and switch takes on/off; playback picks a
+   random enabled take for the level (all switched off -> System TTS fallback).
 """
   }
 }
