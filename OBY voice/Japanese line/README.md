@@ -1,6 +1,6 @@
 # OBY Japanese lines — generated variants
 
-Each folder holds all 11 lines (`ja_0.mp3`–`ja_100.mp3`, 48 kHz mono 128k mp3) in the current phrasing from `docs/VOICE_SCRIPTS.md` (`バッテリー残量<kana number>パーセント`), cloned with **Irodori-TTS v5 RF** (40 steps, `cfg_scale_speaker=7`, one fixed seed per variant). Similarity = cosine of `microsoft/wavlm-base-plus-sv` x-vectors vs the reference; f0 = measured median pitch across clips. Nobody listened to these — use your ears to pick.
+Each folder holds all 11 lines (`ja_0.mp3`–`ja_100.mp3`, 48 kHz mono 128k mp3) in the current phrasing from `docs/VOICE_SCRIPTS.md` (`バッテリー残量<kana number>パーセント`), cloned with **Irodori-TTS v5 RF** (40 steps, `cfg_scale_speaker=7`, one fixed seed per variant). Similarity = cosine of `microsoft/wavlm-base-plus-sv` x-vectors vs the reference — an external Microsoft speaker-verification model from Hugging Face, self-selected for evaluation and **not part of Irodori-TTS**; scored with `tools/voicegen/speaker_score.py` (provenance, cache location and caveats in [tools/voicegen/README.md](../../tools/voicegen/README.md)). f0 = measured median pitch across clips. Nobody listened to these — use your ears to pick.
 
 | Folder | Reference | Delivery tag + style | Seed | WavLM sim (mean, min–max) | f0 mean (range) | Notes |
 |---|---|---|---|---|---|---|

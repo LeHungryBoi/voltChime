@@ -3,6 +3,7 @@
 Quick lookup for every authored file in the VoltChime repository. Keep this updated whenever files are added, renamed, or removed (see `AGENT.md`).
 
 ## Root & Configuration
+- `README.md` — Project overview, documentation links (including `tools/voicegen/README.md`), built-in voice pack table, TTS tools used (MiMo Studio MiMo-V2.5-TTS, Irodori-TTS v5 shallow submodule, Qwen3-TTS, external WavLM speaker-similarity evaluation), and interesting GitHub alternatives (Xiaomi OmniVoice, Voice Studio front ends).
 - `AGENT.md` — Repository rules for modularity, UI/logic separation, docs maintenance, and constraints.
 - `ARCHITECTURE.md` — Current-state, high-level system architecture and design overview.
 - `INDEX.md` — This file index.
@@ -24,9 +25,11 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `docs/VOICE_SCRIPTS.md` — Exact English and Japanese spoken lines for every 10% step (System TTS phrasing reference) plus the OBY voice source notes.
 
 ## Voice Pack Tooling (`/tools/`) & Working Assets
-- `tools/voicegen/chuck_voicegen_colab.ipynb` — Google Colab notebook (Qwen3-TTS VoiceDesign → VoiceClone on a free T4) that renders the bundled `chuck_en` / `chuck_ja` character voice pack clips and zips them with manifests.
-- `tools/Irodori-TTS/` — Git submodule pinning `Aratako/Irodori-TTS` v5 (Japanese voice-cloning TTS; optional tooling, fetch with `git submodule update --init tools/Irodori-TTS`); local venv/Python/uv/temp and the ~10 GB HF model cache live inside its git-ignored `.local/` + `.venv/`.
+- `tools/voicegen/chuck_voicegen_colab.ipynb` — Google Colab notebook (Qwen3-TTS VoiceDesign → VoiceClone on a free T4) that renders `chuck_en` / `chuck_ja` character voice pack zips (not currently bundled).
+- `tools/voicegen/README.md` — Voice-generation/evaluation tooling docs: optional shallow Irodori-TTS submodule (pinned `883a3ae`, `shallow = true`, `--depth 1`), model cache layout/sizes, and the self-selected external `microsoft/wavlm-base-plus-sv` speaker-similarity scorer (provenance, usage, caveats).
+- `tools/Irodori-TTS/` — Git submodule pinning `Aratako/Irodori-TTS` v5 at `883a3ae` (Japanese voice-cloning TTS; optional **shallow** tooling — `shallow = true` in `.gitmodules`, plain clones leave it empty; fetch with `git submodule update --init --depth 1 tools/Irodori-TTS`); local venv/Python/uv/temp and the ~10 GB HF model cache live inside its git-ignored `.local/` + `.venv/`.
 - `tools/voicegen/irodori.ps1` — Wrapper that runs Irodori-TTS with local env vars (proxy `127.0.0.1:2080`, Xet off, `.local` env + `.local/hf` model cache, HF token read from local token file at runtime) and bootstraps uv/venv if missing.
+- `tools/voicegen/speaker_score.py` — Optional WavLM speaker-similarity scorer (`microsoft/wavlm-base-plus-sv`, external model from Hugging Face, not part of Irodori-TTS) that embeds clips into 512-d x-vectors and computes cosine vs the reference samples; weights cached under `.local/hf` (~772 MB).
 - `tools/voicegen/irodori_generate_ja.py` — Script that clones the OBY voice samples (`--ref ja|ja_x3|en|clean|segs`, tags/style captions, seeds, RF/MF) to render `OBY voice/Japanese line/<variant>/ja_<level>.mp3` + `variant.json`.
 - `tools/voicegen/generate_oby_ja.ps1` — Manual entry point forwarding args to `irodori_generate_ja.py` (all levels by default).
 - `tools/voicegen/package_voice_pack.py` — Optional builder of a custom importable `.zip` voice pack (`manifest.json` + `0–100.mp3` for the levels present) from a variant folder; OBY itself is bundled as a built-in asset, not a zip.

@@ -1,0 +1,53 @@
+# Voice generation & evaluation tooling
+
+Scripts and notes used to generate and rank the voice clip variants under `OBY voice/` and to experiment with character voices. None of this runs in the Android app; it is not bundled in the APK.
+
+## Contents
+
+| File | Purpose |
+|---|---|
+| `irodori.ps1` | Wrapper that runs commands inside the Irodori-TTS submodule's CPU venv with its env/cache kept under `tools/Irodori-TTS/.local`. |
+| `generate_oby_ja.ps1` | Manual entry point forwarding arguments to `irodori_generate_ja.py` (renders all levels by default). |
+| `irodori_generate_ja.py` | Clones the OBY voice samples (`--ref ja\|clean\|segs\|ja_x3\|en`, delivery tags, style captions, seeds, RF/MF) and writes `OBY voice/Japanese line/<variant>/ja_<level>.mp3` + `variant.json`. |
+| `package_voice_pack.py` | Optional builder of a custom importable `.zip` voice pack from a variant folder. The bundled OBY pack is a built-in APK asset, not a zip. |
+| `speaker_score.py` | Optional speaker-similarity scoring of variants with the external WavLM model described below. |
+| `chuck_voicegen_colab.ipynb` | Google Colab notebook for Qwen3-TTS VoiceDesign → VoiceClone ("Chuck" voice experiments, not bundled). |
+
+## Irodori-TTS submodule — shallow and optional
+
+`tools/Irodori-TTS/` is a **Git submodule** of [Aratako/Irodori-TTS](https://github.com/Aratako/Irodori-TTS), pinned at commit `883a3ae` (v5), declared in `.gitmodules` with `shallow = true`.
+
+- **Optional**: a plain `git clone` does not fetch submodule content (the directory is left empty). The Android app build and CI do not need it.
+- Fetch it when you need synthesis or scoring: `git submodule update --init --depth 1 tools/Irodori-TTS`.
+- **Shallow**: only the pinned commit is fetched (one commit of history, no parents). This keeps the tooling checkout small/fast; you cannot browse upstream history or check out other commits in it without unshallowing (`git fetch --unshallow` or a deeper `--depth`). Use a regular (non-shallow) clone if you intend to work on Irodori itself; for using it as a tool, shallow is sufficient.
+- All local state stays inside git-ignored paths in the submodule: `tools/Irodori-TTS/.venv/` (CPU Python 3.12 env) and `tools/Irodori-TTS/.local/` (uv/python/temp caches, HF model cache at `.local/hf`, scratch work at `.local/work/`). Nothing there is committed.
+- `irodori.ps1` sets the local proxy `http://127.0.0.1:2080`, `HF_HUB_DISABLE_XET=1`, keeps `HF_HOME` at `.local/hf`, and reads an optional Hugging Face token from an external local file at runtime; no token is stored in the repo.
+- CPU inference with the fp32 4.8 GB RF model wants roughly 16 GB RAM (it crashed at 8 GB); load takes ~1 min and RF 40-step generation is ~42 s per clip.
+
+### Model cache in `.local/hf/hub`
+
+Downloaded on demand by the wrapper's scripts; safe to delete (they are re-downloaded when needed).
+
+| Model | Size | Used for |
+|---|---|---|
+| `Aratako/Irodori-TTS-v5-Small` | 4,534 MB | RF (40-step) synthesis used for the selected OBY clips |
+| `Aratako/Irodori-TTS-v5-Small-MF` | 4,562 MB | MeanFlow 4-step experiments (not selected) |
+| `Aratako/Semantic-DACVAE-Japanese-32dim` | 410 MB | Irodori audio codec |
+| `sony/silentcipher` | 67 MB | Irodori watermarking |
+| `microsoft/wavlm-base-plus-sv` | 772 MB | Speaker-similarity scorer only (not required for synthesis) |
+
+## Speaker-similarity scorer (self-selected external model)
+
+The similarity scores quoted in the OBY docs come from **`microsoft/wavlm-base-plus-sv`** — Microsoft's WavLM Base+ speaker-verification model (XVector head) — fetched from Hugging Face. It is **not part of Irodori-TTS** and was chosen here as an objective ranking aid, not as an official dependency.
+
+- **Install / runtime**: no extra packages were added; `speaker_score.py` uses `transformers`, `torch`, `torchaudio` and `soundfile` already present in the Irodori CPU venv. The model weights are cached under `tools/Irodori-TTS/.local/hf/hub/models--microsoft--wavlm-base-plus-sv` (~772 MB).
+- **What it does**: decodes each clip, mixes to mono, resamples to 16 kHz, computes a 512-d x-vector embedding, and reports the cosine similarity against the reference matching its variant folder (`*enref*` variants use the English sample, all others the Japanese sample). Pitch stats were read separately.
+- **References**: 16 kHz mono wavs under `.local/work/ref/` (`oby_ref.wav` from `OBY voice/voice samples/声音样本_oby_口胡日本bo.mp3`, `sleazy_ref.wav` from the English sample, plus processed `oby_ref_clean.wav` / `oby_ref_seg*.wav` / `oby_ref_x3.wav`). These are untracked local scratch files; pass alternatives with `--ref-oby` / `--ref-sleazy`.
+- **Run** (from repo root; the wrapper's working directory is `tools/Irodori-TTS`):
+
+```powershell
+.\tools\voicegen\irodori.ps1 "..\..\tools\voicegen\speaker_score.py"
+```
+
+  Other flags: `--root <variants dir>`, `--out <scores.json>`, `--model <hf id>`. Results are written to untracked `.local/work/scores_*.json`; the numbers are summarized in `OBY voice/Japanese line/README.md`.
+- **Caveats**: WavLM similarity is compressed (the two different reference samples already score 0.786 cosine against each other), so ±0.02 is roughly noise. Treat it as a relative ranking signal alongside pitch measurements, not as ground truth — no clips were auditioned by ear during selection.
