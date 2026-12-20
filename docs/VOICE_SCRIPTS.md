@@ -43,3 +43,5 @@ Format: `バッテリー残量` + kana number + `パーセント` — no particl
 ## OBY voice (work in progress)
 
 The Japanese OBY clips are cloned from `OBY voice/voice samples/声音样本_oby_口胡日本bo.mp3` (transcript notes in `voice samples/oby_口胡日本bo`); target lines are the Japanese table above. The best variant (`v7_seg_style3_s12345`) is bundled as the built-in offline pack `oby_ja` in `app/src/main/assets/voice_packs/oby_ja/` (no charging variant). Generated variants and settings are documented in `OBY voice/Japanese line/README.md`; regenerate with `tools/voicegen/generate_oby_ja.ps1`.
+
+The English OBY clips are cloned from `OBY voice/voice samples/声音样本_oby_美式猥琐_好恶心lol.mp3` (the English-speaking sample, no transcript notes) with Kyutai Pocket TTS; target lines are the English **Standard line** column above. 100% uses the same form as every other step (`Battery at one hundred percent.`) — there is no "fully charged" charging variant for this pack. The chosen variant (`pocket_v1`) is bundled as the built-in offline pack `oby_en` in `app/src/main/assets/voice_packs/oby_en/` (`0.mp3`–`100.mp3`, no `charging/` folder). Regenerate with `tools/voicegen/generate_oby_en.ps1`.

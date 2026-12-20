@@ -2,11 +2,29 @@
 
 Hand-curated AI-generated voice lines for the OBY voice pack. **Ongoing: some parts are done, more work remains.**
 
-- `voice samples/` — reference samples. `声音样本_oby_口胡日本bo.mp3` is the Japanese reference for cloning (gibberish speech, but the timbre is wanted); `oby_口胡日本bo` is its plain-text transcript/notes.
-- `English line/` — English line takes (experiments in intonation/clarity).
+- `voice samples/` — reference samples. `声音样本_oby_口胡日本bo.mp3` is the Japanese reference for cloning (gibberish speech, but the timbre is wanted); `oby_口胡日本bo` is its plain-text transcript/notes. `声音样本_oby_美式猥琐_好恶心lol.mp3` is the English-speaking reference (no notes file).
+- `English line/` — English clips. Variants cloned from the English sample with Kyutai Pocket TTS (`pocket_v1/`: `en_0.mp3`–`en_100.mp3`, `variant.json`; 100% is the uniform "Battery at one hundred percent." line, no charging variant) plus older loose audition takes.
 - `Japanese line/` — Japanese clips cloned from the sample above with Irodori-TTS, using the current Japanese line format (`バッテリー残量<kana number>パーセント`, see `docs/VOICE_SCRIPTS.md`). Nine full 11-clip variants plus auditions are generated — see `Japanese line/README.md` for settings, WavLM similarity scores and pitch; best is `v7_seg_style3_s12345`.
 
-The best variant (`v7_seg_style3_s12345`, id `oby_ja`, name "OBY (Japanese)") is bundled directly as a read-only built-in pack in `app/src/main/assets/voice_packs/oby_ja/` — no `.zip` import or unzip step.
+The best variants are bundled directly as read-only built-in packs — no `.zip` import or unzip step:
+
+- `v7_seg_style3_s12345` → `oby_ja`, "OBY (Japanese)", in `app/src/main/assets/voice_packs/oby_ja/` (`0.mp3`–`100.mp3`, no charging line).
+- `pocket_v1` → `oby_en`, "OBY (English)", in `app/src/main/assets/voice_packs/oby_en/` (`0.mp3`–`100.mp3`, no charging line).
+
+## Generating the English clips manually
+
+Kyutai Pocket TTS is an optional **shallow** git submodule at `tools/pocket-tts` (`shallow = true`
+in `.gitmodules`, pinned at commit `796abfa`; plain clones leave it empty — fetch with
+`git submodule update --init --depth 1 tools/pocket-tts` when needed). The wrapper sets the proxy
+(`127.0.0.1:2080`), keeps the venv/Python/uv/temp and the HF model cache inside its git-ignored
+`.local/hf` and `.venv`; the first run syncs a CPU-only Python environment. The default `english`
+config pins the `kyutai/pocket-tts` weights snapshot `languages/english/model.safetensors@db04f0e`
+(same weights as `english_2026-10`). Details are in `tools/voicegen/README.md`.
+
+```powershell
+.\tools\voicegen\generate_oby_en.ps1          # all levels (0..100)
+.\tools\voicegen\generate_oby_en.ps1 30       # just one level
+```
 
 ## Generating the Japanese clips manually
 

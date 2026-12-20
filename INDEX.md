@@ -3,7 +3,7 @@
 Quick lookup for every authored file in the VoltChime repository. Keep this updated whenever files are added, renamed, or removed (see `AGENT.md`).
 
 ## Root & Configuration
-- `README.md` — Project overview, documentation links (including `tools/voicegen/README.md`), built-in voice pack table, TTS tools used (MiMo Studio MiMo-V2.5-TTS, Irodori-TTS v5 shallow submodule, Qwen3-TTS, external WavLM speaker-similarity evaluation), and interesting GitHub alternatives (Xiaomi OmniVoice, Voice Studio front ends).
+- `README.md` — Project overview, documentation links (including `tools/voicegen/README.md`), built-in voice pack table, TTS tools used (MiMo Studio MiMo-V2.5-TTS, Irodori-TTS v5 shallow submodule, Kyutai Pocket TTS shallow submodule, Qwen3-TTS, external WavLM speaker-similarity evaluation), and interesting GitHub alternatives (Xiaomi OmniVoice, Voice Studio front ends).
 - `AGENT.md` — Repository rules for modularity, UI/logic separation, docs maintenance, and constraints.
 - `ARCHITECTURE.md` — Current-state, high-level system architecture and design overview.
 - `INDEX.md` — This file index.
@@ -26,15 +26,19 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 
 ## Voice Pack Tooling (`/tools/`) & Working Assets
 - `tools/voicegen/chuck_voicegen_colab.ipynb` — Google Colab notebook (Qwen3-TTS VoiceDesign → VoiceClone on a free T4) that renders `chuck_en` / `chuck_ja` character voice pack zips (not currently bundled).
-- `tools/voicegen/README.md` — Voice-generation/evaluation tooling docs: optional shallow Irodori-TTS submodule (pinned `883a3ae`, `shallow = true`, `--depth 1`), model cache layout/sizes, the self-selected external `microsoft/wavlm-base-plus-sv` speaker-similarity scorer (provenance, usage, caveats), and the `android_tts_helper` phone-TTS export workflow.
+- `tools/voicegen/README.md` — Voice-generation/evaluation tooling docs: optional shallow Irodori-TTS and Pocket TTS submodules (pinned `883a3ae` / `796abfa`, `shallow = true`, `--depth 1`), model cache layout/sizes, the self-selected external `microsoft/wavlm-base-plus-sv` speaker-similarity scorer (provenance, usage, caveats), and the `android_tts_helper` phone-TTS export workflow.
 - `tools/voicegen/android_tts_helper/` — Debug-only minimal Android app (1 Activity, Java, no AndroidX) that calls the phone's default `TextToSpeech.synthesizeToFile` to render the 12 English battery lines (`0`–`100` + `100_charging`) to WAVs for `adb pull`; produced the bundled `xiaomi_en` pack. Contains `settings.gradle.kts`, `build.gradle.kts` (AGP 9.1.1, local debug keystore at repo root), `src/main/AndroidManifest.xml`, `src/main/java/gay/fatty/ttshelper/MainActivity.java`, and `.gitignore`.
 - `tools/Irodori-TTS/` — Git submodule pinning `Aratako/Irodori-TTS` v5 at `883a3ae` (Japanese voice-cloning TTS; optional **shallow** tooling — `shallow = true` in `.gitmodules`, plain clones leave it empty; fetch with `git submodule update --init --depth 1 tools/Irodori-TTS`); local venv/Python/uv/temp and the ~10 GB HF model cache live inside its git-ignored `.local/` + `.venv/`.
+- `tools/pocket-tts/` — Git submodule pinning `kyutai-labs/pocket-tts` at `796abfa` (CPU voice-cloning TTS for English; optional **shallow** tooling — `shallow = true` in `.gitmodules`, fetch with `git submodule update --init --depth 1 tools/pocket-tts`); local venv/Python/uv/temp and the HF model cache live inside its git-ignored `.local/` + `.venv/`.
+- `tools/voicegen/pocket.ps1` — Wrapper that runs Pocket TTS with local env vars (proxy `127.0.0.1:2080`, Xet off, `.local` env + `.local/hf` model cache, HF token read from local token file at runtime) and bootstraps uv/venv if missing.
 - `tools/voicegen/irodori.ps1` — Wrapper that runs Irodori-TTS with local env vars (proxy `127.0.0.1:2080`, Xet off, `.local` env + `.local/hf` model cache, HF token read from local token file at runtime) and bootstraps uv/venv if missing.
 - `tools/voicegen/speaker_score.py` — Optional WavLM speaker-similarity scorer (`microsoft/wavlm-base-plus-sv`, external model from Hugging Face, not part of Irodori-TTS) that embeds clips into 512-d x-vectors and computes cosine vs the reference samples; weights cached under `.local/hf` (~772 MB).
 - `tools/voicegen/irodori_generate_ja.py` — Script that clones the OBY voice samples (`--ref ja|ja_x3|en|clean|segs`, tags/style captions, seeds, RF/MF) to render `OBY voice/Japanese line/<variant>/ja_<level>.mp3` + `variant.json`.
 - `tools/voicegen/generate_oby_ja.ps1` — Manual entry point forwarding args to `irodori_generate_ja.py` (all levels by default).
+- `tools/voicegen/pocket_generate_en.py` — Script that clones the OBY English voice sample with Pocket TTS to render `OBY voice/English line/<variant>/en_<level>.mp3` (0%–100%, uniform lines, no charging variant) + `variant.json`.
+- `tools/voicegen/generate_oby_en.ps1` — Manual entry point forwarding args to `pocket_generate_en.py` (all levels 0–100 by default).
 - `tools/voicegen/package_voice_pack.py` — Optional builder of a custom importable `.zip` voice pack (`manifest.json` + `0–100.mp3` for the levels present) from a variant folder; OBY itself is bundled as a built-in asset, not a zip.
-- `OBY voice/` — Work-in-progress OBY voice pack assets (hand-curated AI-generated lines; partial, more to do) with `README.md`, `voice samples/`, `English line/`, and `Japanese line/` (nine 11-clip Irodori-TTS cloned variants + auditions + `Japanese line/README.md`; best variant `v7_seg_style3_s12345` is bundled as built-in pack `oby_ja`).
+- `OBY voice/` — Work-in-progress OBY voice pack assets (hand-curated AI-generated lines; partial, more to do) with `README.md`, `voice samples/`, `English line/` (Pocket TTS cloned variant `pocket_v1` bundled as built-in pack `oby_en`, plus older auditions), and `Japanese line/` (nine 11-clip Irodori-TTS cloned variants + auditions + `Japanese line/README.md`; best variant `v7_seg_style3_s12345` is bundled as built-in pack `oby_ja`).
 
 ## Android Entry & Dependency Container
 - `app/src/main/AndroidManifest.xml` — Permissions (`FOREGROUND_SERVICE*`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), TTS/Xiaomi `<queries>`, `localeConfig`, `VoltChimeApp`, `MainActivity`, `BatteryMonitorService` (`specialUse`), and `BootCompletedReceiver`.
@@ -91,6 +95,7 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `app/src/main/assets/voice_packs/default_ja/` — Built-in offline Standard Japanese voice pack matching default TTS phrasing (`manifest.json`, `0.mp3`–`100.mp3`, `charging/100.mp3`).
 - `app/src/main/assets/voice_packs/chubby_buddy/` — Built-in offline Simplified Chinese voice pack (`manifest.json`, `0.mp3`–`100.mp3`, and `charging/20,50,80,100.mp3`).
 - `app/src/main/assets/voice_packs/oby_ja/` — Built-in offline OBY Japanese voice pack cloned with Irodori-TTS (`manifest.json`, `0.mp3`–`100.mp3`; no `charging/` folder — 100% is a normal clip).
+- `app/src/main/assets/voice_packs/oby_en/` — Built-in offline OBY English voice pack cloned with Pocket TTS (`manifest.json`, `0.mp3`–`100.mp3`; no `charging/` folder — 100% is a normal clip).
 - `app/src/main/assets/voice_packs/xiaomi_en/` — Built-in offline English voice pack `Xiaomi TTS (English)` voiced by a Xiaomi phone's built-in TTS engine (`manifest.json`, `0.mp3`–`100.mp3`, `charging/100.mp3`).
 - `app/src/main/res/drawable/ic_launcher_foreground.xml` & `ic_launcher_background.xml` — Pure VectorDrawable adaptive icon layers ("Graphite Spark"): radial anodized-graphite background and a signal-orange bolt with cream/taupe chime waves foreground.
 - `app/src/main/res/drawable/img_brushed_chassis_*.jpg` — Subtle brushed aluminum background texture.

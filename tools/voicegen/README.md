@@ -9,6 +9,9 @@ Scripts and notes used to generate and rank the voice clip variants under `OBY v
 | `irodori.ps1` | Wrapper that runs commands inside the Irodori-TTS submodule's CPU venv with its env/cache kept under `tools/Irodori-TTS/.local`. |
 | `generate_oby_ja.ps1` | Manual entry point forwarding arguments to `irodori_generate_ja.py` (renders all levels by default). |
 | `irodori_generate_ja.py` | Clones the OBY voice samples (`--ref ja\|clean\|segs\|ja_x3\|en`, delivery tags, style captions, seeds, RF/MF) and writes `OBY voice/Japanese line/<variant>/ja_<level>.mp3` + `variant.json`. |
+| `pocket.ps1` | Wrapper that runs commands inside the Pocket TTS submodule's CPU venv with its env/cache kept under `tools/pocket-tts/.local`. |
+| `generate_oby_en.ps1` | Manual entry point forwarding arguments to `pocket_generate_en.py` (renders all levels 0–100 by default). |
+| `pocket_generate_en.py` | Clones the OBY English voice sample with Kyutai Pocket TTS and writes `OBY voice/English line/<variant>/en_<level>.mp3` + `variant.json` (uniform lines, no charging variant). |
 | `package_voice_pack.py` | Optional builder of a custom importable `.zip` voice pack from a variant folder. The bundled OBY pack is a built-in APK asset, not a zip. |
 | `speaker_score.py` | Optional speaker-similarity scoring of variants with the external WavLM model described below. |
 | `chuck_voicegen_colab.ipynb` | Google Colab notebook for Qwen3-TTS VoiceDesign → VoiceClone ("Chuck" voice experiments, not bundled). |
@@ -74,3 +77,14 @@ The similarity scores quoted in the OBY docs come from **`microsoft/wavlm-base-p
 
   Other flags: `--root <variants dir>`, `--out <scores.json>`, `--model <hf id>`. Results are written to untracked `.local/work/scores_*.json`; the numbers are summarized in `OBY voice/Japanese line/README.md`.
 - **Caveats**: WavLM similarity is compressed (the two different reference samples already score 0.786 cosine against each other), so ±0.02 is roughly noise. Treat it as a relative ranking signal alongside pitch measurements, not as ground truth — no clips were auditioned by ear during selection.
+
+## Pocket TTS submodule — shallow and optional
+
+`tools/pocket-tts/` is a **Git submodule** of [kyutai-labs/pocket-tts](https://github.com/kyutai-labs/pocket-tts), pinned at commit `796abfa`, declared in `.gitmodules` with `shallow = true`.
+
+- **Optional**: a plain `git clone` does not fetch submodule content. Fetch when you need synthesis: `git submodule update --init --depth 1 tools/pocket-tts`.
+- **Shallow**: only the pinned commit is fetched; use a regular clone to work on Pocket TTS itself.
+- All local state stays inside git-ignored paths in the submodule: `tools/pocket-tts/.venv/` (CPU Python 3.10 env) and `tools/pocket-tts/.local/` (uv/python/temp caches, HF model cache at `.local/hf`, scratch work at `.local/work/`).
+- `pocket.ps1` sets the local proxy `http://127.0.0.1:2080`, `HF_HUB_DISABLE_XET=1`, keeps `HF_HOME` at `.local/hf`, reads the optional Hugging Face token from an external local file at runtime, and syncs the env with `uv sync --no-dev --extra audio` on first run.
+- The default `english` config (`pocket_tts/config/english.yaml`, identical weights to `english_2026-10`) pins the HF weights snapshot `hf://kyutai/pocket-tts/languages/english/model.safetensors@db04f0e653473e5c7333c69686ac92b7460b0c1d` — the 2026-10 English snapshot (not the older 2026-04/2026-01 ones). No `--config` override is needed as long as the submodule stays pinned at `796abfa`.
+- Voice cloning needs no extra controls: `pocket_generate_en.py` converts the first `--ref-seconds` (default 15 s) of the English OBY sample to a 24 kHz mono 16-bit WAV under `.local/work/ref/`, reuses one loaded model and voice state for all lines, then loudnorm-encodes each clip to 24 kHz mono 128 kbps MP3 (WAV masters in `.local/work/wav_masters/<variant>/`). Only the 11 uniform levels `0`–`100` are rendered (100% is "Battery at one hundred percent."; no charging variant).
