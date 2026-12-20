@@ -33,6 +33,30 @@ The script concatenates `ja_0/20/40/60/80/100.mp3` from `Japanese line/v7_seg_st
 into `tools/pocket-tts/.local/work/ref/oby_kouhu_ref.wav` (15.56 s, mono 24 kHz) and clones it
 with the default `english` config and seed 12345 into `English line/kouhu_pocket_v1/`.
 
+## Cross-lingual prompt experiment (raw sample vs v7 concat)
+
+Four prompt recipes were compared for cross-lingual English synthesis with Kyutai Pocket TTS
+(`english` config, 2026-10 weights, seed 12345, all 11 English discharge lines each; manual
+listening only — no WavLM or automatic similarity scoring):
+
+| Prompt | Source | Duration | Listening result |
+|---|---|---|---|
+| `v7_concat` (baseline) | `Japanese line/v7_seg_style3_s12345` clips `ja_0/20/40/60/80/100` concatenated | 15.56 s | **Best**; identical recipe/files to the bundled `oby_kouhu_en` (`kouhu_pocket_v1`) |
+| `raw` | Original `voice samples/声音样本_oby_口胡日本bo.mp3` used directly as the Pocket TTS prompt | 9.64 s | Noticeably different voice/timbre from the baseline; not adopted |
+| `raw_clean` | Raw sample with long silences trimmed and its 3 speech segments joined by 0.25 s gaps (`tools/Irodori-TTS/.local/work/ref/oby_ref_clean.wav`) | 7.82 s | Same raw family; sounds dissimilar to the baseline; not adopted |
+| `raw_x3` | Raw sample repeated 3× (`tools/Irodori-TTS/.local/work/ref/oby_ref_x3.wav`) | 28.92 s | Same raw family; not better; not adopted |
+
+Conclusion: the original raw Japanese gibberish sample has a different delivery/prosody, and
+Pocket TTS clones a clearly different English voice from it; repeating or cleaning the raw prompt
+did not close the gap. The clean, consistent v7 concat prompt remains the best prompt source and
+stays the recipe for the bundled `oby_kouhu_en`; the raw-prompt family was experiment-only.
+
+The temporary listening lab (44 clips, prompt WAVs, HTML page, generator scripts) lives in the
+git-ignored `.tmp/oby_crosslingual_lab/` and is not committed. Raw-prompt variants can be rendered
+with `tools/voicegen/pocket_generate_en.py --ref-file <sample> --ref-name <name> --out-root <dir>
+--variant <variant>` (`raw_clean` / `raw_x3` reference WAVs are Irodori scratch files created by
+`irodori_generate_ja.py` under `tools/Irodori-TTS/.local/work/ref/`).
+
 ## Generating the Japanese clips manually
 
 Irodori-TTS is an optional **shallow** git submodule at `tools/Irodori-TTS` (`shallow = true`

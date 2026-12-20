@@ -7,7 +7,7 @@ VoltChime is a local-only Android battery announcer: a tiny foreground service p
 - [ARCHITECTURE.md](ARCHITECTURE.md) — high-level, current-state description of how each subsystem works.
 - [INDEX.md](INDEX.md) — repository file index.
 - [docs/VOICE_SCRIPTS.md](docs/VOICE_SCRIPTS.md) — exact spoken lines for every 10% step.
-- [docs/VOICE_PROMPTS.md](docs/VOICE_PROMPTS.md) — voice descriptions and style instructions used for the "Chuck" voice experiments (MiMo Studio and Qwen3-TTS) and the Regal Monarch MiMo style prompts (V1/V2).
+- [docs/VOICE_PROMPTS.md](docs/VOICE_PROMPTS.md) — voice descriptions and style instructions used for the "Chuck" voice experiments (MiMo Studio and Qwen3-TTS), the Regal Monarch MiMo style prompts (V1/V2), and the OBY cross-lingual Pocket TTS prompt-source experiment (v7 concat vs raw/raw_clean/raw_x3).
 - [docs/VOICE_PACK_FORMAT.md](docs/VOICE_PACK_FORMAT.md) — custom `.zip` voice pack format.
 - [tools/voicegen/README.md](tools/voicegen/README.md) — scripts and notebooks used to generate/evaluate voice packs, the optional shallow Irodori-TTS and Pocket TTS submodules, and the self-selected external WavLM speaker-similarity scorer.
 

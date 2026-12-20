@@ -153,3 +153,30 @@ Battery zero percent. Battery ten percent. Battery twenty percent. Battery thirt
 - Raw MiMo renders, both voice samples, the watermark-trimming/splitting details and
   the Pocket TTS regeneration steps are in
   [`voice-material/Regal Monarch voice/README.md`](../voice-material/Regal%20Monarch%20voice/README.md).
+
+## 6. OBY cross-lingual prompt experiment (Pocket TTS)
+
+Before settling on the bundled `oby_kouhu_en` cross-lingual English pack, four prompt
+recipes were compared with Kyutai Pocket TTS (`english` config, 2026-10 weights, seed 12345,
+all 11 English discharge lines each, no charging variant). Evaluation was manual listening
+only — no WavLM or automatic similarity scoring.
+
+| Prompt | Recipe | Duration | Listening result |
+|---|---|---|---|
+| `v7_concat` (baseline) | Six OBY v7 Japanese clips (`ja_0/20/40/60/80/100` from `v7_seg_style3_s12345`) concatenated | 15.56 s | **Best**; same files/recipe as the bundled `oby_kouhu_en` (`kouhu_pocket_v1`) |
+| `raw` | Original raw Japanese sample (`voice-material/OBY voice/voice samples/声音样本_oby_口胡日本bo.mp3`) used directly as the Pocket TTS prompt | 9.64 s | Noticeably different voice/timbre from the baseline; not adopted |
+| `raw_clean` | Raw sample with long silences trimmed, 3 speech segments joined with 0.25 s gaps (`tools/Irodori-TTS/.local/work/ref/oby_ref_clean.wav`) | 7.82 s | Same raw family; sounds dissimilar to the baseline; not adopted |
+| `raw_x3` | Raw sample repeated 3× (`tools/Irodori-TTS/.local/work/ref/oby_ref_x3.wav`) | 28.92 s | Same raw family; not better; not adopted |
+
+- The original raw Japanese gibberish sample has a different delivery/prosody, so Pocket TTS
+  clones a clearly different English voice from it; cleaning or repeating the raw prompt did
+  not bring it closer to the v7 concat result.
+- The clean, consistent v7 concat prompt is clearly the best prompt source and remains the
+  recipe of the bundled `oby_kouhu_en`; the raw-prompt family was experiment-only (not bundled).
+- The listening lab (44 clips, prompt files, HTML player, `data.json` / `build_data.py` /
+  `make_page.py`) is kept in the git-ignored temp folder `.tmp/oby_crosslingual_lab/` and is
+  not committed. Raw variants can be regenerated with
+  `tools/voicegen/pocket_generate_en.py --ref-file <sample> --ref-name <name> --out-root <dir> --variant <variant>`;
+  the `raw_clean` and `raw_x3` reference WAVs are Irodori scratch refs generated under
+  `tools/Irodori-TTS/.local/work/ref/` by `irodori_generate_ja.py`.
+- Details and the full folder layout: [`voice-material/OBY voice/README.md`](../voice-material/OBY%20voice/README.md).
