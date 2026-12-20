@@ -12,20 +12,23 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
@@ -60,7 +63,6 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -69,7 +71,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -103,109 +104,88 @@ fun VoicePackTakeEditorDialog(
   onDismiss: () -> Unit,
 ) {
   val t = VoltChimeTheme.tactile
-  val configuration = LocalConfiguration.current
-  val bodyHeight = (configuration.screenHeightDp.dp * 0.52f).coerceIn(220.dp, 460.dp)
+  val listState = rememberLazyListState()
+  var pulseLevel by remember(pack.id) { mutableStateOf<Int?>(null) }
+  var pulseToken by remember(pack.id) { mutableIntStateOf(0) }
 
   Dialog(
     onDismissRequest = onDismiss,
     properties = DialogProperties(usePlatformDefaultWidth = false),
   ) {
     Box(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+      modifier =
+        Modifier.fillMaxSize()
+          .statusBarsPadding()
+          .navigationBarsPadding()
+          .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 22.dp),
       contentAlignment = Alignment.TopCenter,
     ) {
       TactilePanel(
         contentPadding = PaddingValues(14.dp),
-        modifier = Modifier.fillMaxWidth().widthIn(max = 384.dp),
+        modifier = Modifier.widthIn(max = 384.dp).fillMaxWidth().fillMaxHeight(),
+        fillHeight = true,
       ) {
         TactileSectionHeader(
-        title = stringResource(R.string.voices_pack_takes_editor_title),
-        ledColor = t.ledOrange,
-        trailing = {
-          TactileBadge(
-            text = stringResource(R.string.voices_pack_takes_badge, pack.takes.size),
-            backgroundColor = t.wellFillSoft,
-            borderColor = t.wellBorder,
-            textColor = t.inkPrimary,
+          title = stringResource(R.string.voices_pack_takes_editor_title),
+          ledColor = t.ledOrange,
+          trailing = {
+            TactileBadge(
+              text = stringResource(R.string.voices_pack_takes_badge, pack.takes.size),
+              backgroundColor = t.wellFillSoft,
+              borderColor = t.wellBorder,
+              textColor = t.inkPrimary,
+            )
+          },
+        )
+        Spacer(modifier = Modifier.height(5.dp))
+        Text(
+          text = pack.name,
+          style = MaterialTheme.typography.titleMedium,
+          color = t.inkPrimary,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Row(
+          modifier = Modifier.fillMaxWidth().weight(1f),
+          horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+          LevelIndexColumn(
+            steps = STANDARD_BATTERY_STEPS,
+            listState = listState,
+            onJumpPulse = { level ->
+              pulseLevel = level
+              pulseToken++
+            },
+            modifier = Modifier.width(38.dp).fillMaxHeight(),
           )
-        },
-      )
-      Spacer(modifier = Modifier.height(5.dp))
-      Text(
-        text = pack.name,
-        style = MaterialTheme.typography.titleMedium,
-        color = t.inkPrimary,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-      )
-      Spacer(modifier = Modifier.height(10.dp))
-
-      val listState = rememberLazyListState()
-      var activeLevel by remember(pack.id) { mutableIntStateOf(STANDARD_BATTERY_STEPS.first()) }
-      var pulseLevel by remember(pack.id) { mutableStateOf<Int?>(null) }
-      var pulseToken by remember(pack.id) { mutableIntStateOf(0) }
-      var programmaticScroll by remember(pack.id) { mutableStateOf(false) }
-      val scope = rememberCoroutineScope()
-
-      LaunchedEffect(listState) {
-        snapshotFlow { listState.firstVisibleItemIndex }.collect { index ->
-          if (!programmaticScroll) {
-            activeLevel = STANDARD_BATTERY_STEPS.getOrElse(index) { STANDARD_BATTERY_STEPS.last() }
+          LazyColumn(
+            state = listState,
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            verticalArrangement = Arrangement.spacedBy(7.dp),
+          ) {
+            itemsIndexed(STANDARD_BATTERY_STEPS, key = { _, level -> level }) { index, level ->
+              TakeLevelBox(
+                pack = pack,
+                level = level,
+                levelIndex = index,
+                disabledTakeIds = disabledTakesByLevel[level].orEmpty(),
+                activeTakeId =
+                  activePlayback
+                    ?.takeIf { it.packId == pack.id && it.level == level }
+                    ?.takeId,
+                pulseLevel = pulseLevel,
+                pulseToken = pulseToken,
+                onToggleTakePreview = onToggleTakePreview,
+                onToggleTake = onToggleTake,
+              )
+            }
           }
         }
-      }
 
-      Row(
-        modifier = Modifier.fillMaxWidth().height(bodyHeight),
-        horizontalArrangement = Arrangement.spacedBy(7.dp),
-      ) {
-        Column(
-          modifier = Modifier.width(38.dp).fillMaxHeight(),
-          verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-          STANDARD_BATTERY_STEPS.forEachIndexed { index, level ->
-            LevelIndexButton(
-              level = level,
-              active = activeLevel == level,
-              onClick = {
-                activeLevel = level
-                pulseLevel = level
-                pulseToken++
-                programmaticScroll = true
-                scope.launch {
-                  listState.animateScrollToItem(index)
-                  programmaticScroll = false
-                }
-              },
-              modifier = Modifier.weight(1f).fillMaxWidth().testTag("take_level_index_$level"),
-            )
-          }
-        }
-        LazyColumn(
-          state = listState,
-          modifier = Modifier.weight(1f).fillMaxHeight(),
-          verticalArrangement = Arrangement.spacedBy(7.dp),
-        ) {
-          itemsIndexed(STANDARD_BATTERY_STEPS, key = { _, level -> level }) { _, level ->
-            TakeLevelBox(
-              pack = pack,
-              level = level,
-              disabledTakeIds = disabledTakesByLevel[level].orEmpty(),
-              activeTakeId =
-                activePlayback
-                  ?.takeIf { it.packId == pack.id && it.level == level }
-                  ?.takeId,
-              pulseLevel = pulseLevel,
-              pulseToken = pulseToken,
-              onToggleTakePreview = onToggleTakePreview,
-              onToggleTake = onToggleTake,
-            )
-          }
-        }
-      }
-
-      Spacer(modifier = Modifier.height(10.dp))
-      TactileDivider(modifier = Modifier.padding(bottom = 10.dp))
+        Spacer(modifier = Modifier.height(10.dp))
+        TactileDivider(modifier = Modifier.padding(bottom = 10.dp))
         TactileButton(
           text = stringResource(R.string.guide_close),
           onClick = onDismiss,
@@ -213,6 +193,49 @@ fun VoicePackTakeEditorDialog(
           modifier = Modifier.fillMaxWidth().testTag("close_take_editor_button"),
         )
       }
+    }
+  }
+}
+
+@Composable
+private fun LevelIndexColumn(
+  steps: List<Int>,
+  listState: LazyListState,
+  onJumpPulse: (Int) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  var activeIndex by remember { mutableIntStateOf(0) }
+  var programmaticScroll by remember { mutableStateOf(false) }
+  val scope = rememberCoroutineScope()
+
+  LaunchedEffect(listState) {
+    snapshotFlow { listState.firstVisibleItemIndex }.collect { index ->
+      if (!programmaticScroll) activeIndex = index
+    }
+  }
+
+  Column(
+    modifier = modifier,
+    verticalArrangement = Arrangement.spacedBy(4.dp),
+  ) {
+    steps.forEachIndexed { index, level ->
+      LevelIndexButton(
+        level = level,
+        active = activeIndex == index,
+        onClick = {
+          activeIndex = index
+          programmaticScroll = true
+          onJumpPulse(level)
+          scope.launch {
+            try {
+              listState.animateScrollToItem(index)
+            } finally {
+              programmaticScroll = false
+            }
+          }
+        },
+        modifier = Modifier.weight(1f).fillMaxWidth().testTag("take_level_index_$level"),
+      )
     }
   }
 }
@@ -281,6 +304,7 @@ private fun LevelIndexButton(
 private fun TakeLevelBox(
   pack: VoicePack,
   level: Int,
+  levelIndex: Int,
   disabledTakeIds: Set<String>,
   activeTakeId: String?,
   pulseLevel: Int?,
@@ -289,6 +313,8 @@ private fun TakeLevelBox(
   onToggleTake: (Int, String, Boolean) -> Unit,
 ) {
   val t = VoltChimeTheme.tactile
+  val bandTop = if (levelIndex % 2 == 0) t.levelBandLightTop else t.levelBandDarkTop
+  val bandBottom = if (levelIndex % 2 == 0) t.levelBandLightBottom else t.levelBandDarkBottom
   val pulse = remember { Animatable(0f) }
   LaunchedEffect(pulseToken) {
     if (pulseToken > 0 && pulseLevel == level) {
@@ -337,8 +363,9 @@ private fun TakeLevelBox(
       }
   ) {
     TactileWell(
-      softFill = true,
       cornerRadius = 10.dp,
+      fillTop = bandTop,
+      fillBottom = bandBottom,
       contentPadding = PaddingValues(start = 8.dp, end = 6.dp, top = 5.dp, bottom = 7.dp),
       modifier = Modifier.fillMaxWidth().testTag("take_level_box_${pack.id}_$level"),
     ) {
@@ -422,42 +449,26 @@ private fun TakeTile(
         .padding(start = 4.dp, end = 4.dp, top = 5.dp, bottom = 6.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
-    BoxWithConstraints(
-      modifier = Modifier.fillMaxWidth(),
-      contentAlignment = Alignment.Center,
+    Row(
+      modifier = Modifier.widthIn(max = 84.dp).fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-      val gap = 4.dp
-      val idealNumberWidth = 42.dp
-      val idealPlayWidth = 38.dp
-      val idealRowWidth = idealNumberWidth + gap + idealPlayWidth
-      val scale =
-        if (maxWidth < idealRowWidth) {
-          ((maxWidth - gap) / (idealNumberWidth + idealPlayWidth)).coerceAtLeast(0.6f)
-        } else {
-          1f
-        }
-      Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(gap),
-      ) {
-        TakeNumberButton(
-          number = takeNumber,
-          color = color,
-          on = enabled,
-          width = idealNumberWidth * scale,
-          contentDescription = stringResource(R.string.voices_pack_take_switch_cd, takeNumber),
-          onClick = onToggleEnabled,
-          modifier = Modifier.testTag("take_switch_${packId}_${level}_${take.id}"),
-        )
-        TakePlayButton(
-          color = color,
-          latched = playing,
-          width = idealPlayWidth * scale,
-          contentDescription = stringResource(R.string.voices_pack_take_play_cd, takeNumber),
-          onClick = onTogglePlay,
-          modifier = Modifier.testTag("take_play_${packId}_${level}_${take.id}"),
-        )
-      }
+      TakeNumberButton(
+        number = takeNumber,
+        color = color,
+        on = enabled,
+        contentDescription = stringResource(R.string.voices_pack_take_switch_cd, takeNumber),
+        onClick = onToggleEnabled,
+        modifier = Modifier.weight(42f).testTag("take_switch_${packId}_${level}_${take.id}"),
+      )
+      TakePlayButton(
+        color = color,
+        latched = playing,
+        contentDescription = stringResource(R.string.voices_pack_take_play_cd, takeNumber),
+        onClick = onTogglePlay,
+        modifier = Modifier.weight(38f).testTag("take_play_${packId}_${level}_${take.id}"),
+      )
     }
     Spacer(modifier = Modifier.height(4.dp))
     Text(
@@ -505,7 +516,6 @@ private fun TakeNumberButton(
   number: Int,
   color: Color,
   on: Boolean,
-  width: Dp,
   contentDescription: String,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
@@ -531,7 +541,6 @@ private fun TakeNumberButton(
   Box(
     modifier =
       modifier
-        .width(width)
         .height(height)
         .shadow(
           elevation = if (on) 5.dp else 2.dp,
@@ -585,7 +594,6 @@ private fun TakeNumberButton(
 private fun TakePlayButton(
   color: Color,
   latched: Boolean,
-  width: Dp,
   contentDescription: String,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
@@ -608,7 +616,6 @@ private fun TakePlayButton(
   Box(
     modifier =
       modifier
-        .width(width)
         .height(height)
         .shadow(
           elevation = if (latched) 5.dp else 2.dp,

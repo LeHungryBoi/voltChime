@@ -27,6 +27,12 @@ val LcdBorder = Color(0xFF939C92)
 val LcdInk = Color(0xFF1A221B)
 val LcdInkMuted = Color(0xFF475448)
 
+// Alternating take-editor level bands (odd/even boxes)
+val LevelBandDarkTop = Color(0xFFC6C2B6)
+val LevelBandDarkBottom = Color(0xFFBBB7AA)
+val LevelBandLightTop = Color(0xFFE6E2D9)
+val LevelBandLightBottom = Color(0xFFDCD8CE)
+
 // Embossed Groove Dividers
 val GrooveDark = Color(0xFFC1BCB0)
 val GrooveLight = Color(0xE6FFFFFF)
@@ -117,6 +123,12 @@ val DarkLcdBorder = Color(0xFF344738)
 val DarkLcdInk = Color(0xFFDDEEE0)
 val DarkLcdInkMuted = Color(0xFF8CA891)
 
+// Dark alternating take-editor level bands (odd/even boxes)
+val DarkLevelBandDarkTop = Color(0xFF131312)
+val DarkLevelBandDarkBottom = Color(0xFF0F0F0E)
+val DarkLevelBandLightTop = Color(0xFF272723)
+val DarkLevelBandLightBottom = Color(0xFF20201D)
+
 // Dark Embossed Groove Dividers
 val DarkGrooveDark = Color(0xFF11110F)
 val DarkGrooveLight = Color(0x1EFFFFFF)
@@ -191,6 +203,10 @@ data class TactileColors(
   val lcdInkMuted: Color = LcdInkMuted,
   val grooveDark: Color = GrooveDark,
   val grooveLight: Color = GrooveLight,
+  val levelBandDarkTop: Color = LevelBandDarkTop,
+  val levelBandDarkBottom: Color = LevelBandDarkBottom,
+  val levelBandLightTop: Color = LevelBandLightTop,
+  val levelBandLightBottom: Color = LevelBandLightBottom,
   val primaryTop: Color = SignalOrangeTop,
   val primaryBottom: Color = SignalOrangeBottom,
   val primaryBorder: Color = SignalOrangeBorder,
@@ -255,6 +271,10 @@ val DarkTactileColors =
     lcdInkMuted = DarkLcdInkMuted,
     grooveDark = DarkGrooveDark,
     grooveLight = DarkGrooveLight,
+    levelBandDarkTop = DarkLevelBandDarkTop,
+    levelBandDarkBottom = DarkLevelBandDarkBottom,
+    levelBandLightTop = DarkLevelBandLightTop,
+    levelBandLightBottom = DarkLevelBandLightBottom,
     primaryTop = DarkSignalOrangeTop,
     primaryBottom = DarkSignalOrangeBottom,
     primaryBorder = DarkSignalOrangeBorder,

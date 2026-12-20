@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -107,6 +108,7 @@ fun TactilePanel(
   containerBottom: Color? = null,
   borderColor: Color? = null,
   lipHeight: Dp = 3.dp,
+  fillHeight: Boolean = false,
   content: @Composable ColumnScope.() -> Unit,
 ) {
   val t = VoltChimeTheme.tactile
@@ -132,6 +134,7 @@ fun TactilePanel(
     Column(
       modifier =
         Modifier.fillMaxWidth()
+          .then(if (fillHeight) Modifier.fillMaxHeight() else Modifier)
           .clip(shape)
           .background(Brush.verticalGradient(listOf(topCol, botCol)))
           .drawBehind {
@@ -167,6 +170,8 @@ fun TactileWell(
   cornerRadius: Dp = 10.dp,
   isLcd: Boolean = false,
   softFill: Boolean = false,
+  fillTop: Color? = null,
+  fillBottom: Color? = null,
   contentPadding: PaddingValues = PaddingValues(12.dp),
   content: @Composable BoxScope.() -> Unit,
 ) {
@@ -180,6 +185,8 @@ fun TactileWell(
         .clip(shape)
         .background(
           when {
+            fillTop != null && fillBottom != null ->
+              Brush.verticalGradient(listOf(fillTop, fillBottom))
             isLcd -> Brush.verticalGradient(listOf(t.lcdTop, t.lcdBottom))
             softFill -> Brush.verticalGradient(listOf(t.wellFillSoft, t.wellFill))
             else -> Brush.verticalGradient(listOf(t.wellFill, t.wellFillSoft))

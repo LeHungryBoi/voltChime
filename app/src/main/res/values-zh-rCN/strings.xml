@@ -94,16 +94,16 @@
     <string name="voices_pack_delete_cd">删除语音包 %1$s</string>
     <string name="voices_pack_clip_custom">音频</string>
     <string name="voices_pack_clip_tts">TTS</string>
-    <string name="voices_pack_takes_badge">%1$d 条录音</string>
-    <string name="voices_pack_takes_edit_button">编辑录音</string>
-    <string name="voices_pack_takes_editor_title">录音编辑</string>
-    <string name="voices_pack_takes_none_on">该档位没有录音 — 将回退到系统 TTS。</string>
-    <string name="voices_pack_take_number">录音 %1$d</string>
-    <string name="voices_pack_take_play_cd">试听或暂停录音 %1$d</string>
-    <string name="voices_pack_take_switch_cd">启用或停用该档位的录音 %1$d</string>
-    <string name="voices_pack_take_whole_toggle_cd">启用或停用录音 %1$d（全部档位）</string>
+    <string name="voices_pack_takes_badge">%1$d 条 Take</string>
+    <string name="voices_pack_takes_edit_button">编辑 Take</string>
+    <string name="voices_pack_takes_editor_title">Take 编辑</string>
+    <string name="voices_pack_takes_none_on">该档位没有 Take — 将回退到系统 TTS。</string>
+    <string name="voices_pack_take_number">Take %1$d</string>
+    <string name="voices_pack_take_play_cd">试听或暂停 Take %1$d</string>
+    <string name="voices_pack_take_switch_cd">启用或停用该档位的 Take %1$d</string>
+    <string name="voices_pack_take_whole_toggle_cd">启用或停用 Take %1$d（全部档位）</string>
     <string name="voices_pack_takes_cycle_all">轮播（全部）</string>
-    <string name="voices_pack_takes_solo_cd">仅使用录音 %1$d %2$s</string>
+    <string name="voices_pack_takes_solo_cd">仅使用 Take %1$d %2$s</string>
     <string name="voices_pack_takes_jump_cd">跳转到 %1$d%%</string>
     <string name="voices_pack_delete_title">删除语音包？</string>
     <string name="voices_pack_delete_message">确定要移除“%1$s”及其已解压的音频文件吗？</string>
@@ -115,8 +115,8 @@
     <string name="guide_intro">新建文件夹并放入 manifest.json 与音频文件，压缩为 .zip 后即可导入。支持格式：MP3、WAV、OGG、M4A、FLAC、AAC。</string>
     <string name="guide_layout_label">目录结构</string>
     <string name="guide_manifest_label">manifest.json 示例</string>
-    <string name="guide_multitake_label">多条录音语音包（可选）</string>
-    <string name="guide_rules">• 文件命名为 10.mp3 至 100.mp3（可选 0.mp3）。\n• 可选充电专用音频：80_charging.mp3 或 charging/80.mp3。\n• 多条录音包：使用 "type": "multi_take" 与 takes[]，每条录音一个包含 10.mp3–100.mp3 的文件夹；可在录音编辑中按档位逐条启停录音，或在预览的 Take Bar 中整条启停。\n• 若压缩包内多套了一层文件夹，会自动解包识别。\n• 缺失的电量会自动回退到系统 TTS 播报。</string>
+    <string name="guide_multitake_label">多条 Take 语音包（可选）</string>
+    <string name="guide_rules">• 文件命名为 10.mp3 至 100.mp3（可选 0.mp3）。\n• 可选充电专用音频：80_charging.mp3 或 charging/80.mp3。\n• 多条 Take 包：使用 "type": "multi_take" 与 takes[]，每个 Take 一个包含 10.mp3–100.mp3 的文件夹；可在 Take 编辑中按档位逐条启停 Take，或在预览的 Take Bar 中整条启停。\n• 若压缩包内多套了一层文件夹，会自动解包识别。\n• 缺失的电量会自动回退到系统 TTS 播报。</string>
     <string name="guide_export_template">导出模板 .ZIP</string>
     <string name="guide_close">关闭</string>
 

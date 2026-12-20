@@ -94,16 +94,16 @@
     <string name="voices_pack_delete_cd">刪除語音包 %1$s</string>
     <string name="voices_pack_clip_custom">音訊</string>
     <string name="voices_pack_clip_tts">TTS</string>
-    <string name="voices_pack_takes_badge">%1$d 條錄音</string>
-    <string name="voices_pack_takes_edit_button">編輯錄音</string>
-    <string name="voices_pack_takes_editor_title">錄音編輯</string>
-    <string name="voices_pack_takes_none_on">該檔位沒有錄音 — 將回退至系統 TTS。</string>
-    <string name="voices_pack_take_number">錄音 %1$d</string>
-    <string name="voices_pack_take_play_cd">試聽或暫停錄音 %1$d</string>
-    <string name="voices_pack_take_switch_cd">啟用或停用該檔位的錄音 %1$d</string>
-    <string name="voices_pack_take_whole_toggle_cd">啟用或停用錄音 %1$d（全部檔位）</string>
+    <string name="voices_pack_takes_badge">%1$d 條 Take</string>
+    <string name="voices_pack_takes_edit_button">編輯 Take</string>
+    <string name="voices_pack_takes_editor_title">Take 編輯</string>
+    <string name="voices_pack_takes_none_on">該檔位沒有 Take — 將回退至系統 TTS。</string>
+    <string name="voices_pack_take_number">Take %1$d</string>
+    <string name="voices_pack_take_play_cd">試聽或暫停 Take %1$d</string>
+    <string name="voices_pack_take_switch_cd">啟用或停用該檔位的 Take %1$d</string>
+    <string name="voices_pack_take_whole_toggle_cd">啟用或停用 Take %1$d（全部檔位）</string>
     <string name="voices_pack_takes_cycle_all">輪播（全部）</string>
-    <string name="voices_pack_takes_solo_cd">僅使用錄音 %1$d %2$s</string>
+    <string name="voices_pack_takes_solo_cd">僅使用 Take %1$d %2$s</string>
     <string name="voices_pack_takes_jump_cd">跳轉至 %1$d%%</string>
     <string name="voices_pack_delete_title">刪除語音包？</string>
     <string name="voices_pack_delete_message">確定要移除「%1$s」及其已解壓縮的音訊檔案嗎？</string>
@@ -115,8 +115,8 @@
     <string name="guide_intro">建立資料夾並放入 manifest.json 與音訊檔案，壓縮為 .zip 後即可匯入。支援格式：MP3、WAV、OGG、M4A、FLAC、AAC。</string>
     <string name="guide_layout_label">資料夾結構</string>
     <string name="guide_manifest_label">manifest.json 範例</string>
-    <string name="guide_multitake_label">多條錄音語音包（可選）</string>
-    <string name="guide_rules">• 檔案命名為 10.mp3 至 100.mp3（可選 0.mp3）。\n• 可選充電專用音訊：80_charging.mp3 或 charging/80.mp3。\n• 多條錄音包：使用 "type": "multi_take" 與 takes[]，每條錄音一個含 10.mp3–100.mp3 的資料夾；可在錄音編輯中按檔位逐條啟停錄音，或在預覽的 Take Bar 中整條啟停。\n• 若壓縮檔內多包了一層資料夾，會自動解包辨識。\n• 缺少的電量會自動回退至系統 TTS 播報。</string>
+    <string name="guide_multitake_label">多條 Take 語音包（可選）</string>
+    <string name="guide_rules">• 檔案命名為 10.mp3 至 100.mp3（可選 0.mp3）。\n• 可選充電專用音訊：80_charging.mp3 或 charging/80.mp3。\n• 多條 Take 包：使用 "type": "multi_take" 與 takes[]，每個 Take 一個含 10.mp3–100.mp3 的資料夾；可在 Take 編輯中按檔位逐條啟停 Take，或在預覽的 Take Bar 中整條啟停。\n• 若壓縮檔內多包了一層資料夾，會自動解包辨識。\n• 缺少的電量會自動回退至系統 TTS 播報。</string>
     <string name="guide_export_template">匯出範本 .ZIP</string>
     <string name="guide_close">關閉</string>
 
