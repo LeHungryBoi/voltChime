@@ -557,7 +557,7 @@ private fun VoicePackCard(
         text = pack.name,
         style = MaterialTheme.typography.titleMedium,
         color = t.inkPrimary,
-        maxLines = 1,
+        maxLines = 2,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.weight(1f),
       )
