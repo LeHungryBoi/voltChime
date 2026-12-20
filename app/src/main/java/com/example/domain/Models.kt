@@ -280,6 +280,8 @@ data class VoicePack(
 
 const val DEFAULT_BUILTIN_PACK_ID = "default_en"
 
+const val GITHUB_REPO_URL = "https://github.com/LeHungryBoi/voltChime"
+
 enum class VoicePackImportError {
   INVALID_ZIP,
   MISSING_MANIFEST,

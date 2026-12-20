@@ -165,6 +165,8 @@
     <string name="settings_perm_granted">GRANTED</string>
     <string name="settings_perm_needed">NEEDED</string>
     <string name="settings_perm_grant">Grant</string>
+    <string name="settings_about_github_label">GitHub Repository</string>
+    <string name="settings_about_github_copy">Copy Link</string>
 
     <!-- Foreground Service Notification -->
     <string name="notif_channel_name">Battery Monitor Service</string>
@@ -198,4 +200,6 @@
     <string name="msg_settings_fallback">Opened Android App Info (vendor screen unavailable).</string>
     <string name="msg_settings_unavailable">Unable to open system settings screen.</string>
     <string name="msg_tts_not_ready">System TTS is still initializing or unavailable on this device.</string>
+    <string name="msg_github_link_copied">GitHub link copied to clipboard.</string>
+    <string name="msg_github_open_failed">Unable to open the GitHub link. Check that a browser is installed.</string>
 </resources>

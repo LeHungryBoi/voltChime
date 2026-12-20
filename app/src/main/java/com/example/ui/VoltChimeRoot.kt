@@ -204,6 +204,8 @@ private fun TabContent(
           onToggleAutostartConfirmed = viewModel::setXiaomiAutostartConfirmed,
           onToggleRecentsConfirmed = viewModel::setXiaomiRecentsConfirmed,
           onRequestNotificationPermission = viewModel::requestNotificationPermissionExplicitly,
+          onOpenGithubRepo = viewModel::openGithubRepo,
+          onCopyGithubRepoUrl = viewModel::copyGithubRepoUrl,
         )
     }
   }

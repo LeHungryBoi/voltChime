@@ -2,6 +2,11 @@ package com.example.viewmodel
 
 import android.Manifest
 import android.app.Application
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -18,6 +23,7 @@ import com.example.domain.AppTab
 import com.example.domain.AudioChannel
 import com.example.domain.BatteryOptimizationStatus
 import com.example.domain.BatterySnapshot
+import com.example.domain.GITHUB_REPO_URL
 import com.example.domain.OutputMode
 import com.example.domain.ThemeMode
 import com.example.domain.TtsAvailability
@@ -473,6 +479,23 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
         _events.tryEmit(VoltChimeUiEvent.ShowMessage(R.string.msg_settings_unavailable))
       }
     }
+  }
+
+  fun openGithubRepo() {
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_REPO_URL))
+    try {
+      app.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (e: ActivityNotFoundException) {
+      _events.tryEmit(VoltChimeUiEvent.ShowMessage(R.string.msg_github_open_failed))
+    }
+  }
+
+  fun copyGithubRepoUrl() {
+    val clipboard = app.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+    clipboard?.setPrimaryClip(
+      ClipData.newPlainText(app.getString(R.string.app_name), GITHUB_REPO_URL)
+    )
+    _events.tryEmit(VoltChimeUiEvent.ShowMessage(R.string.msg_github_link_copied))
   }
 
   private fun readLiveSetupChecks(): LiveSetupChecks =

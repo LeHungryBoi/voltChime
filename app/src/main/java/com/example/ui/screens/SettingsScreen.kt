@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -8,21 +9,29 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.R
 import com.example.domain.AppLanguage
 import com.example.domain.AudioChannel
+import com.example.domain.GITHUB_REPO_URL
 import com.example.domain.ThemeMode
 import com.example.platform.SystemSettingsTarget
 import com.example.ui.components.TactileBadge
@@ -52,6 +61,8 @@ fun SettingsScreen(
   onToggleAutostartConfirmed: (Boolean) -> Unit,
   onToggleRecentsConfirmed: (Boolean) -> Unit,
   onRequestNotificationPermission: () -> Unit,
+  onOpenGithubRepo: () -> Unit,
+  onCopyGithubRepoUrl: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val t = VoltChimeTheme.tactile
@@ -219,6 +230,45 @@ fun SettingsScreen(
                   )
                 }
               }
+            }
+            TactileDivider()
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              Column(
+                modifier =
+                  Modifier.weight(1f)
+                    .minimumInteractiveComponentSize()
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(role = Role.Button, onClick = onOpenGithubRepo)
+                    .padding(horizontal = 2.dp, vertical = 4.dp)
+                    .testTag("open_github_repo"),
+                verticalArrangement = Arrangement.Center,
+              ) {
+                Text(
+                  text = stringResource(R.string.settings_about_github_label),
+                  style = MaterialTheme.typography.bodyMedium,
+                  color = t.inkSecondary,
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                  text = GITHUB_REPO_URL,
+                  style = MaterialTheme.typography.labelSmall,
+                  color = t.inkPrimary,
+                  textDecoration = TextDecoration.Underline,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                )
+              }
+              TactileButton(
+                text = stringResource(R.string.settings_about_github_copy),
+                onClick = onCopyGithubRepoUrl,
+                compact = true,
+                modifier = Modifier.width(96.dp).testTag("copy_github_repo_url"),
+              )
             }
           }
         }

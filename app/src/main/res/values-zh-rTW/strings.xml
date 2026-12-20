@@ -165,6 +165,8 @@
     <string name="settings_perm_granted">已授權</string>
     <string name="settings_perm_needed">未授權</string>
     <string name="settings_perm_grant">授權</string>
+    <string name="settings_about_github_label">GitHub 儲存庫</string>
+    <string name="settings_about_github_copy">複製連結</string>
 
     <!-- Foreground Service Notification -->
     <string name="notif_channel_name">電量監控服務</string>
@@ -198,4 +200,6 @@
     <string name="msg_settings_fallback">已開啟應用程式資訊頁（目前系統不支援直達頁面）。</string>
     <string name="msg_settings_unavailable">無法開啟系統設定頁面。</string>
     <string name="msg_tts_not_ready">系統 TTS 仍在初始化或目前裝置無法使用。</string>
+    <string name="msg_github_link_copied">已將 GitHub 連結複製到剪貼簿。</string>
+    <string name="msg_github_open_failed">無法開啟 GitHub 連結，請確認已安裝瀏覽器。</string>
 </resources>

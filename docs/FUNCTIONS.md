@@ -43,7 +43,7 @@ All colors come from `VoltChimeTheme.tactile` (`ui/theme/Theme.kt` & `Color.kt`,
 | `VoicesScreen` | `ui/screens/VoicesScreen.kt` | `output_mode_segmented`, `tts_language_segmented`, `tts_missing_open_settings`, `slider_tts_rate`, `slider_tts_pitch`, `preview_tts_button`, `reset_tts_button`, `pick_audio_file_button`, `preview_audio_file_button`, `reset_audio_file_button`, `import_voice_pack_button`, `open_format_guide_button`, `voice_pack_card_<id>`, `expand_pack_<id>`, `delete_pack_<id>`. |
 | `VoicePackFormatGuideDialog` | `ui/screens/VoicePackDialogs.kt` | `export_template_button`, `close_guide_button`. |
 | `DeleteVoicePackDialog` | `ui/screens/VoicePackDialogs.kt` | `confirm_delete_pack_button`, `cancel_delete_pack_button`. |
-| `SettingsScreen` | `ui/screens/SettingsScreen.kt` | `app_language_segmented`, `theme_mode_segmented`, `switch_mute_dnd`, `switch_auto_boot`, `audio_channel_segmented`, `grant_notif_perm_button` (embeds `XiaomiSetupPanel`). |
+| `SettingsScreen` | `ui/screens/SettingsScreen.kt` | `app_language_segmented`, `theme_mode_segmented`, `switch_mute_dnd`, `switch_auto_boot`, `audio_channel_segmented`, `grant_notif_perm_button`, `open_github_repo` (tappable GitHub Repository label + URL), `copy_github_repo_url` (embeds `XiaomiSetupPanel`). Callbacks: `onSelectLanguage`, `onSelectThemeMode`, `onToggleMuteDnd`, `onToggleAutoStart`, `onSelectAudioChannel`, `onOpenSettings`, `onToggleAutostartConfirmed`, `onToggleRecentsConfirmed`, `onRequestNotificationPermission`, `onOpenGithubRepo`, `onCopyGithubRepoUrl`. |
 | `XiaomiSetupPanel` | `ui/components/XiaomiSetupPanel.kt` | `xiaomi_setup_panel`, `xiaomi_summary_bar`, `checkbox_xiaomi_autostart`, `xiaomi_autostart_button`, `xiaomi_battery_button`, `xiaomi_notif_button`, `xiaomi_tts_button`, `checkbox_xiaomi_recents`. |
 
 ## 4. ViewModel Contract (`viewmodel/VoltChimeViewModel.kt`)
@@ -65,6 +65,7 @@ All colors come from `VoltChimeTheme.tactile` (`ui/theme/Theme.kt` & `Color.kt`,
 - Single audio file: `onCustomAudioPicked(uri)`, `resetCustomAudio()`
 - Voice packs: `onVoicePackZipPicked(uri)`, `selectVoicePack(packId)`, `togglePackExpanded(packId)`, `requestDeletePack(pack)`, `cancelDeletePack()`, `confirmDeletePack()`, `setShowFormatGuide(visible)`, `onExportTemplateUri(uri)`
 - Settings & Xiaomi: `setAppLanguage(language)`, `setThemeMode(mode)`, `setMuteInSilentOrDnd(muted)`, `setAudioChannel(channel)`, `setAutoStartOnBoot(enabled)`, `openSystemSettings(target)`
+- About / GitHub: `openGithubRepo()` (launches `ACTION_VIEW` for `GITHUB_REPO_URL`, emits `msg_github_open_failed` on `ActivityNotFoundException`), `copyGithubRepoUrl()` (writes `GITHUB_REPO_URL` to the clipboard, emits `msg_github_link_copied`)
 
 ### One-Shot Events (`events: SharedFlow<VoltChimeUiEvent>`)
 - `ShowMessage(resId, args)` — Displays a localized snackbar.
@@ -79,6 +80,7 @@ All colors come from `VoltChimeTheme.tactile` (`ui/theme/Theme.kt` & `Color.kt`,
 - **`Int.toEnglishWords()`**: Converts a 0..100 battery level into spelled-out English words.
 - **`Int.toJapaneseKana()`**: Converts a 0..100 battery level into hiragana number words (0 → `ゼロ`, 30 → `さんじゅう`, 100 → `ひゃく`).
 - **`VoicePack.resolveClipPath(level, isCharging)`**: Returns charging clip if present & charging, else standard clip, else `null` (triggering TTS fallback). Includes `isBuiltIn: Boolean` flag; `DEFAULT_BUILTIN_PACK_ID = "default_en"`.
+- **`GITHUB_REPO_URL`** (`domain/Models.kt`): Single source for the project repository main page `https://github.com/LeHungryBoi/voltChime`, used by both the Settings link and clipboard copy.
 - **`VoicePackRepository`**: `refresh()`, `findByIdSync(packId)`, `importZip(uri)`, `deletePack(packId)` (ignores built-in packs), `exportStarterTemplate(uri)`. Loads read-only packs from `assets/voice_packs/` using `asset://` URIs alongside user-imported packs. Exposes `ASSETS_PACKS_DIR`, `ASSET_URI_PREFIX`, `SAMPLE_MANIFEST_JSON`, and `SAMPLE_LAYOUT_TREE`.
 - **`CustomAudioStore`**: `getActiveCustomFile()`, `saveFromUri(uri)`, `clearCustomFile()`.
 - **`SettingsRepository`**: `settings: Flow<AppSettings>` and typed `set*` suspend mutators.
