@@ -2,3 +2,7 @@
 	path = tools/Irodori-TTS
 	url = https://github.com/Aratako/Irodori-TTS.git
 	shallow = true
+[submodule "tools/pocket-tts"]
+	path = tools/pocket-tts
+	url = https://github.com/kyutai-labs/pocket-tts.git
+	shallow = true
