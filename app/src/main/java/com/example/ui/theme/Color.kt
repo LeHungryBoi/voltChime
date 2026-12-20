@@ -58,6 +58,20 @@ val WarningFill = Color(0xFFF2E6CE)
 val WarningBorder = Color(0xFFC79B4B)
 val WarningInk = Color(0xFF5D400A)
 
+// Per-take signal colors (indexed by take order)
+val TakeColors =
+  listOf(
+    Color(0xFFFF6A2B),
+    Color(0xFFFFC43D),
+    Color(0xFF2ED47A),
+    Color(0xFF39C6E0),
+    Color(0xFF5B8CFF),
+    Color(0xFFB07CFF),
+    Color(0xFFFF6FAE),
+    Color(0xFFFF5C52),
+    Color(0xFFB8E335),
+  )
+
 // Hardware LEDs
 val LedEmerald = Color(0xFF1A9E57)
 val LedEmeraldGlow = Color(0x4D1A9E57)
@@ -203,6 +217,7 @@ data class TactileColors(
   val ledOrange: Color = LedOrange,
   val ledOrangeGlow: Color = LedOrangeGlow,
   val ledRed: Color = LedRed,
+  val takeColors: List<Color> = TakeColors,
   val ledOff: Color = LedOff,
   val ledRing: Color = LedRing,
   val inkPrimary: Color = InkPrimary,

@@ -92,19 +92,18 @@
     <string name="voices_pack_unknown_author">Unknown author</string>
     <string name="voices_pack_expand_cd">Toggle clip list for %1$s</string>
     <string name="voices_pack_delete_cd">Delete voice pack %1$s</string>
-    <string name="voices_pack_clips_hint">Tap a step to preview. Orange LED = custom clip, grey = TTS fallback.</string>
     <string name="voices_pack_clip_custom">CLIP</string>
     <string name="voices_pack_clip_tts">TTS</string>
     <string name="voices_pack_takes_badge">%1$d TAKES</string>
-    <string name="voices_pack_takes_preview_hint">Tap a step to preview a random enabled take. Open Take Editor to audition each take and switch them on or off.</string>
     <string name="voices_pack_takes_edit_button">Edit Takes</string>
     <string name="voices_pack_takes_editor_title">TAKE EDITOR</string>
-    <string name="voices_pack_takes_hint">Tap ▶ to audition a take. Switch a take off to leave it out of rotation; each announcement picks a random enabled take.</string>
-    <string name="voices_pack_takes_on">%1$d/%2$d ON</string>
-    <string name="voices_pack_takes_none_on">All takes off — this step falls back to System TTS.</string>
+    <string name="voices_pack_takes_none_on">No takes for this step — falls back to System TTS.</string>
     <string name="voices_pack_take_number">Take %1$d</string>
-    <string name="voices_pack_take_play_cd">Play take %1$d</string>
-    <string name="voices_pack_take_switch_cd">Enable take %1$d</string>
+    <string name="voices_pack_take_play_cd">Play or pause take %1$d</string>
+    <string name="voices_pack_take_switch_cd">Enable or disable take %1$d</string>
+    <string name="voices_pack_takes_cycle_all">Cycling all</string>
+    <string name="voices_pack_takes_solo_cd">Only use take %1$d %2$s</string>
+    <string name="voices_pack_takes_jump_cd">Jump to %1$d%%</string>
     <string name="voices_pack_delete_title">Delete Voice Pack?</string>
     <string name="voices_pack_delete_message">Remove “%1$s” and its extracted audio files from this device?</string>
     <string name="voices_pack_delete_confirm">Delete</string>
@@ -116,7 +115,7 @@
     <string name="guide_layout_label">FOLDER LAYOUT</string>
     <string name="guide_manifest_label">SAMPLE manifest.json</string>
     <string name="guide_multitake_label">MULTI-TAKE PACK (OPTIONAL)</string>
-    <string name="guide_rules">• Name files 10.mp3 through 100.mp3 (0.mp3 optional).\n• Optional charging clips: 80_charging.mp3 or charging/80.mp3.\n• Multi-take packs: type "multi_take" + takes[] each with its own folder of 10.mp3–100.mp3; enable/disable takes per level inside the app.\n• A single outer folder inside the ZIP is unwrapped automatically.\n• Any missing percentage falls back to System TTS.</string>
+    <string name="guide_rules">• Name files 10.mp3 through 100.mp3 (0.mp3 optional).\n• Optional charging clips: 80_charging.mp3 or charging/80.mp3.\n• Multi-take packs: type "multi_take" + takes[] each with its own folder of 10.mp3–100.mp3; enable/disable each take inside the app\'s take editor.\n• A single outer folder inside the ZIP is unwrapped automatically.\n• Any missing percentage falls back to System TTS.</string>
     <string name="guide_export_template">Export Starter .ZIP</string>
     <string name="guide_close">Close</string>
 

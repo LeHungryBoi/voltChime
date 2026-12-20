@@ -6,10 +6,9 @@ Hand-curated AI-generated voice lines for the OBY voice pack. **Ongoing: some pa
 - `English line/` — English clips. Variants cloned from the English sample with Kyutai Pocket TTS (`pocket_v1/`: `en_0.mp3`–`en_100.mp3`, `variant.json`; 100% is the uniform "Battery at one hundred percent." line, no charging variant) plus older loose audition takes.
 - `Japanese line/` — Japanese clips cloned from the sample above with Irodori-TTS, using the current Japanese line format (`バッテリー残量<kana number>パーセント`, see `docs/VOICE_SCRIPTS.md`). Nine full 11-clip variants plus auditions are generated — see `Japanese line/README.md` for settings, WavLM similarity scores and pitch; best is `v7_seg_style3_s12345`.
 
-The best variants are bundled directly as read-only built-in packs — no `.zip` import or unzip step:
+The Japanese and English OBY voices are bundled directly as read-only built-in packs — no `.zip` import or unzip step:
 
-- `v7_seg_style3_s12345` → `oby_ja`, "OBY (Japanese)", in `app/src/main/assets/voice_packs/oby_ja/` (`0.mp3`–`100.mp3`, no charging line).
-- all nine Japanese variants `v1`–`v9` → `oby_ja_takes`, "OBY (Japanese · Multi-Take)", in `app/src/main/assets/voice_packs/oby_ja_takes/` (`manifest.json` with `"type": "multi_take"` + `takes[]`; each take lives in `takes/<id>/0.mp3`–`100.mp3`). In the app, every 10% level lists each take with a play button and on/off switch; playback picks a random enabled take, and all takes start enabled.
+- all nine Japanese variants `v1`–`v9` → `oby_ja_takes`, "OBY (Japanese · Multi-Take)", in `app/src/main/assets/voice_packs/oby_ja_takes/` (`manifest.json` with `"type": "multi_take"` + `takes[]` labels/`sub` captions; each take lives in `takes/<id>/0.mp3`–`100.mp3`). The best variant `v7_seg_style3_s12345` is take `v7`. In the app, the expanded card has a numbered take bar for solo-locking and a per-step dot per take; **Edit Takes** opens the tile-grid take editor where each take can be toggled on/off and auditioned; playback picks a random enabled take, and all takes start enabled.
 - `pocket_v1` → `oby_en`, "OBY (English)", in `app/src/main/assets/voice_packs/oby_en/` (`0.mp3`–`100.mp3`, no charging line).
 
 ## Generating the English clips manually

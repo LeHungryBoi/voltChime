@@ -4,7 +4,7 @@ Each folder holds all 11 lines (`ja_0.mp3`–`ja_100.mp3`, 48 kHz mono 128k mp3)
 
 | Folder | Reference | Delivery tag + style | Seed | WavLM sim (mean, min–max) | f0 mean (range) | Notes |
 |---|---|---|---|---|---|---|
-| `v7_seg_style3_s12345/` | `segs` | `[playful, breathy]` + STYLE3 | 12345 | **0.953** (0.935–0.965) | 230 Hz (213–244) | Best Japanese-sample match; **bundled as built-in pack `oby_ja` — listen first** |
+| `v7_seg_style3_s12345/` | `segs` | `[playful, breathy]` + STYLE3 | 12345 | **0.953** (0.935–0.965) | 230 Hz (213–244) | Best Japanese-sample match; **bundled as take `v7` of `oby_ja_takes` — listen first** |
 | `v8_clean_style3_s777/` | `clean` | `[playful, breathy]` + STYLE3 | 777 | 0.950 (0.932–0.960) | 212 Hz (193–229) | Slightly lower, tight spread |
 | `v6_seg_style3_s777/` | `segs` | `[playful, breathy]` + STYLE3 | 777 | 0.947 (0.935–0.970) | 210 Hz (186–241) | Has the single best Japanese-ref clip (`ja_80`, 0.970) |
 | `v9_seg_plain_s22/` | `segs` | — | 22 | 0.942 (0.929–0.956) | 216 Hz (188–240) | Plain delivery, no tag/style |
@@ -34,9 +34,7 @@ Single 30% quick screens (20-step RF): `30_plain_rf20_spk7` (236 Hz, 0.921), `30
 
 ## Packaging
 
-The best variant `v7_seg_style3_s12345` is bundled directly as a read-only built-in pack in `app/src/main/assets/voice_packs/oby_ja/` (`manifest.json` + `0.mp3`–`100.mp3`, no `charging/` folder, id `oby_ja`, name `OBY (Japanese)`). The app reads it straight from the APK assets — nothing is unzipped or copied on the phone.
-
-All nine variants are also bundled together as the built-in **multi-take pack** `oby_ja_takes` ("OBY (Japanese · Multi-Take)") in `app/src/main/assets/voice_packs/oby_ja_takes/`: `manifest.json` declares `"type": "multi_take"` with takes `v1`–`v9` (`takes/v1/0.mp3`–`takes/v9/100.mp3`, copied from each variant's `ja_<level>.mp3`). In the app, expanding the pack card shows the usual step preview grid plus an **Edit Takes** button that opens the Take Editor dialog (per-level boxes, each take with audition play + on/off switch); playback picks a random enabled take, and the disabled set is stored per pack on-device. Format reference: `docs/VOICE_PACK_FORMAT.md`.
+All nine variants are bundled together as the built-in **multi-take pack** `oby_ja_takes` ("OBY (Japanese · Multi-Take)") in `app/src/main/assets/voice_packs/oby_ja_takes/`: `manifest.json` declares `"type": "multi_take"` with takes `v1`–`v9` (labels with `sub` captions, `takes/v1/0.mp3`–`takes/v9/100.mp3`, copied from each variant's `ja_<level>.mp3`; take `v7` is the best variant above). The app reads it straight from the APK assets — nothing is unzipped or copied on the phone. In the app, expanding the pack card shows a numbered take bar (solo-lock) and the step preview grid with per-take indicator dots plus an **Edit Takes** button that opens the Take Editor dialog (left level index, per-level boxes with a 3-column tile grid: number toggle + play/pause latch per take); playback picks a random enabled take, and the disabled set is stored per pack on-device. Format reference: `docs/VOICE_PACK_FORMAT.md`.
 
 `tools/voicegen/package_voice_pack.py` can still build a custom importable `.zip` from any variant (e.g. for sharing):
 

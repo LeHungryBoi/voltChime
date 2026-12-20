@@ -87,7 +87,7 @@ Reference audition line: `Hey, it's Chuck! Battery's at eighty percent. Not bad,
 
 - MiMo Studio was used for voice auditions/experiments only — no Chuck clips are bundled.
 - The Qwen notebook designs and clones the voice for `chuck_en` / `chuck_ja` packs, which are not currently bundled.
-- The bundled OBY Japanese pack (`oby_ja`) is a separate Irodori-TTS clone of the OBY reference sample — see
+- The bundled OBY Japanese multi-take pack (`oby_ja_takes`) is a separate Irodori-TTS clone of the OBY reference sample — see
   [`tools/voicegen/README.md`](../tools/voicegen/README.md) and
   [`voice-material/OBY voice/Japanese line/README.md`](../voice-material/OBY%20voice/Japanese%20line/README.md).
 
@@ -142,13 +142,11 @@ Battery zero percent. Battery ten percent. Battery twenty percent. Battery thirt
 ### 5.4 Outcome and files
 
 - **V1 = Lively** (more lively); **V2 = Flat** (flatter). All four combinations are
-  bundled as built-in offline packs `regal_monarch_mimo_v1_with_at`,
-  `regal_monarch_mimo_v1_without_at`, `regal_monarch_mimo_v2_with_at` and
-  `regal_monarch_mimo_v2_without_at` (in-app names "Regal Monarch (MiMo Lively, at X%)",
-  "(MiMo Lively, X%)", "(MiMo Flat, at X%)", "(MiMo Flat, X%)"). The in-app descriptions
-  shorten the wording to `Lively (V1) · 'Battery at X%'` / `'Battery X%'` and
-  `Flat (V2) · 'Battery at X%'` / `'Battery X%'`. The earlier Pocket TTS clone is
-  bundled as `regal_monarch_en`, "Regal Monarch (Pocket TTS)".
+  bundled as the four takes of the built-in multi-take pack `regal_monarch_en_takes`
+  ("Regal Monarch (English · Multi-Take)"): `v1_at` "Lively · at X%" (`sub` V1),
+  `v1_no_at` "Lively · X%" (`sub` V1), `v2_at` "Flat · at X%" (`sub` V2), and
+  `v2_no_at` "Flat · X%" (`sub` V2). The earlier Pocket TTS clone is bundled separately
+  as `regal_monarch_en`, "Regal Monarch (Pocket TTS)".
 - Raw MiMo renders, both voice samples, the watermark-trimming/splitting details and
   the Pocket TTS regeneration steps are in
   [`voice-material/Regal Monarch voice/README.md`](../voice-material/Regal%20Monarch%20voice/README.md).

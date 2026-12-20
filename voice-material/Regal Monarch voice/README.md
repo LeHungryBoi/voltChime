@@ -1,6 +1,6 @@
 # Regal Monarch Voice
 
-AI-generated English voice assets for **"The Regal Monarch"**. Five variants are bundled as built-in packs: the Kyutai Pocket TTS clone and four Xiaomi MiMo Studio renders (style prompt V1 / V2 × two line wordings).
+AI-generated English voice assets for **"The Regal Monarch"**. The Kyutai Pocket TTS clone is bundled as its own pack, and the four Xiaomi MiMo Studio renders (style prompt V1 / V2 × two line wordings) are bundled together as takes of one multi-take pack.
 
 ## The voice
 
@@ -24,17 +24,17 @@ AI-generated English voice assets for **"The Regal Monarch"**. Five variants are
 
 ## Variants and bundled packs (`English line/`)
 
-**Lively = style prompt V1; Flat = style prompt V2.** In-app names use `at X%` for the "Battery at … percent." wording and `X%` for the shorter "Battery … percent." wording (no "at").
+**Lively = style prompt V1; Flat = style prompt V2.** In-app take labels use `at X%` for the "Battery at … percent." wording and `X%` for the shorter "Battery … percent." wording (no "at").
 
-| Folder | Engine / style prompt | Line wording | Bundled pack id | In-app name | Notes |
+| Folder | Engine / style prompt | Line wording | Bundled pack / take | In-app take label (`sub`) | Notes |
 |---|---|---|---|---|---|
 | `pocket_v1/` | Kyutai Pocket TTS (seed 12345) | at X% | `regal_monarch_en` | Regal Monarch (Pocket TTS) | Cloned from the original sample — see below |
-| `mimo_v1_with_at/` | MiMo Studio · style prompt **V1 (Lively)** | at X% | `regal_monarch_mimo_v1_with_at` | Regal Monarch (MiMo Lively, at X%) | **Lively (= V1)**; V1 was the better MiMo prompt |
-| `mimo_v1_without_at/` | MiMo Studio · style prompt **V1 (Lively)** | X% | `regal_monarch_mimo_v1_without_at` | Regal Monarch (MiMo Lively, X%) | Lively (= V1), with audible in-sentence pauses |
-| `mimo_v2_with_at/` | MiMo Studio · style prompt **V2 (Flat)** | at X% | `regal_monarch_mimo_v2_with_at` | Regal Monarch (MiMo Flat, at X%) | **Flat (= V2)**; raw render repeats the 100% line (first take kept) |
-| `mimo_v2_without_at/` | MiMo Studio · style prompt **V2 (Flat)** | X% | `regal_monarch_mimo_v2_without_at` | Regal Monarch (MiMo Flat, X%) | Flat (= V2); 100% has a long internal pause before "percent" |
+| `mimo_v1_with_at/` | MiMo Studio · style prompt **V1 (Lively)** | at X% | `regal_monarch_en_takes` take `v1_at` | Lively · at X% (`V1`) | **Lively (= V1)**; V1 was the better MiMo prompt |
+| `mimo_v1_without_at/` | MiMo Studio · style prompt **V1 (Lively)** | X% | `regal_monarch_en_takes` take `v1_no_at` | Lively · X% (`V1`) | Lively (= V1), with audible in-sentence pauses |
+| `mimo_v2_with_at/` | MiMo Studio · style prompt **V2 (Flat)** | at X% | `regal_monarch_en_takes` take `v2_at` | Flat · at X% (`V2`) | **Flat (= V2)**; raw render repeats the 100% line (first take kept) |
+| `mimo_v2_without_at/` | MiMo Studio · style prompt **V2 (Flat)** | X% | `regal_monarch_en_takes` take `v2_no_at` | Flat · X% (`V2`) | Flat (= V2); 100% has a long internal pause before "percent" |
 
-Every variant is 11 uniform clips (`en_0.mp3`–`en_100.mp3`, plus `variant.json` per folder); 100% uses the normal "one hundred percent" line and there is **no** `charging/` folder. Each bundled folder in `app/src/main/assets/voice_packs/` holds `0.mp3`–`100.mp3` and a `manifest.json`. All clips are 24 kHz mono 128 kbps MP3, two-pass loudnorm-normalized to -16 LUFS. The in-app descriptions carry only a short note (e.g. `MiMo-V2.5-TTS clone · Lively (V1) · 'Battery at X%'`); the full prompts live in this document and [`docs/VOICE_PROMPTS.md`](../docs/VOICE_PROMPTS.md).
+Every variant is 11 uniform clips (`en_0.mp3`–`en_100.mp3`, plus `variant.json` per folder); 100% uses the normal "one hundred percent" line and there is **no** `charging/` folder. `pocket_v1` is bundled in `app/src/main/assets/voice_packs/regal_monarch_en/`, and the four MiMo variants are bundled as `takes/<take>/0.mp3`–`100.mp3` inside the multi-take pack `app/src/main/assets/voice_packs/regal_monarch_en_takes/` (manifest name "Regal Monarch (English · Multi-Take)"). All clips are 24 kHz mono 128 kbps MP3, two-pass loudnorm-normalized to -16 LUFS. The full prompts live in this document and [`docs/VOICE_PROMPTS.md`](../docs/VOICE_PROMPTS.md).
 
 ## English lines tried
 
@@ -70,7 +70,7 @@ Scene: A stately court chamber; she speaks up close and unhurried, as though add
 Direction: Measured pace, precise and crisp articulation, every word placed deliberately. Quietly commanding, a little sassy and a little stern — calm, steady volume with a velvet edge of warning, subtle ironic warmth, and crisp weight on key words. She never raises her voice and is never brute-force or barbaric; her authority is effortless, her politeness chilling. Classy and understated, never rushed, never sing-song.
 ```
 
-In MiMo Studio, **V1 (named Lively) sounded better / more lively**; V2 (named Flat) came out **flatter**. The four MiMo packs keep all combinations of prompt (V1 = Lively / V2 = Flat) × line (at X% / X%).
+In MiMo Studio, **V1 (named Lively) sounded better / more lively**; V2 (named Flat) came out **flatter**. The `regal_monarch_en_takes` multi-take pack keeps all four combinations of prompt (V1 = Lively / V2 = Flat) × line (at X% / X%) as four takes.
 
 ## How the MiMo variants were made
 
@@ -85,7 +85,7 @@ In MiMo Studio, **V1 (named Lively) sounded better / more lively**; V2 (named Fl
    | `v2Prompt_tts_mimo-v2.5-tts_35830875.mp3` | `mimo_v2_with_at` | 33.32 s |
    | `V2Prompt_tts_mimo-v2.5-tts_35830789.mp3` | `mimo_v2_without_at` | 38.60 s |
 
-4. **Split & encode:** `python tools/voicegen/split_mimo_regal_monarch.py` cuts each render into its 11 sentences at the recorded speech boundaries (found with `ffmpeg silencedetect -38 dB`, keeping gaps ≥ 0.70 s as sentence breaks; pauses inside a sentence stay in that sentence's clip), pads each clip by 0.08 s at the start and 0.20 s at the end, excludes the AI watermark, applies the same two-pass loudnorm (-16 LUFS) → 24 kHz mono 128 kbps MP3 encoding as the Pocket/xiaomi packs, and writes `en_0.mp3`–`en_100.mp3` + `variant.json` (prompt, line, source render SHA-256, speech segments and clip windows). Copy the chosen `en_<level>.mp3` files into `app/src/main/assets/voice_packs/<pack id>/<level>.mp3` and add a `manifest.json`.
+4. **Split & encode:** `python tools/voicegen/split_mimo_regal_monarch.py` cuts each render into its 11 sentences at the recorded speech boundaries (found with `ffmpeg silencedetect -38 dB`, keeping gaps ≥ 0.70 s as sentence breaks; pauses inside a sentence stay in that sentence's clip), pads each clip by 0.08 s at the start and 0.20 s at the end, excludes the AI watermark, applies the same two-pass loudnorm (-16 LUFS) → 24 kHz mono 128 kbps MP3 encoding as the Pocket/xiaomi packs, and writes `en_0.mp3`–`en_100.mp3` + `variant.json` (prompt, line, source render SHA-256, speech segments and clip windows). Copy the chosen `en_<level>.mp3` files into `app/src/main/assets/voice_packs/regal_monarch_en_takes/takes/<take id>/<level>.mp3` and keep the multi-take `manifest.json` take list in sync.
 5. **Render quirks kept as-is:**
    - `mimo_v2_with_at` speaks *"Battery at one hundred percent."* twice at the end (25.37–27.28 s and 28.53–30.40 s); the first take is used.
    - `mimo_v2_without_at`'s 100% sentence has a 1.49 s internal pause before *"percent"* (33.26–34.75 s); the 4.36 s clip keeps both halves.

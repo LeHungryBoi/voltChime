@@ -75,8 +75,8 @@ A regular pack holds one clip per level. A **multi-take pack** holds several alt
   "language": "ja",
   "description": "Multiple takes per battery step",
   "takes": [
-    { "id": "take1", "label": "Warm", "dir": "takes/take1" },
-    { "id": "take2", "label": "Calm", "dir": "takes/take2" }
+    { "id": "take1", "label": "Warm", "sub": "V1", "dir": "takes/take1" },
+    { "id": "take2", "label": "Calm", "sub": "", "dir": "takes/take2" }
   ]
 }
 ```
@@ -94,10 +94,12 @@ my_multitake_pack.zip
 |---|---|---|
 | `dir` | **Yes** | Folder of that take, relative to the pack root. It uses the same conventions as a regular pack (`<level>.<ext>`, optional `charging/<level>.<ext>` or `<level>_charging.<ext>`). |
 | `id` | No | Stable identifier persisted for on/off state (defaults to the folder name; deduplicated automatically). |
-| `label` | No | Optional short caption shown under "Take N" in the app. |
+| `label` | No | Optional short caption shown as the take title (falls back to "Take N"). |
+| `sub` | No | Optional small mono caption shown under the take title (e.g. `V1`, `s12345`). |
 
 - **Playback**: for the triggered level, VoltChime picks a random **enabled** take among those that have a clip for that level, avoiding an immediate repeat of the last take played for that level. When charging, a take's charging clip is preferred over its discharge clip.
-- **Per-pack take switches**: expand the pack card and tap **Edit Takes** to open the Take Editor dialog; its scrollable per-level boxes list every take with a ▶ audition button and an on/off switch. Tapping ▶ auditions that take (even if switched off). Switching a take off excludes it from playback for every level of that pack. All takes start enabled; the disabled set is stored per pack on-device in DataStore. The expanded card itself stays compact: the usual two rows of 10% step buttons plus a thin 10-dot LED strip showing which steps have at least one enabled take.
+- **Take bar (expanded card)**: multi-take cards add a thin recessed bar above the 2×5 step grid with one numbered keycap per take and a right-side current/last-played take readout. Tapping a number solo-locks that take (tap again to resume cycling all enabled takes); locking a disabled take re-enables it. Each step button also shows one tiny colored dot per take: dim = off, muted = another take is solo-locked, bright/pulsing = currently playing.
+- **Take editor**: tap **Edit Takes** to open the Take Editor dialog. A left 10%–100% level-index column jumps to and highlights the matching per-level box; each box holds a 3-column grid of take tiles (`01`–`99` number toggle, play/pause latch key, label + optional `sub`, and 5 color bricks). The number key switches that take on/off across every level of the pack; the play key auditions that take at that level (even if switched off) and latches while playing. All takes start enabled; the disabled set is stored per pack on-device in DataStore.
 - **Fallback**: if every take for a level is switched off (or no take has a clip there), that level falls back to **System TTS** exactly like a regular pack. 100% is not special.
 - `clips` / root-level `<level>.<ext>` files are ignored for multi-take packs; use `takes` only.
 

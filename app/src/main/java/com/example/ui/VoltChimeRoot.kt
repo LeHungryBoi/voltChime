@@ -142,7 +142,10 @@ fun VoltChimeRoot(
     VoicePackTakeEditorDialog(
       pack = pack,
       disabledTakeIds = state.settings.disabledVoiceTakes[pack.id].orEmpty(),
-      onPreviewTake = { level, takeId -> viewModel.previewVoiceTake(pack.id, level, takeId) },
+      activePlayback = state.activeVoicePlayback,
+      onToggleTakePreview = { level, takeId ->
+        viewModel.toggleVoiceTakePreview(pack.id, level, takeId)
+      },
       onToggleTake = { takeId, enabled -> viewModel.setVoiceTakeEnabled(pack.id, takeId, enabled) },
       onDismiss = viewModel::closeTakeEditor,
     )
@@ -194,13 +197,8 @@ private fun TabContent(
           onOpenFormatGuide = { viewModel.setShowFormatGuide(true) },
           onSelectPack = viewModel::selectVoicePack,
           onTogglePackExpanded = viewModel::togglePackExpanded,
-          onPreviewPackStep = { packId, step ->
-            viewModel.previewAnnouncement(
-              level = step,
-              overrideMode = OutputMode.VOICE_PACK,
-              overridePackId = packId,
-            )
-          },
+          onPreviewPackStep = viewModel::previewVoicePackStep,
+          onSelectSoloTake = viewModel::selectSoloTake,
           onRequestDeletePack = viewModel::requestDeletePack,
           onOpenTakeEditor = viewModel::openTakeEditor,
         )
