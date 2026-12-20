@@ -1,0 +1,132 @@
+{
+  "variant": "mimo_v1_without_at",
+  "engine": "Xiaomi MiMo Studio MiMo-V2.5-TTS (导演演绎 / director mode, cloned preset)",
+  "prompt_version": "V1",
+  "style_prompt": "Character: A regal, composed woman — a queenly monarch with a clear, refined, resonant voice and an air of effortless authority.\nScene: A quiet, stately chamber; she is addressing a listener calmly and up close — intimate yet commanding, never needing to raise her voice.\nDirection: Measured pace, precise and crisp articulation, every word placed deliberately. Calm, poised, quietly commanding — steady volume, elegant phrasing, subtle weight on key words, natural pauses at the sentence periods. Understated and dignified, never theatrical, never rushed, never sing-song.",
+  "line": "without_at",
+  "cloned_voice_preset": "the-regal-monarch",
+  "source_render": "Regal Monarch voice/English line/_renders/V1_tts_mimo-v2.5-tts_35830814.mp3",
+  "source_render_sha256": "b290fdd12d3dd37b28546570d8279c1fc6a61d70fe3ccfbf964a8347c7cbf383",
+  "levels": [
+    0,
+    10,
+    20,
+    30,
+    40,
+    50,
+    60,
+    70,
+    80,
+    90,
+    100
+  ],
+  "lines": {
+    "0": "Battery zero percent.",
+    "10": "Battery ten percent.",
+    "20": "Battery twenty percent.",
+    "30": "Battery thirty percent.",
+    "40": "Battery forty percent.",
+    "50": "Battery fifty percent.",
+    "60": "Battery sixty percent.",
+    "70": "Battery seventy percent.",
+    "80": "Battery eighty percent.",
+    "90": "Battery ninety percent.",
+    "100": "Battery one hundred percent."
+  },
+  "speech_segments_seconds": {
+    "0": [
+      0.0,
+      2.678333
+    ],
+    "10": [
+      3.666083,
+      6.172667
+    ],
+    "20": [
+      6.963917,
+      9.471667
+    ],
+    "30": [
+      10.345625,
+      12.811625
+    ],
+    "40": [
+      13.654667,
+      16.484917
+    ],
+    "50": [
+      17.277917,
+      19.974708
+    ],
+    "60": [
+      20.841167,
+      23.485917
+    ],
+    "70": [
+      24.288333,
+      26.948625
+    ],
+    "80": [
+      27.793083,
+      30.564667
+    ],
+    "90": [
+      31.386083,
+      34.110792
+    ],
+    "100": [
+      34.878292,
+      38.528125
+    ]
+  },
+  "clip_windows_seconds": {
+    "0": [
+      0.0,
+      2.878333
+    ],
+    "10": [
+      3.586083,
+      6.372667
+    ],
+    "20": [
+      6.883917,
+      9.671667
+    ],
+    "30": [
+      10.265625,
+      13.011625
+    ],
+    "40": [
+      13.574667,
+      16.684917
+    ],
+    "50": [
+      17.197917,
+      20.174708
+    ],
+    "60": [
+      20.761167,
+      23.685917
+    ],
+    "70": [
+      24.208333,
+      27.148625
+    ],
+    "80": [
+      27.713083,
+      30.764667
+    ],
+    "90": [
+      31.306083,
+      34.310792
+    ],
+    "100": [
+      34.798292,
+      38.728125
+    ]
+  },
+  "lead_pad_seconds": 0.08,
+  "tail_pad_seconds": 0.2,
+  "excluded_ai_watermark": true,
+  "notes": "V1 prompt, 'without at' lines. Lively read with audible in-sentence pauses; the 40.13-41.96 s AI watermark is excluded."
+}

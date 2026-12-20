@@ -11,7 +11,7 @@ param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Rest)
 $repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $rest = @(
   '..\voicegen\pocket_generate_en.py',
-  '--ref-file', (Join-Path $repoRoot 'Regal Monarch voice\voice samples\the-regal-monarch.m4a'),
+  '--ref-file', (Join-Path $repoRoot 'Regal Monarch voice\voice samples\the-regal-monarch_original_voiceSample.m4a'),
   '--ref-name', 'regal_monarch',
   '--out-root', (Join-Path $repoRoot 'Regal Monarch voice\English line')
 ) + @($Rest)

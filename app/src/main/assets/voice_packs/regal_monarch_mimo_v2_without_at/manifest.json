@@ -1,0 +1,10 @@
+{
+  "formatVersion": 1,
+  "id": "regal_monarch_mimo_v2_without_at",
+  "name": "Regal Monarch (MiMo V2, no at)",
+  "author": "VoltChime",
+  "version": "1.0",
+  "language": "en",
+  "description": "MiMo-V2.5-TTS clone · V2 prompt (flatter) · 'Battery X percent.'",
+  "builtin": true
+}

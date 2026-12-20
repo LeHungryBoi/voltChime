@@ -1,0 +1,10 @@
+{
+  "formatVersion": 1,
+  "id": "regal_monarch_mimo_v1_with_at",
+  "name": "Regal Monarch (MiMo V1, with at)",
+  "author": "VoltChime",
+  "version": "1.0",
+  "language": "en",
+  "description": "MiMo-V2.5-TTS clone · V1 prompt (livelier) · 'Battery at X percent.'",
+  "builtin": true
+}

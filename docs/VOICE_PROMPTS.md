@@ -1,8 +1,11 @@
-# Voice Design Prompts & Style Instructions — "Chuck"
+# Voice Design Prompts & Style Instructions
 
-Exact voice descriptions and instructions used for the "Chuck" character-voice
-experiments (MiMo Studio and Qwen3-TTS). This voice is **not bundled** in any
-released pack; it is kept here for reproducibility.
+Exact voice descriptions, MiMo Studio style instructions, and voice-design prompts
+used for the "Chuck" character-voice experiments and the bundled Regal Monarch
+variants. The full prompts are documented here; the in-app manifests carry only a
+short version note. The Chuck voice is **not bundled** in any released pack — it is
+kept here for reproducibility; the Regal Monarch MiMo variants are bundled (see
+section 5 and `Regal Monarch voice/README.md`).
 
 ## 1. Original voice brief
 
@@ -87,3 +90,63 @@ Reference audition line: `Hey, it's Chuck! Battery's at eighty percent. Not bad,
 - The bundled OBY Japanese pack (`oby_ja`) is a separate Irodori-TTS clone of the OBY reference sample — see
   [`tools/voicegen/README.md`](../tools/voicegen/README.md) and
   [`OBY voice/Japanese line/README.md`](../OBY%20voice/Japanese%20line/README.md).
+
+## 5. Regal Monarch (Google AI Studio preset → Xiaomi MiMo Studio)
+
+**Voice source:** the **"The Regal Monarch"** preset in Google AI Studio
+(`gemini-3.8-flash-tts`), whose voice card describes it as *"Measured, precise,
+quietly commanding."* Preview page (free in the browser):
+<https://aistudio.google.com/generate-speech?model=gemini-3.8-flash-tts>; sample:
+<https://www.gstatic.com/aistudio/voices/samples/the-regal-monarch.m4a>. Sample
+preview lines: *"We are most pleased you have come. Do send it a little straighter.
+History is watching."* The character is a **female, upper-class / ruling-class
+monarch** — refined and poised, a little **sassy** and a little **stern**; her
+authority is classy and velvet-gloved, never brute-force or barbaric.
+
+**How it was rendered:** Xiaomi MiMo Studio free trial (<https://mimo.mi.com/studio/>)
+— the sample was cloned in 音色克隆 (`MiMo-V2.5-TTS-VoiceClone`, saved as preset
+`the-regal-monarch`), then rendered in 语音合成 → 导演演绎 (`MiMo-V2.5-TTS`) with a
+风格指令 (style instruction) and 播报文本 (line text). Four renders were kept:
+style prompt V1 or V2 × the two line wordings below.
+
+### 5.1 Style instruction V1 — first prompt, livelier (worked better in MiMo)
+
+```text
+Character: A regal, composed woman — a queenly monarch with a clear, refined, resonant voice and an air of effortless authority.
+Scene: A quiet, stately chamber; she is addressing a listener calmly and up close — intimate yet commanding, never needing to raise her voice.
+Direction: Measured pace, precise and crisp articulation, every word placed deliberately. Calm, poised, quietly commanding — steady volume, elegant phrasing, subtle weight on key words, natural pauses at the sentence periods. Understated and dignified, never theatrical, never rushed, never sing-song.
+```
+
+### 5.2 Style instruction V2 — after the character clarification, flatter
+
+```text
+Character: A regal, upper-class female monarch — a queen accustomed to being obeyed, with a refined, clear, polished voice. Poised and elegant, with a dry, sassy wit and a stern edge: composed, faintly amused, and quietly terrifying in her courtesy.
+Scene: A stately court chamber; she speaks up close and unhurried, as though addressing someone who already knows their place. Refined, intimate, never theatrical or loud.
+Direction: Measured pace, precise and crisp articulation, every word placed deliberately. Quietly commanding, a little sassy and a little stern — calm, steady volume with a velvet edge of warning, subtle ironic warmth, and crisp weight on key words. She never raises her voice and is never brute-force or barbaric; her authority is effortless, her politeness chilling. Classy and understated, never rushed, never sing-song.
+```
+
+### 5.3 English line wordings tried
+
+With "at":
+
+```text
+Battery at zero percent. Battery at ten percent. Battery at twenty percent. Battery at thirty percent. Battery at forty percent. Battery at fifty percent. Battery at sixty percent. Battery at seventy percent. Battery at eighty percent. Battery at ninety percent. Battery at one hundred percent.
+```
+
+Without "at":
+
+```text
+Battery zero percent. Battery ten percent. Battery twenty percent. Battery thirty percent. Battery forty percent. Battery fifty percent. Battery sixty percent. Battery seventy percent. Battery eighty percent. Battery ninety percent. Battery one hundred percent.
+```
+
+### 5.4 Outcome and files
+
+- V1 is more **lively**; V2 is **flatter**. All four combinations are bundled as
+  built-in offline packs `regal_monarch_mimo_v1_with_at`,
+  `regal_monarch_mimo_v1_without_at`, `regal_monarch_mimo_v2_with_at` and
+  `regal_monarch_mimo_v2_without_at` (in-app names "Regal Monarch (MiMo V1, with at)",
+  "(MiMo V1, no at)", "(MiMo V2, with at)", "(MiMo V2, no at)"). The earlier Pocket
+  TTS clone is bundled as `regal_monarch_en`, "Regal Monarch (Pocket TTS)".
+- Raw MiMo renders, both voice samples, the watermark-trimming/splitting details and
+  the Pocket TTS regeneration steps are in
+  [`Regal Monarch voice/README.md`](../Regal%20Monarch%20voice/README.md).

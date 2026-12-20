@@ -10,7 +10,7 @@ Examples (run through tools/voicegen/pocket.ps1 or the generate_*.ps1 wrappers):
   pocket_generate_en.py                         # all levels 0..100
   pocket_generate_en.py 30                      # only 30%
   pocket_generate_en.py --variant v2 --seed 777 --ref-seconds 20
-  pocket_generate_en.py --ref-file "Regal Monarch voice/voice samples/the-regal-monarch.m4a" \
+  pocket_generate_en.py --ref-file "Regal Monarch voice/voice samples/the-regal-monarch_original_voiceSample.m4a" \
       --ref-name regal_monarch --out-root "Regal Monarch voice/English line"
 
 Output: "<out-root>/<variant>/en_<level>.mp3" (24 kHz mono 128k) plus variant.json; lossless WAV

@@ -6,7 +6,7 @@
   "sampler_decode_steps": 1,
   "seed": 12345,
   "reference_wav": "tools\\pocket-tts\\.local\\work\\ref\\regal_monarch_pocket_ref_15s.wav",
-  "reference_source": "the-regal-monarch.m4a",
+  "reference_source": "the-regal-monarch_original_voiceSample.m4a",
   "reference_seconds": 15,
   "levels": [
     0,

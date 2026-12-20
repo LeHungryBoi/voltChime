@@ -1,0 +1,132 @@
+{
+  "variant": "mimo_v2_with_at",
+  "engine": "Xiaomi MiMo Studio MiMo-V2.5-TTS (导演演绎 / director mode, cloned preset)",
+  "prompt_version": "V2",
+  "style_prompt": "Character: A regal, upper-class female monarch — a queen accustomed to being obeyed, with a refined, clear, polished voice. Poised and elegant, with a dry, sassy wit and a stern edge: composed, faintly amused, and quietly terrifying in her courtesy.\nScene: A stately court chamber; she speaks up close and unhurried, as though addressing someone who already knows their place. Refined, intimate, never theatrical or loud.\nDirection: Measured pace, precise and crisp articulation, every word placed deliberately. Quietly commanding, a little sassy and a little stern — calm, steady volume with a velvet edge of warning, subtle ironic warmth, and crisp weight on key words. She never raises her voice and is never brute-force or barbaric; her authority is effortless, her politeness chilling. Classy and understated, never rushed, never sing-song.",
+  "line": "with_at",
+  "cloned_voice_preset": "the-regal-monarch",
+  "source_render": "Regal Monarch voice/English line/_renders/v2Prompt_tts_mimo-v2.5-tts_35830875.mp3",
+  "source_render_sha256": "3e60bc61de737c5640b41374a05d59a37073329a450c7b030979591e5d72c6bb",
+  "levels": [
+    0,
+    10,
+    20,
+    30,
+    40,
+    50,
+    60,
+    70,
+    80,
+    90,
+    100
+  ],
+  "lines": {
+    "0": "Battery at zero percent.",
+    "10": "Battery at ten percent.",
+    "20": "Battery at twenty percent.",
+    "30": "Battery at thirty percent.",
+    "40": "Battery at forty percent.",
+    "50": "Battery at fifty percent.",
+    "60": "Battery at sixty percent.",
+    "70": "Battery at seventy percent.",
+    "80": "Battery at eighty percent.",
+    "90": "Battery at ninety percent.",
+    "100": "Battery at one hundred percent."
+  },
+  "speech_segments_seconds": {
+    "0": [
+      0.0,
+      1.520792
+    ],
+    "10": [
+      2.508792,
+      3.696375
+    ],
+    "20": [
+      4.508375,
+      6.002417
+    ],
+    "30": [
+      7.025583,
+      8.625208
+    ],
+    "40": [
+      9.725125,
+      11.262625
+    ],
+    "50": [
+      12.128375,
+      13.572708
+    ],
+    "60": [
+      14.592292,
+      16.113125
+    ],
+    "70": [
+      17.151,
+      18.85625
+    ],
+    "80": [
+      19.950625,
+      21.585833
+    ],
+    "90": [
+      22.717833,
+      24.31625
+    ],
+    "100": [
+      25.372,
+      27.283917
+    ]
+  },
+  "clip_windows_seconds": {
+    "0": [
+      0.0,
+      1.720792
+    ],
+    "10": [
+      2.428792,
+      3.896375
+    ],
+    "20": [
+      4.428375,
+      6.202417
+    ],
+    "30": [
+      6.945583,
+      8.825208
+    ],
+    "40": [
+      9.645125,
+      11.462625
+    ],
+    "50": [
+      12.048375,
+      13.772708
+    ],
+    "60": [
+      14.512292,
+      16.313125
+    ],
+    "70": [
+      17.071,
+      19.05625
+    ],
+    "80": [
+      19.870625,
+      21.785833
+    ],
+    "90": [
+      22.637833,
+      24.51625
+    ],
+    "100": [
+      25.292,
+      27.483917
+    ]
+  },
+  "lead_pad_seconds": 0.08,
+  "tail_pad_seconds": 0.2,
+  "excluded_ai_watermark": true,
+  "notes": "V2 prompt, 'with at' lines. The render speaks 'Battery at one hundred percent.' twice at the end (25.37-27.28 s and 28.53-30.40 s); the first take is kept. The 31.49-33.32 s AI watermark is excluded."
+}
