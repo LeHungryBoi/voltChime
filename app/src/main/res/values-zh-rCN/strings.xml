@@ -83,9 +83,11 @@
     <string name="voices_pack_guide">格式说明</string>
     <string name="voices_pack_empty_title">尚未导入语音包</string>
     <string name="voices_pack_empty_desc">点击「导入 .ZIP 语音包」加载自定义语音，或打开「格式说明」导出示例模板。</string>
-    <string name="voices_pack_active_badge">使用中</string>
     <string name="voices_pack_builtin_badge">内置</string>
-    <string name="voices_pack_coverage">%1$d / 10 个音频</string>
+    <string name="voices_pack_select_cd">使用 %1$s 语音包</string>
+    <string name="voices_pack_charging_short">充电</string>
+    <string name="voices_pack_charging_cd">含 %1$d 个充电专用音频</string>
+    <string name="voices_pack_missing_cd">缺少 %1$d 个音频，将回退到系统 TTS</string>
     <string name="voices_pack_meta">v%1$s · %2$s · %3$s</string>
     <string name="voices_pack_unknown_author">未知作者</string>
     <string name="voices_pack_expand_cd">展开或收起 %1$s 的音频列表</string>
@@ -93,7 +95,6 @@
     <string name="voices_pack_clips_hint">点击刻度试听。橙色指示灯 = 自定义音频，灰色 = 回退 TTS。</string>
     <string name="voices_pack_clip_custom">音频</string>
     <string name="voices_pack_clip_tts">TTS</string>
-    <string name="voices_pack_charging_variants">+%1$d 个充电专用音频</string>
     <string name="voices_pack_delete_title">删除语音包？</string>
     <string name="voices_pack_delete_message">确定要移除“%1$s”及其已解压的音频文件吗？</string>
     <string name="voices_pack_delete_confirm">删除</string>

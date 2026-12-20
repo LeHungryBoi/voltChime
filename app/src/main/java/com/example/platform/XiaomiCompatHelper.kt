@@ -34,10 +34,38 @@ enum class SystemSettingsTarget {
 object XiaomiCompatHelper {
 
   fun isXiaomiDevice(): Boolean {
+    if (isLineageOs()) return false
     val brand = Build.BRAND.orEmpty().lowercase(Locale.ROOT)
     val manufacturer = Build.MANUFACTURER.orEmpty().lowercase(Locale.ROOT)
-    return brand in XIAOMI_BRANDS || manufacturer in XIAOMI_BRANDS
+    if (brand in XIAOMI_BRANDS || manufacturer in XIAOMI_BRANDS) return true
+    // Fallback for MIUI/HyperOS ports and ROMs that report a non-Xiaomi brand.
+    return MIUI_HYPEROS_PROPS.any { readSystemProperty(it) != null }
   }
+
+  /**
+   * Detects LineageOS/CyanogenMod traces (including Xiaomi hardware running LineageOS) so
+   * the MIUI/HyperOS setup UI is never shown on AOSP-based custom ROMs.
+   */
+  fun isLineageOs(): Boolean {
+    if (LINEAGE_PROPS.any { readSystemProperty(it) != null }) return true
+    val fingerprint = Build.FINGERPRINT.orEmpty().lowercase(Locale.ROOT)
+    val display = Build.DISPLAY.orEmpty().lowercase(Locale.ROOT)
+    return LINEAGE_TRACES.any { trace ->
+      fingerprint.contains(trace) || display.contains(trace)
+    }
+  }
+
+  /**
+   * Reads a hidden Android system property through reflection. Returns null when the property
+   * is empty or inaccessible (hidden-API restrictions on newer Android releases).
+   */
+  private fun readSystemProperty(key: String): String? =
+    runCatching {
+        val properties = Class.forName("android.os.SystemProperties")
+        val getter = properties.getMethod("get", String::class.java)
+        (getter.invoke(null, key) as? String)?.trim()?.takeIf { it.isNotEmpty() }
+      }
+      .getOrNull()
 
   /**
    * Reads Android's public Doze exemption and background restriction flags (no permission needed).
@@ -181,4 +209,22 @@ object XiaomiCompatHelper {
     )
 
   private val XIAOMI_BRANDS = setOf("xiaomi", "redmi", "poco", "blackshark")
+
+  private val LINEAGE_PROPS =
+    listOf(
+      "ro.lineage.version",
+      "ro.lineage.build.version",
+      "ro.modversion",
+      "ro.cm.version",
+    )
+
+  private val LINEAGE_TRACES = listOf("lineage", "cyanogen")
+
+  private val MIUI_HYPEROS_PROPS =
+    listOf(
+      "ro.miui.ui.version.name",
+      "ro.miui.ui.version.code",
+      "ro.mi.os.version.name",
+      "ro.mi.os.version.incremental",
+    )
 }

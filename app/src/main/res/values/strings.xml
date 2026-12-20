@@ -83,9 +83,11 @@
     <string name="voices_pack_guide">Format Guide</string>
     <string name="voices_pack_empty_title">No Voice Packs Installed</string>
     <string name="voices_pack_empty_desc">Tap Import .ZIP Pack to load a custom voice preset, or open the Format Guide to export a starter template.</string>
-    <string name="voices_pack_active_badge">ACTIVE</string>
     <string name="voices_pack_builtin_badge">BUILT-IN</string>
-    <string name="voices_pack_coverage">%1$d / 10 clips</string>
+    <string name="voices_pack_select_cd">Use %1$s voice pack</string>
+    <string name="voices_pack_charging_short">CHG</string>
+    <string name="voices_pack_charging_cd">Includes %1$d charging clip(s)</string>
+    <string name="voices_pack_missing_cd">Missing %1$d clip(s); falls back to System TTS</string>
     <string name="voices_pack_meta">v%1$s · %2$s · %3$s</string>
     <string name="voices_pack_unknown_author">Unknown author</string>
     <string name="voices_pack_expand_cd">Toggle clip list for %1$s</string>
@@ -93,7 +95,6 @@
     <string name="voices_pack_clips_hint">Tap a step to preview. Orange LED = custom clip, grey = TTS fallback.</string>
     <string name="voices_pack_clip_custom">CLIP</string>
     <string name="voices_pack_clip_tts">TTS</string>
-    <string name="voices_pack_charging_variants">+%1$d charging clip(s)</string>
     <string name="voices_pack_delete_title">Delete Voice Pack?</string>
     <string name="voices_pack_delete_message">Remove “%1$s” and its extracted audio files from this device?</string>
     <string name="voices_pack_delete_confirm">Delete</string>

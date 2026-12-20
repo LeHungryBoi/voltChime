@@ -48,6 +48,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
@@ -65,6 +68,7 @@ import com.example.ui.components.TactileFormatters
 import com.example.ui.components.TactilePanel
 import com.example.ui.components.TactileSectionHeader
 import com.example.ui.components.TactileSegmentedControl
+import com.example.ui.components.TactileSwitch
 import com.example.ui.components.TactileWell
 import com.example.ui.theme.VoltChimeTheme
 import com.example.viewmodel.VoltChimeUiState
@@ -538,18 +542,52 @@ private fun VoicePackCard(
       authorText,
       TactileFormatters.formatBytes(pack.sizeBytes),
     )
+  val selectDescription = stringResource(R.string.voices_pack_select_cd, pack.name)
 
   TactilePanel(
     borderColor = if (isActive) t.primaryBorder else t.panelBorder,
-    contentPadding = PaddingValues(14.dp),
+    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
     modifier = Modifier.testTag("voice_pack_card_${pack.id}"),
   ) {
     Row(
-      modifier =
-        Modifier.fillMaxWidth()
-          .clip(RoundedCornerShape(8.dp))
-          .clickable(role = Role.RadioButton, onClick = onSelect)
-          .padding(vertical = 2.dp),
+      modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(
+        text = pack.name,
+        style = MaterialTheme.typography.titleMedium,
+        color = t.inkPrimary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.weight(1f),
+      )
+      Spacer(modifier = Modifier.width(8.dp))
+      PackIndicatorCluster(pack = pack)
+    }
+    Spacer(modifier = Modifier.height(2.dp))
+    Text(
+      text = metaText,
+      style = MaterialTheme.typography.bodySmall,
+      color = t.inkMuted,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
+    if (pack.description.isNotBlank()) {
+      Spacer(modifier = Modifier.height(3.dp))
+      Text(
+        text = pack.description,
+        style = MaterialTheme.typography.bodySmall,
+        color = t.inkSecondary,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
+
+    Spacer(modifier = Modifier.height(4.dp))
+
+    // Mixer-style channel strip: status LED + tactile selection switch, then pack actions.
+    Row(
+      modifier = Modifier.fillMaxWidth(),
       verticalAlignment = Alignment.CenterVertically,
     ) {
       LedIndicator(
@@ -557,46 +595,16 @@ private fun VoicePackCard(
         glowColor = if (isActive) t.ledOrangeGlow else Color.Transparent,
         size = 11.dp,
       )
-      Spacer(modifier = Modifier.width(10.dp))
-      Column(modifier = Modifier.weight(1f)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-          Text(
-            text = pack.name,
-            style = MaterialTheme.typography.titleMedium,
-            color = t.inkPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
-          )
-          if (isActive) {
-            Spacer(modifier = Modifier.width(8.dp))
-            TactileBadge(
-              text = stringResource(R.string.voices_pack_active_badge),
-              backgroundColor = t.primaryTint,
-              borderColor = t.primaryBorder,
-              textColor = if (t.isDark) t.ledOrange else t.primaryBottom,
-            )
-          }
-        }
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-          text = metaText,
-          style = MaterialTheme.typography.bodySmall,
-          color = t.inkMuted,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
-        if (pack.description.isNotBlank()) {
-          Spacer(modifier = Modifier.height(3.dp))
-          Text(
-            text = pack.description,
-            style = MaterialTheme.typography.bodySmall,
-            color = t.inkSecondary,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-          )
-        }
-      }
+      Spacer(modifier = Modifier.width(6.dp))
+      TactileSwitch(
+        checked = isActive,
+        onCheckedChange = { checked -> if (checked) onSelect() },
+        activeLedColor = t.ledOrange,
+        modifier =
+          Modifier.testTag("select_pack_${pack.id}")
+            .semantics { contentDescription = selectDescription },
+      )
+      Spacer(modifier = Modifier.weight(1f))
       IconButton(
         onClick = onToggleExpand,
         modifier = Modifier.testTag("expand_pack_${pack.id}"),
@@ -623,58 +631,8 @@ private fun VoicePackCard(
       }
     }
 
-    Spacer(modifier = Modifier.height(10.dp))
-
-    // 10-dot LED coverage strip inside a recessed bar
-    TactileWell(
-      softFill = true,
-      cornerRadius = 8.dp,
-      contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-    ) {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-      ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-          STANDARD_BATTERY_STEPS.forEach { step ->
-            val has = pack.hasStandardClip(step)
-            LedIndicator(
-              color = if (has) t.ledOrange else t.ledOff.copy(alpha = 0.6f),
-              size = 7.dp,
-            )
-          }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-          TactileBadge(text = pack.language.uppercase(Locale.ROOT))
-          TactileBadge(text = stringResource(R.string.voices_pack_coverage, pack.standardCoverageCount))
-        }
-      }
-    }
-
-    if (pack.isBuiltIn || pack.chargingVariantCount > 0) {
-      Spacer(modifier = Modifier.height(6.dp))
-      Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        if (pack.isBuiltIn) {
-          TactileBadge(
-            text = stringResource(R.string.voices_pack_builtin_badge),
-            ledColor = t.ledEmerald,
-          )
-        }
-        if (pack.chargingVariantCount > 0) {
-          TactileBadge(
-            text = stringResource(R.string.voices_pack_charging_variants, pack.chargingVariantCount),
-            ledColor = t.ledAmber,
-          )
-        }
-      }
-    }
-
     AnimatedVisibility(visible = isExpanded) {
-      Column(modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
+      Column(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
         TactileDivider()
         Spacer(modifier = Modifier.height(10.dp))
         Text(
@@ -697,6 +655,54 @@ private fun VoicePackCard(
         }
       }
     }
+  }
+}
+
+@Composable
+private fun PackIndicatorCluster(pack: VoicePack) {
+  val t = VoltChimeTheme.tactile
+  val missingClipCount = STANDARD_BATTERY_STEPS.size - pack.standardCoverageCount
+  Row(
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+  ) {
+    TactileBadge(text = pack.language.uppercase(Locale.ROOT))
+    if (pack.isBuiltIn) {
+      TactileBadge(
+        text = stringResource(R.string.voices_pack_builtin_badge),
+        ledColor = t.ledEmerald,
+      )
+    }
+    if (pack.chargingVariantCount > 0) {
+      PackChargingIndicator(chargingCount = pack.chargingVariantCount)
+    }
+    if (missingClipCount > 0) {
+      Icon(
+        imageVector = Icons.Filled.WarningAmber,
+        contentDescription = stringResource(R.string.voices_pack_missing_cd, missingClipCount),
+        tint = t.ledAmber,
+        modifier = Modifier.size(14.dp),
+      )
+    }
+  }
+}
+
+@Composable
+private fun PackChargingIndicator(chargingCount: Int) {
+  val t = VoltChimeTheme.tactile
+  val description = stringResource(R.string.voices_pack_charging_cd, chargingCount)
+  Row(
+    modifier = Modifier.clearAndSetSemantics { contentDescription = description },
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    LedIndicator(color = t.ledAmber, glowColor = t.ledAmberGlow, size = 8.dp)
+    Spacer(modifier = Modifier.width(4.dp))
+    Text(
+      text = stringResource(R.string.voices_pack_charging_short),
+      style = MaterialTheme.typography.labelSmall,
+      color = t.inkSecondary,
+      maxLines = 1,
+    )
   }
 }
 

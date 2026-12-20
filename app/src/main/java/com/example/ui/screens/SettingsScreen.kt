@@ -168,14 +168,16 @@ fun SettingsScreen(
       }
     }
 
-    item(key = "xiaomi_panel") {
-      XiaomiSetupPanel(
-        isXiaomiDevice = state.isXiaomiDevice,
-        setupStatus = state.setupStatus,
-        onOpenSettings = onOpenSettings,
-        onToggleAutostartConfirmed = onToggleAutostartConfirmed,
-        onToggleRecentsConfirmed = onToggleRecentsConfirmed,
-      )
+    if (state.isXiaomiDevice) {
+      item(key = "xiaomi_panel") {
+        XiaomiSetupPanel(
+          isXiaomiDevice = state.isXiaomiDevice,
+          setupStatus = state.setupStatus,
+          onOpenSettings = onOpenSettings,
+          onToggleAutostartConfirmed = onToggleAutostartConfirmed,
+          onToggleRecentsConfirmed = onToggleRecentsConfirmed,
+        )
+      }
     }
 
     item(key = "about_panel") {

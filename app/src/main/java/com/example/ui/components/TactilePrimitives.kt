@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -576,80 +577,87 @@ fun TactileSwitch(
     modifier =
       modifier
         .minimumInteractiveComponentSize()
-        .size(width = 56.dp, height = 32.dp)
+        .size(width = 56.dp, height = 48.dp)
         .alpha(if (enabled) 1f else 0.5f)
-        .clip(trackShape)
-        .background(trackFill)
-        .drawBehind {
-          // Recessed slot shading: inner top shadow + bottom catch-light
-          drawRect(
-            brush =
-              Brush.verticalGradient(
-                colors = listOf(t.wellInnerShadow, Color.Transparent),
-                startY = 0f,
-                endY = 10f,
-              ),
-            size = Size(size.width, 10f),
-          )
-          drawLine(
-            color = t.wellBottomHighlight,
-            start = Offset(5f, size.height - 1f),
-            end = Offset(size.width - 5f, size.height - 1f),
-            strokeWidth = 1.5f,
-          )
-        }
-        .border(1.dp, trackBorder, trackShape)
-        .clickable(
+        .toggleable(
+          value = checked,
           interactionSource = interactionSource,
           indication = null,
           enabled = enabled,
           role = Role.Switch,
-          onClick = { onCheckedChange(!checked) },
-        )
-        .padding(3.dp),
-    contentAlignment = Alignment.CenterStart,
+          onValueChange = onCheckedChange,
+        ),
+    contentAlignment = Alignment.Center,
   ) {
     Box(
       modifier =
-        Modifier.offset(x = thumbOffset, y = thumbPressOffset)
-          .size(width = 26.dp, height = 24.dp)
-          .shadow(thumbShadow, thumbShape, false, t.panelDropShadow, t.panelDropShadow)
-          .clip(thumbShape)
-          .background(Brush.verticalGradient(listOf(t.keycapTop, t.keycapBottom)))
+        Modifier.size(width = 56.dp, height = 32.dp)
+          .clip(trackShape)
+          .background(trackFill)
           .drawBehind {
-            // Keycap specular edge + two knurled grip grooves at the trailing corner
+            // Recessed slot shading: inner top shadow + bottom catch-light
+            drawRect(
+              brush =
+                Brush.verticalGradient(
+                  colors = listOf(t.wellInnerShadow, Color.Transparent),
+                  startY = 0f,
+                  endY = 10f,
+                ),
+              size = Size(size.width, 10f),
+            )
             drawLine(
-              color = t.panelHighlight.copy(alpha = if (t.isDark) 0.22f else 0.85f),
-              start = Offset(4f, 1.5f),
-              end = Offset(size.width - 4f, 1.5f),
+              color = t.wellBottomHighlight,
+              start = Offset(5f, size.height - 1f),
+              end = Offset(size.width - 5f, size.height - 1f),
               strokeWidth = 1.5f,
             )
-            val grooveColor = t.keycapBorder.copy(alpha = 0.55f)
-            drawLine(
-              grooveColor,
-              Offset(size.width - 9f, size.height - 8f),
-              Offset(size.width - 9f, size.height - 4f),
-              1.2f,
-            )
-            drawLine(
-              grooveColor,
-              Offset(size.width - 6f, size.height - 8f),
-              Offset(size.width - 6f, size.height - 4f),
-              1.2f,
-            )
           }
-          .border(
-            width = 1.dp,
-            color = if (checked) lerp(t.keycapBorder, activeColor, 0.4f) else t.keycapBorder,
-            shape = thumbShape,
-          ),
-      contentAlignment = Alignment.Center,
+          .border(1.dp, trackBorder, trackShape)
+          .padding(3.dp),
+      contentAlignment = Alignment.CenterStart,
     ) {
-      LedIndicator(
-        color = ledColor,
-        glowColor = if (checked) activeColor.copy(alpha = 0.55f) else Color.Transparent,
-        size = 10.dp,
-      )
+      Box(
+        modifier =
+          Modifier.offset(x = thumbOffset, y = thumbPressOffset)
+            .size(width = 26.dp, height = 24.dp)
+            .shadow(thumbShadow, thumbShape, false, t.panelDropShadow, t.panelDropShadow)
+            .clip(thumbShape)
+            .background(Brush.verticalGradient(listOf(t.keycapTop, t.keycapBottom)))
+            .drawBehind {
+              // Keycap specular edge + two knurled grip grooves at the trailing corner
+              drawLine(
+                color = t.panelHighlight.copy(alpha = if (t.isDark) 0.22f else 0.85f),
+                start = Offset(4f, 1.5f),
+                end = Offset(size.width - 4f, 1.5f),
+                strokeWidth = 1.5f,
+              )
+              val grooveColor = t.keycapBorder.copy(alpha = 0.55f)
+              drawLine(
+                grooveColor,
+                Offset(size.width - 9f, size.height - 8f),
+                Offset(size.width - 9f, size.height - 4f),
+                1.2f,
+              )
+              drawLine(
+                grooveColor,
+                Offset(size.width - 6f, size.height - 8f),
+                Offset(size.width - 6f, size.height - 4f),
+                1.2f,
+              )
+            }
+            .border(
+              width = 1.dp,
+              color = if (checked) lerp(t.keycapBorder, activeColor, 0.4f) else t.keycapBorder,
+              shape = thumbShape,
+            ),
+        contentAlignment = Alignment.Center,
+      ) {
+        LedIndicator(
+          color = ledColor,
+          glowColor = if (checked) activeColor.copy(alpha = 0.55f) else Color.Transparent,
+          size = 10.dp,
+        )
+      }
     }
   }
 }

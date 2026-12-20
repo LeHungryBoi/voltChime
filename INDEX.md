@@ -52,7 +52,7 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `app/src/main/java/com/example/audio/AnnouncementCoordinator.kt` — Orchestrates System TTS (EN/JA), `MediaPlayer` file and `asset://` clips (with cache fallback), bundled chime, transient audio ducking, short playback wake lock, opt-in Silent/DND gating, and automatic TTS fallback.
 - `app/src/main/java/com/example/platform/BatteryReader.kt` — Reads and parses Android's sticky `ACTION_BATTERY_CHANGED` intent.
 - `app/src/main/java/com/example/platform/LocaleController.kt` — Applies per-app locale (`en`, `zh-CN`, `zh-TW`) via `LocaleManager` (API 33+) or `ConfigurationContext` wrapping (API 24–32).
-- `app/src/main/java/com/example/platform/XiaomiCompatHelper.kt` — Detects Xiaomi/Redmi/POCO devices, checks public Android battery-optimization and notification-channel status, and opens MIUI/HyperOS or standard Android battery-exemption/settings screens with safe fallbacks.
+- `app/src/main/java/com/example/platform/XiaomiCompatHelper.kt` — Detects Xiaomi/Redmi/POCO devices via brand/manufacturer and MIUI/HyperOS properties while excluding LineageOS/CyanogenMod, checks public Android battery-optimization and notification-channel status, and opens MIUI/HyperOS or standard Android battery-exemption/settings screens with safe fallbacks.
 
 ## Background Services
 - `app/src/main/java/com/example/service/BatteryMonitorService.kt` — `START_STICKY` foreground service (`specialUse`) listening passively to `ACTION_BATTERY_CHANGED` with a silent persistent status notification and Stop action.
@@ -68,9 +68,9 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `app/src/main/java/com/example/ui/theme/Theme.kt` — `VoltChimeTheme(darkTheme)`, `LocalTactileColors`, Material 3 light/dark color schemes, and hardware shapes.
 - `app/src/main/java/com/example/ui/components/TactilePrimitives.kt` — Reusable 3D hardware widgets (`TactileChassisBackground`, `TactilePanel`, `TactileWell`, `TactileDivider`, `TactileSectionHeader`, `LedIndicator`, `TactileBadge`, `TactileButton`, `TactileSwitch`, `TactileCheckbox`, `TactileSegmentedControl`, `TactileSettingRow`, `TactileFormatters`).
 - `app/src/main/java/com/example/ui/components/TactileNavigation.kt` — `TactileHeaderBar`, `TactileBottomDock`, and `TactileNavRail`.
-- `app/src/main/java/com/example/ui/components/XiaomiSetupPanel.kt` — 5-step Xiaomi/HyperOS checklist panel with live auto-verified status badges, 5-LED summary well, and manual checkboxes for Autostart and Recents lock.
-- `app/src/main/java/com/example/ui/screens/MonitorScreen.kt` — Home tab: LCD battery readout, 10-step tappable gauge, master/direction switches, quick test, Xiaomi banner, and recent activity log.
-- `app/src/main/java/com/example/ui/screens/VoicesScreen.kt` — Voices tab: mode switcher, System TTS panel, default audio file panel, and imported voice pack list with expandable clip-preview grids.
+- `app/src/main/java/com/example/ui/components/XiaomiSetupPanel.kt` — 5-step Xiaomi/HyperOS checklist panel with live auto-verified status badges, 5-LED summary well, and manual checkboxes for Autostart and Recents lock (rendered only on detected Xiaomi/HyperOS devices).
+- `app/src/main/java/com/example/ui/screens/MonitorScreen.kt` — Home tab: LCD battery readout, 10-step tappable gauge, master/direction switches, quick test, Xiaomi banner (Xiaomi/HyperOS only), and recent activity log.
+- `app/src/main/java/com/example/ui/screens/VoicesScreen.kt` — Voices tab: mode switcher, System TTS panel, default audio file panel, and imported voice pack list with hardware switch/LED selection, compact top-right indicators, and expandable clip-preview grids.
 - `app/src/main/java/com/example/ui/screens/VoicePackDialogs.kt` — `VoicePackFormatGuideDialog` (with template export) and `DeleteVoicePackDialog`.
 - `app/src/main/java/com/example/ui/screens/SettingsScreen.kt` — Settings tab: trilingual language switcher, audio/boot toggles, Xiaomi/HyperOS checklist, and build/permission info.
 
