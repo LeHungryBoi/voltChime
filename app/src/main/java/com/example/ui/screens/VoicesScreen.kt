@@ -561,14 +561,16 @@ private fun VoicePackCard(
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.weight(1f),
       )
-      Spacer(modifier = Modifier.width(8.dp))
+      Spacer(modifier = Modifier.width(6.dp))
+      PackIndicatorCluster(pack = pack)
+      Spacer(modifier = Modifier.width(6.dp))
       // Mixer-style channel switch at the top-right corner, under the right thumb.
       LedIndicator(
         color = if (isActive) t.ledOrange else t.ledOff,
         glowColor = if (isActive) t.ledOrangeGlow else Color.Transparent,
         size = 12.dp,
       )
-      Spacer(modifier = Modifier.width(6.dp))
+      Spacer(modifier = Modifier.width(4.dp))
       TactileSwitch(
         checked = isActive,
         onCheckedChange = { checked -> if (checked) onSelect() },
@@ -578,41 +580,38 @@ private fun VoicePackCard(
             .semantics { contentDescription = selectDescription },
       )
     }
-    Spacer(modifier = Modifier.height(2.dp))
+    Spacer(modifier = Modifier.height(6.dp))
+    Text(
+      text = metaText,
+      style = MaterialTheme.typography.bodySmall,
+      color = t.inkMuted,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    // Description fills the bottom of the card; expand/delete stay right-aligned behind a
+    // vertical separator for right-thumb reach.
     Row(
       modifier = Modifier.fillMaxWidth(),
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      Text(
-        text = metaText,
-        style = MaterialTheme.typography.bodySmall,
-        color = t.inkMuted,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.weight(1f),
-      )
-      Spacer(modifier = Modifier.width(8.dp))
-      PackIndicatorCluster(pack = pack)
-    }
-    if (pack.description.isNotBlank()) {
-      Spacer(modifier = Modifier.height(3.dp))
-      Text(
-        text = pack.description,
-        style = MaterialTheme.typography.bodySmall,
-        color = t.inkSecondary,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-      )
-    }
-
-    Spacer(modifier = Modifier.height(4.dp))
-
-    // Expand/delete actions stay right-aligned for right-thumb reach.
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.End,
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
+      if (pack.description.isNotBlank()) {
+        Text(
+          text = pack.description,
+          style = MaterialTheme.typography.bodySmall,
+          color = t.inkSecondary,
+          maxLines = 2,
+          overflow = TextOverflow.Ellipsis,
+          modifier = Modifier.weight(1f),
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        PackActionSeparator()
+        Spacer(modifier = Modifier.width(2.dp))
+      } else {
+        Spacer(modifier = Modifier.weight(1f))
+      }
       IconButton(
         onClick = onToggleExpand,
         modifier = Modifier.testTag("expand_pack_${pack.id}"),
@@ -663,6 +662,15 @@ private fun VoicePackCard(
         }
       }
     }
+  }
+}
+
+@Composable
+private fun PackActionSeparator() {
+  val t = VoltChimeTheme.tactile
+  Row {
+    Box(modifier = Modifier.width(1.dp).height(26.dp).background(t.grooveDark))
+    Box(modifier = Modifier.width(1.dp).height(26.dp).background(t.grooveLight))
   }
 }
 
