@@ -1,4 +1,4 @@
-# Manually generate the English cross-lingual version of the OBY Japanese v7 voice with Kyutai Pocket TTS.
+# Manually generate the Cross Synthesis English version of the OBY Japanese v7 voice with Kyutai Pocket TTS.
 # Builds a 15.56 s voice prompt by concatenating six OBY v7 Japanese clips (ja_0/20/40/60/80/100),
 # then clones it to the English battery lines. Output defaults to
 # "voice-material/OBY voice/English line/<variant>/en_<level>.mp3" (0%..100%, uniform lines; 100% is

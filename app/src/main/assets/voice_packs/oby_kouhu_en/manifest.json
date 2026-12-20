@@ -1,10 +1,10 @@
 {
   "formatVersion": 1,
   "id": "oby_kouhu_en",
-  "name": "OBY (English · Cross-Lingual)",
+  "name": "OBY (English · Cross Synthesis)",
   "author": "VoltChime",
   "version": "1.0",
   "language": "en",
-  "description": "English version of the OBY Japanese v7 voice, cloned cross-lingually with Kyutai Pocket TTS from a prompt built out of six v7 Japanese clips.",
+  "description": "English version of the OBY Japanese v7 voice, made with Kyutai Pocket TTS Cross Synthesis from a prompt built out of six v7 Japanese clips.",
   "builtin": true
 }

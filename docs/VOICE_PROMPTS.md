@@ -90,7 +90,7 @@ Reference audition line: `Hey, it's Chuck! Battery's at eighty percent. Not bad,
 - The bundled OBY Japanese multi-take pack (`oby_ja_takes`) is a separate Irodori-TTS clone of the OBY reference sample — see
   [`tools/voicegen/README.md`](../tools/voicegen/README.md) and
   [`voice-material/OBY voice/Japanese line/README.md`](../voice-material/OBY%20voice/Japanese%20line/README.md).
-  Its cross-lingual English version (`oby_kouhu_en`, "OBY (English · Cross-Lingual)") is a Kyutai Pocket TTS clone of six v7 Japanese clips (`ja_0/20/40/60/80/100`) speaking the standard English lines — no text-design prompt.
+  Its Cross Synthesis English version (`oby_kouhu_en`, "OBY (English · Cross Synthesis)") is a Kyutai Pocket TTS clone of six v7 Japanese clips (`ja_0/20/40/60/80/100`) speaking the standard English lines — no text-design prompt.
 - The bundled MouthBreather English pack (`mouthbreather_en`) is a direct Pocket TTS clone of its own reference sample (a separate identity from OBY, no text-design prompt) — see
   [`voice-material/MouthBreather/README.md`](../voice-material/MouthBreather/README.md).
 
@@ -154,9 +154,9 @@ Battery zero percent. Battery ten percent. Battery twenty percent. Battery thirt
   the Pocket TTS regeneration steps are in
   [`voice-material/Regal Monarch voice/README.md`](../voice-material/Regal%20Monarch%20voice/README.md).
 
-## 6. OBY cross-lingual prompt experiment (Pocket TTS)
+## 6. OBY Cross Synthesis prompt experiment (Pocket TTS)
 
-Before settling on the bundled `oby_kouhu_en` cross-lingual English pack, four prompt
+Before settling on the bundled `oby_kouhu_en` Cross Synthesis English pack, four prompt
 recipes were compared with Kyutai Pocket TTS (`english` config, 2026-10 weights, seed 12345,
 all 11 English discharge lines each, no charging variant). Evaluation was manual listening
 only — no WavLM or automatic similarity scoring.
@@ -174,7 +174,7 @@ only — no WavLM or automatic similarity scoring.
 - The clean, consistent v7 concat prompt is clearly the best prompt source and remains the
   recipe of the bundled `oby_kouhu_en`; the raw-prompt family was experiment-only (not bundled).
 - The listening lab (44 clips, prompt files, HTML player, `data.json` / `build_data.py` /
-  `make_page.py`) is kept in the git-ignored temp folder `.tmp/oby_crosslingual_lab/` and is
+  `make_page.py`) is kept in the git-ignored temp folder `.tmp/oby_cross_synthesis_lab/` and is
   not committed. Raw variants can be regenerated with
   `tools/voicegen/pocket_generate_en.py --ref-file <sample> --ref-name <name> --out-root <dir> --variant <variant>`;
   the `raw_clean` and `raw_x3` reference WAVs are Irodori scratch refs generated under
