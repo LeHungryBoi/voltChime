@@ -33,7 +33,7 @@ Single 30% quick screens (20-step RF): `30_plain_rf20_spk7` (236 Hz, 0.921), `30
 
 ## Packaging
 
-`OBY voice/packs/oby_ja.zip` is built from `v7_seg_style3_s12345` (id `oby_ja`, name `OBY (Japanese)`, 13 entries, 0.47 MB; includes `0–100.mp3` + `charging/100.mp3` + manifest). Rebuild with:
+`OBY voice/packs/oby_ja.zip` is built from `v7_seg_style3_s12345` (id `oby_ja`, name `OBY (Japanese)`, 12 entries, 0.44 MB; includes `0–100.mp3` + manifest, no `charging/` entries). Rebuild with:
 
 ```powershell
 python tools\voicegen\package_voice_pack.py v7_seg_style3_s12345 --id oby_ja --name "OBY (Japanese)"

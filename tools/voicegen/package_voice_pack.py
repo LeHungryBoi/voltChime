@@ -58,7 +58,6 @@ def main() -> int:
             entries.append((clip, f"{args.id}/{lvl}.mp3"))
         elif lvl == 0:
             continue  # 0.mp3 is optional
-    entries.append((src / "ja_100.mp3", f"{args.id}/charging/100.mp3"))
 
     with zipfile.ZipFile(out_path, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.writestr(f"{args.id}/manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")

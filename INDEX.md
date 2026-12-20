@@ -29,7 +29,7 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `tools/voicegen/irodori.ps1` — Wrapper that runs Irodori-TTS with local env vars (proxy `127.0.0.1:2080`, Xet off, `.local` env/caches, HF token read from local token file at runtime) and bootstraps uv/venv if missing.
 - `tools/voicegen/irodori_generate_ja.py` — Script that clones the OBY voice samples (`--ref ja|ja_x3|en|clean|segs`, tags/style captions, seeds, RF/MF) to render `OBY voice/Japanese line/<variant>/ja_<level>.mp3` + `variant.json`.
 - `tools/voicegen/generate_oby_ja.ps1` — Manual entry point forwarding args to `irodori_generate_ja.py` (all levels by default).
-- `tools/voicegen/package_voice_pack.py` — Builds a VoltChime-importable `.zip` voice pack (`manifest.json` + `0–100.mp3` + `charging/100.mp3`) from a variant folder, e.g. `OBY voice/packs/oby_ja.zip`.
+- `tools/voicegen/package_voice_pack.py` — Builds a VoltChime-importable `.zip` voice pack (`manifest.json` + `0–100.mp3` for the levels present) from a variant folder, e.g. `OBY voice/packs/oby_ja.zip`.
 - `OBY voice/` — Work-in-progress OBY voice pack assets (hand-curated AI-generated lines; partial, more to do) with `README.md`, `voice samples/`, `English line/`, `Japanese line/` (nine 11-clip Irodori-TTS cloned variants + auditions + `Japanese line/README.md`), and `packs/oby_ja.zip` (importable pack built from best variant `v7_seg_style3_s12345`).
 
 ## Android Entry & Dependency Container
