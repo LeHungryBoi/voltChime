@@ -562,16 +562,38 @@ private fun VoicePackCard(
         modifier = Modifier.weight(1f),
       )
       Spacer(modifier = Modifier.width(8.dp))
-      PackIndicatorCluster(pack = pack)
+      // Mixer-style channel switch at the top-right corner, under the right thumb.
+      LedIndicator(
+        color = if (isActive) t.ledOrange else t.ledOff,
+        glowColor = if (isActive) t.ledOrangeGlow else Color.Transparent,
+        size = 12.dp,
+      )
+      Spacer(modifier = Modifier.width(6.dp))
+      TactileSwitch(
+        checked = isActive,
+        onCheckedChange = { checked -> if (checked) onSelect() },
+        activeLedColor = t.ledOrange,
+        modifier =
+          Modifier.testTag("select_pack_${pack.id}")
+            .semantics { contentDescription = selectDescription },
+      )
     }
     Spacer(modifier = Modifier.height(2.dp))
-    Text(
-      text = metaText,
-      style = MaterialTheme.typography.bodySmall,
-      color = t.inkMuted,
-      maxLines = 1,
-      overflow = TextOverflow.Ellipsis,
-    )
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(
+        text = metaText,
+        style = MaterialTheme.typography.bodySmall,
+        color = t.inkMuted,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.weight(1f),
+      )
+      Spacer(modifier = Modifier.width(8.dp))
+      PackIndicatorCluster(pack = pack)
+    }
     if (pack.description.isNotBlank()) {
       Spacer(modifier = Modifier.height(3.dp))
       Text(
@@ -585,26 +607,12 @@ private fun VoicePackCard(
 
     Spacer(modifier = Modifier.height(4.dp))
 
-    // Mixer-style channel strip: status LED + tactile selection switch, then pack actions.
+    // Expand/delete actions stay right-aligned for right-thumb reach.
     Row(
       modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.End,
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      LedIndicator(
-        color = if (isActive) t.ledOrange else t.ledOff,
-        glowColor = if (isActive) t.ledOrangeGlow else Color.Transparent,
-        size = 11.dp,
-      )
-      Spacer(modifier = Modifier.width(6.dp))
-      TactileSwitch(
-        checked = isActive,
-        onCheckedChange = { checked -> if (checked) onSelect() },
-        activeLedColor = t.ledOrange,
-        modifier =
-          Modifier.testTag("select_pack_${pack.id}")
-            .semantics { contentDescription = selectDescription },
-      )
-      Spacer(modifier = Modifier.weight(1f))
       IconButton(
         onClick = onToggleExpand,
         modifier = Modifier.testTag("expand_pack_${pack.id}"),
@@ -664,13 +672,21 @@ private fun PackIndicatorCluster(pack: VoicePack) {
   val missingClipCount = STANDARD_BATTERY_STEPS.size - pack.standardCoverageCount
   Row(
     verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    horizontalArrangement = Arrangement.spacedBy(4.dp),
   ) {
-    TactileBadge(text = pack.language.uppercase(Locale.ROOT))
+    TactileBadge(
+      text = pack.language.uppercase(Locale.ROOT),
+      backgroundColor = t.wellFillSoft,
+      borderColor = t.wellBorder,
+      textColor = t.inkPrimary,
+    )
     if (pack.isBuiltIn) {
       TactileBadge(
         text = stringResource(R.string.voices_pack_builtin_badge),
         ledColor = t.ledEmerald,
+        backgroundColor = t.wellFillSoft,
+        borderColor = t.wellBorder,
+        textColor = t.inkPrimary,
       )
     }
     if (pack.chargingVariantCount > 0) {
@@ -691,8 +707,14 @@ private fun PackIndicatorCluster(pack: VoicePack) {
 private fun PackChargingIndicator(chargingCount: Int) {
   val t = VoltChimeTheme.tactile
   val description = stringResource(R.string.voices_pack_charging_cd, chargingCount)
+  val shape = RoundedCornerShape(6.dp)
   Row(
-    modifier = Modifier.clearAndSetSemantics { contentDescription = description },
+    modifier =
+      Modifier.clip(shape)
+        .background(t.wellFillSoft)
+        .border(1.dp, t.wellBorder, shape)
+        .padding(horizontal = 6.dp, vertical = 4.dp)
+        .clearAndSetSemantics { contentDescription = description },
     verticalAlignment = Alignment.CenterVertically,
   ) {
     LedIndicator(color = t.ledAmber, glowColor = t.ledAmberGlow, size = 8.dp)
@@ -700,7 +722,7 @@ private fun PackChargingIndicator(chargingCount: Int) {
     Text(
       text = stringResource(R.string.voices_pack_charging_short),
       style = MaterialTheme.typography.labelSmall,
-      color = t.inkSecondary,
+      color = t.inkPrimary,
       maxLines = 1,
     )
   }
