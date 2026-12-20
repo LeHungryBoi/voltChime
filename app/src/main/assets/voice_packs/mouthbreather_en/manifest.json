@@ -1,0 +1,10 @@
+{
+  "formatVersion": 1,
+  "id": "mouthbreather_en",
+  "name": "MouthBreather",
+  "author": "VoltChime",
+  "version": "1.0",
+  "language": "en",
+  "description": "MouthBreather character voice (English), cloned from its reference sample with Kyutai Pocket TTS.",
+  "builtin": true
+}

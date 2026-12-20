@@ -90,6 +90,8 @@ Reference audition line: `Hey, it's Chuck! Battery's at eighty percent. Not bad,
 - The bundled OBY Japanese multi-take pack (`oby_ja_takes`) is a separate Irodori-TTS clone of the OBY reference sample — see
   [`tools/voicegen/README.md`](../tools/voicegen/README.md) and
   [`voice-material/OBY voice/Japanese line/README.md`](../voice-material/OBY%20voice/Japanese%20line/README.md).
+- The bundled MouthBreather English pack (`mouthbreather_en`) is a direct Pocket TTS clone of its own reference sample (a separate identity from OBY, no text-design prompt) — see
+  [`voice-material/MouthBreather/README.md`](../voice-material/MouthBreather/README.md).
 
 ## 5. Regal Monarch (Google AI Studio preset → Xiaomi MiMo Studio)
 

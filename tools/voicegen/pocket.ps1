@@ -3,7 +3,7 @@
 # First run bootstraps uv / Python 3.10 / the CPU venv as needed.
 #
 # Usage:  .\tools\voicegen\pocket.ps1 generate --text "Hello." --voice .\ref.wav --output-path out.wav
-#         .\tools\voicegen\generate_oby_en.ps1 30
+#         .\tools\voicegen\generate_mouthbreather_en.ps1 30
 param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Rest)
 
 $repo = Join-Path (Split-Path $PSScriptRoot -Parent) 'pocket-tts'

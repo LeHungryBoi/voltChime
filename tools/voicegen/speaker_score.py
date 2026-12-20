@@ -1,12 +1,11 @@
-"""Speaker-similarity scoring for OBY voice-clone clips.
+"""Speaker-similarity scoring for OBY Japanese voice-clone clips.
 
 Model: microsoft/wavlm-base-plus-sv (WavLM Base+ speaker verification, XVector head),
 run on CPU. This is an external Microsoft model from Hugging Face chosen for ranking; it
 is not part of Irodori-TTS. See tools/voicegen/README.md for provenance, cache location
 and caveats. Each clip is decoded, mixed to mono, resampled to 16 kHz, embedded into a
-512-d x-vector, and scored by cosine similarity against the reference matching its
-variant folder (folders containing "enref" use the English reference, all others the
-Japanese reference). Reference wavs are untracked local scratch files in
+512-d x-vector, and scored by cosine similarity against the OBY Japanese reference
+(oby_ref.wav). The reference wav is an untracked local scratch file in
 tools/Irodori-TTS/.local/work/ref.
 
 Run through the Irodori wrapper (sets HF cache/proxy env; wrapper cwd is tools/Irodori-TTS):
@@ -28,7 +27,6 @@ from transformers import AutoFeatureExtractor, WavLMForXVector
 DEFAULT_ROOT = Path(r"D:\Project\voltChime\voice-material\OBY voice\Japanese line")
 DEFAULT_WORK = Path(r"D:\Project\voltChime\tools\Irodori-TTS\.local\work")
 DEFAULT_OBY_REF = DEFAULT_WORK / "ref" / "oby_ref.wav"
-DEFAULT_SLEAZY_REF = DEFAULT_WORK / "ref" / "sleazy_ref.wav"
 DEFAULT_OUT = DEFAULT_WORK / "scores_existing.json"
 DEFAULT_MODEL = "microsoft/wavlm-base-plus-sv"
 TARGET_SR = 16000
@@ -91,15 +89,10 @@ def cosine(a: np.ndarray, b: np.ndarray) -> float:
     return float(np.dot(a, b))
 
 
-def reference_for(rel_path: str) -> str:
-    return "sleazy" if "enref" in rel_path.lower() else "oby"
-
-
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--root", type=Path, default=DEFAULT_ROOT)
     ap.add_argument("--ref-oby", type=Path, default=DEFAULT_OBY_REF)
-    ap.add_argument("--ref-sleazy", type=Path, default=DEFAULT_SLEAZY_REF)
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--model", default=DEFAULT_MODEL)
     args = ap.parse_args()
@@ -120,20 +113,26 @@ def main() -> int:
     load_s = time.perf_counter() - t0
     print(f"  model loaded in {load_s:.1f}s", flush=True)
 
-    # References
-    refs: dict[str, dict] = {}
-    for name, path in (("oby", args.ref_oby), ("sleazy", args.ref_sleazy)):
-        if not path.is_file():
-            print(f"Missing reference ({name}): {path}", flush=True)
-            return 1
-        wav, dur, sr = load_mono_16k(path)
-        refs[name] = {"path": str(path), "duration_s": dur, "orig_sr": sr, "name": name, "wav": wav}
+    # Reference
+    if not args.ref_oby.is_file():
+        print(f"Missing reference (oby): {args.ref_oby}", flush=True)
+        return 1
+    ref_wav, ref_dur, ref_sr = load_mono_16k(args.ref_oby)
+    refs = {
+        "oby": {
+            "path": str(args.ref_oby),
+            "duration_s": ref_dur,
+            "orig_sr": ref_sr,
+            "name": "oby",
+            "wav": ref_wav,
+        }
+    }
 
     # Decode all clips first so embedding batches can be formed across files.
     print(f"Decoding {len(files)} clips from {args.root} ...", flush=True)
     t0 = time.perf_counter()
     clip_meta = []
-    all_wavs: list[np.ndarray] = [refs["oby"]["wav"], refs["sleazy"]["wav"]]
+    all_wavs: list[np.ndarray] = [refs["oby"]["wav"]]
     for p in files:
         wav, dur, sr = load_mono_16k(p)
         rel = p.relative_to(args.root).as_posix()
@@ -148,27 +147,18 @@ def main() -> int:
     t0 = time.perf_counter()
     embs = embedder.embed(all_wavs)
     embed_s = time.perf_counter() - t0
-    ref_embs = {"oby": embs[0], "sleazy": embs[1]}
+    ref_emb = embs[0]
 
     clips = []
-    for meta, emb in zip(clip_meta, embs[2:]):
-        ref_name = reference_for(meta["rel"])
-        # Both references are scored so the per-variant scores stay comparable across
-        # variants that use different references.
-        sim_oby = cosine(emb, ref_embs["oby"])
-        sim_sleazy = cosine(emb, ref_embs["sleazy"])
-        sim = sim_sleazy if ref_name == "sleazy" else sim_oby
+    for meta, emb in zip(clip_meta, embs[1:]):
+        sim = cosine(emb, ref_emb)
         clips.append(
             {
                 **meta,
-                "ref": ref_name,
+                "ref": "oby",
                 "similarity": round(sim, 5),
-                "similarity_vs_oby": round(sim_oby, 5),
-                "similarity_vs_sleazy": round(sim_sleazy, 5),
             }
         )
-
-    ref_cross = cosine(ref_embs["oby"], ref_embs["sleazy"])
 
     # Per-folder aggregation
     folders: dict[str, list[dict]] = {}
@@ -177,8 +167,6 @@ def main() -> int:
     folder_summary = []
     for folder, items in folders.items():
         sims = np.array([c["similarity"] for c in items])
-        sims_oby = np.array([c["similarity_vs_oby"] for c in items])
-        sims_sleazy = np.array([c["similarity_vs_sleazy"] for c in items])
         durs = np.array([c["duration_s"] for c in items])
         folder_summary.append(
             {
@@ -189,8 +177,6 @@ def main() -> int:
                 "min": round(float(sims.min()), 5),
                 "max": round(float(sims.max()), 5),
                 "std": round(float(sims.std(ddof=0)), 5),
-                "mean_vs_oby": round(float(sims_oby.mean()), 5),
-                "mean_vs_sleazy": round(float(sims_sleazy.mean()), 5),
                 "mean_duration_s": round(float(durs.mean()), 3),
             }
         )
@@ -214,10 +200,6 @@ def main() -> int:
         "references": {
             k: {kk: vv for kk, vv in v.items() if kk != "wav"} for k, v in refs.items()
         },
-        "reference_cross_similarity": {
-            "oby_vs_sleazy": round(ref_cross, 5),
-            "note": "cosine similarity between the two reference embeddings (different speakers expected to be low)",
-        },
         "clip_count": len(clips),
         "folders": folder_summary,
         "top10": top10,
@@ -230,19 +212,13 @@ def main() -> int:
     print()
     print(f"Model: {args.model} | clips: {len(clips)} | elapsed: {elapsed:.1f}s "
           f"(load {load_s:.1f}s, decode {decode_s:.1f}s, embed {embed_s:.1f}s)")
-    print(f"References: oby={refs['oby']['duration_s']:.1f}s, sleazy={refs['sleazy']['duration_s']:.1f}s "
-          f"| cosine(oby_ref, sleazy_ref) = {ref_cross:.3f}")
+    print(f"Reference: oby={refs['oby']['duration_s']:.1f}s")
     print()
     print("Per-folder similarity (ranked by mean):")
     print(f"  {'folder':<28} {'n':>3} {'ref':<7} {'mean':>7} {'min':>7} {'max':>7} {'avg_dur':>8}")
     for f in folder_summary:
         print(f"  {f['folder']:<28} {f['n']:>3} {f['ref']:<7} {f['mean']:>7.3f} "
               f"{f['min']:>7.3f} {f['max']:>7.3f} {f['mean_duration_s']:>7.2f}s")
-    print()
-    print("Folder means against each reference (comparable across variants):")
-    print(f"  {'folder':<28} {'vs oby':>8} {'vs sleazy':>10}")
-    for f in folder_summary:
-        print(f"  {f['folder']:<28} {f['mean_vs_oby']:>8.3f} {f['mean_vs_sleazy']:>10.3f}")
     print()
     print("Top 10 clips overall:")
     for i, c in enumerate(top10, 1):

@@ -12,12 +12,12 @@ Each folder holds all 11 lines (`ja_0.mp3`–`ja_100.mp3`, 48 kHz mono 128k mp3)
 | `v1_plain_rf40/` | `ja` | — | 12345 | 0.930 (0.912–0.950) | 226 Hz | First good plain clone |
 | `v3_refx3_plain_rf40/` | `ja_x3` | — | 12345 | 0.929 (0.891–0.955) | 190 Hz | Sample repeated 3×; duplicated content, lower score |
 | `v2_playful_rf40/` | `ja` | `[playful, teasing]` | 12345 | 0.911 (0.857–0.963) | 229 Hz | Playful but less consistent |
-| `v5_enref_plain_rf40/` | `en` | — | 12345 | 0.959 vs English ref | 122 Hz | Japanese lines in the English sample's male voice (sample ≈ 118 Hz) |
 
 - `segs` = Japanese sample split at its long silences into 3 speech segments, encoded separately (no duplicated audio); `clean` = same segments joined with 0.25 s gaps. Both trim the 1.5 s internal gap.
 - `STYLE3` = `A cheeky, playful line spoken in a relaxed, breathy tone with a hint of vocal fry.`
-- WavLM similarity compresses: cosine(Japanese ref, English ref) is already 0.786, so ±0.02 is roughly noise. Use it to rank, not as an absolute truth.
-- Reference pitch: Japanese sample ≈ 220 Hz, English sample ≈ 118 Hz.
+- WavLM similarity compresses: the two different references (OBY Japanese vs the separate MouthBreather English sample) already score 0.786 cosine against each other, so ±0.02 is roughly noise. Use it to rank, not as an absolute truth.
+- Reference pitch: Japanese sample ≈ 220 Hz.
+- The old `v5_enref_plain_rf40/` variant (Japanese lines cloned from the English sample) was removed: that sample is a separate identity (MouthBreather) and comes out funky for Japanese lines.
 - **80% line**: all variants were re-rendered for `ja_80` with the number written in katakana (`バッテリー残量ハチジュウパーセント`) using each variant's recorded seed. With hiragana `はちじゅう` the は after `残量` was parsed as the topic particle and the clip sounded like "…chijū percent". See `docs/VOICE_SCRIPTS.md`.
 
 ## What the experiments showed
@@ -34,7 +34,7 @@ Single 30% quick screens (20-step RF): `30_plain_rf20_spk7` (236 Hz, 0.921), `30
 
 ## Packaging
 
-All nine variants are bundled together as the built-in **multi-take pack** `oby_ja_takes` ("OBY (Japanese · Multi-Take)") in `app/src/main/assets/voice_packs/oby_ja_takes/`: `manifest.json` declares `"type": "multi_take"` with takes `v1`–`v9` (labels with `sub` captions, `takes/v1/0.mp3`–`takes/v9/100.mp3`, copied from each variant's `ja_<level>.mp3`; take `v7` is the best variant above). The app reads it straight from the APK assets — nothing is unzipped or copied on the phone. In the app, expanding the pack card shows a numbered take bar (solo-lock) and the step preview grid with per-take indicator dots plus an **Edit Takes** button that opens the Take Editor dialog (left level index, per-level boxes with a 3-column tile grid: number toggle + play/pause latch per take); playback picks a random enabled take, and the disabled set is stored per pack on-device. Format reference: `docs/VOICE_PACK_FORMAT.md`.
+All eight variants (`v1`–`v4`, `v6`–`v9`) are bundled together as the built-in **multi-take pack** `oby_ja_takes` ("OBY (Japanese · Multi-Take)") in `app/src/main/assets/voice_packs/oby_ja_takes/`: `manifest.json` declares `"type": "multi_take"` with takes `v1`–`v4` and `v6`–`v9` (labels with `sub` captions, `takes/<id>/0.mp3`–`100.mp3`, copied from each variant's `ja_<level>.mp3`; take `v7` is the best variant above). The app reads it straight from the APK assets — nothing is unzipped or copied on the phone. In the app, expanding the pack card shows a numbered take bar (solo-lock) and the step preview grid with per-take indicator dots plus an **Edit Takes** button that opens the Take Editor dialog (left level index, per-level boxes with a 3-column tile grid: number toggle + play/pause latch per take); playback picks a random enabled take, and the disabled set is stored per pack on-device. Format reference: `docs/VOICE_PACK_FORMAT.md`.
 
 `tools/voicegen/package_voice_pack.py` can still build a custom importable `.zip` from any variant (e.g. for sharing):
 
@@ -50,7 +50,6 @@ python tools\voicegen\package_voice_pack.py v7_seg_style3_s12345 --id oby_ja_cus
 .\tools\voicegen\generate_oby_ja.ps1 --ref segs --tag "[playful, breathy]" `
   --style-caption "A cheeky, playful line spoken in a relaxed, breathy tone with a hint of vocal fry." `
   --seed 12345 --variant v7_copy
-.\tools\voicegen\generate_oby_ja.ps1 --ref en --variant v5_enref_copy
 ```
 
 It writes 48 kHz mono 128k mp3s into the variant folder and keeps WAV masters in `tools/Irodori-TTS/.local/work/wav_masters/`.

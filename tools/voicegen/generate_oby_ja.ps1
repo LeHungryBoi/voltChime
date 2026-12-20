@@ -5,7 +5,6 @@
 #   .\tools\voicegen\generate_oby_ja.ps1                         # all levels, plain RF clone
 #   .\tools\voicegen\generate_oby_ja.ps1 30 80                   # only 30% and 80%
 #   .\tools\voicegen\generate_oby_ja.ps1 --variant v2_playful --tag "[playful, teasing]"
-#   .\tools\voicegen\generate_oby_ja.ps1 --ref en --variant v5_enref
 #   .\tools\voicegen\generate_oby_ja.ps1 --model mf --steps 4 --variant mf_plain
 #
 # Needs enough free RAM for the ~4.8 GB fp32 model (works on 16 GB; 8 GB crashed).

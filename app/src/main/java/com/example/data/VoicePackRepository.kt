@@ -206,7 +206,7 @@ class VoicePackRepository(private val appContext: Context) {
         "default_ja" to 1,
         "chubby_buddy" to 2,
         "xiaomi_en" to 3,
-        "oby_en" to 4,
+        "mouthbreather_en" to 4,
         "oby_ja_takes" to 5,
         "regal_monarch_en_takes" to 6,
         "regal_monarch_en" to 7,

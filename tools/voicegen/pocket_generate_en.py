@@ -1,6 +1,6 @@
 """Render English battery lines by cloning a reference sample with Kyutai Pocket TTS.
 
-The default reference is the English-speaking OBY sample (the one without transcript notes),
+The default reference is the English-speaking MouthBreather sample (no transcript notes),
 converted to a mono 24 kHz 16-bit WAV on first use; pass --ref-file/--ref-name/--out-root to clone
 another sample (e.g. the Regal Monarch voice via generate_regal_monarch_en.ps1). Output lines match
 the English table in docs/VOICE_SCRIPTS.md. 100% is spoken like every other level ("Battery at one
@@ -28,9 +28,9 @@ import time
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SAMPLES = REPO_ROOT / "voice-material" / "OBY voice" / "voice samples"
-EN_SAMPLE = SAMPLES / "声音样本_oby_美式猥琐_好恶心lol.mp3"
-OUT_ROOT = REPO_ROOT / "voice-material" / "OBY voice" / "English line"
+SAMPLES = REPO_ROOT / "voice-material" / "MouthBreather" / "voice samples"
+EN_SAMPLE = SAMPLES / "声音样本_mouthbreather_美式猥琐_好恶心lol.mp3"
+OUT_ROOT = REPO_ROOT / "voice-material" / "MouthBreather" / "English line"
 POCKET_LOCAL = REPO_ROOT / "tools" / "pocket-tts" / ".local"
 WORK_REF = POCKET_LOCAL / "work" / "ref"
 WAV_MASTER_ROOT = POCKET_LOCAL / "work" / "wav_masters"
@@ -57,7 +57,7 @@ def _ffmpeg(*args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *args], check=True, text=True)
 
 
-def ensure_ref(seconds: int, sample: Path = EN_SAMPLE, ref_name: str = "sleazy") -> Path:
+def ensure_ref(seconds: int, sample: Path = EN_SAMPLE, ref_name: str = "mouthbreather") -> Path:
     """Convert the first `seconds` of the sample to a 24 kHz mono 16-bit WAV."""
     WORK_REF.mkdir(parents=True, exist_ok=True)
     ref = WORK_REF / f"{ref_name}_pocket_ref_{seconds}s.wav"
@@ -100,9 +100,9 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("levels", nargs="*", type=int, help="levels to render (default: 0, 10, ..., 100)")
     parser.add_argument("--variant", default="pocket_v1", help="output subfolder under the output root")
-    parser.add_argument("--ref-file", default=None, help="reference audio to clone (default: OBY English sample)")
-    parser.add_argument("--ref-name", default="sleazy", help="short name used for the converted reference WAV / WAV masters")
-    parser.add_argument("--out-root", default=None, help="output root folder (default: 'voice-material/OBY voice/English line')")
+    parser.add_argument("--ref-file", default=None, help="reference audio to clone (default: MouthBreather English sample)")
+    parser.add_argument("--ref-name", default="mouthbreather", help="short name used for the converted reference WAV / WAV masters")
+    parser.add_argument("--out-root", default=None, help="output root folder (default: 'voice-material/MouthBreather/English line')")
     parser.add_argument("--prefix", default="en", help="output clip filename prefix (<prefix>_<level>.mp3)")
     parser.add_argument("--language", default="english", help="Pocket TTS language config (english = english_2026-10 snapshot)")
     parser.add_argument("--ref-seconds", type=int, default=15, help="seconds of the English sample used as voice prompt")
@@ -134,7 +134,7 @@ def main(argv: list[str]) -> int:
     ref = ensure_ref(args.ref_seconds, sample, args.ref_name)
     out_dir = out_root / args.variant
     out_dir.mkdir(parents=True, exist_ok=True)
-    wav_subdir = args.variant if args.ref_name == "sleazy" else f"{args.ref_name}_{args.variant}"
+    wav_subdir = args.variant if args.ref_name == "mouthbreather" else f"{args.ref_name}_{args.variant}"
     wav_dir = WAV_MASTER_ROOT / wav_subdir
     wav_dir.mkdir(parents=True, exist_ok=True)
 

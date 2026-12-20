@@ -5,8 +5,8 @@
   "temperature": null,
   "sampler_decode_steps": 1,
   "seed": 12345,
-  "reference_wav": "tools\\pocket-tts\\.local\\work\\ref\\sleazy_pocket_ref_15s.wav",
-  "reference_source": "声音样本_oby_美式猥琐_好恶心lol.mp3",
+  "reference_wav": "tools\\pocket-tts\\.local\\work\\ref\\mouthbreather_pocket_ref_15s.wav",
+  "reference_source": "voice-material/MouthBreather/voice samples/声音样本_mouthbreather_美式猥琐_好恶心lol.mp3",
   "reference_seconds": 15,
   "levels": [
     0,

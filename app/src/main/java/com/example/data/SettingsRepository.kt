@@ -229,6 +229,7 @@ class SettingsRepository(private val appContext: Context) {
     private val LEGACY_PACK_ID_MIGRATIONS =
       mapOf(
         "oby_ja" to "oby_ja_takes",
+        "oby_en" to "mouthbreather_en",
         "regal_monarch_mimo_v1_with_at" to "regal_monarch_en_takes",
         "regal_monarch_mimo_v1_without_at" to "regal_monarch_en_takes",
         "regal_monarch_mimo_v2_with_at" to "regal_monarch_en_takes",

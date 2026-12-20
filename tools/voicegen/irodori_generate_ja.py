@@ -1,4 +1,4 @@
-"""Render OBY Japanese battery lines by cloning an OBY voice sample with Irodori-TTS v5.
+"""Render OBY Japanese battery lines by cloning the OBY Japanese voice sample with Irodori-TTS v5.
 
 Defaults match the recommended "plain faithful clone" variant: standard RF model, 40 steps,
 speaker guidance 7, no delivery tag, Japanese reference sample.
@@ -8,7 +8,6 @@ Examples (run through tools/voicegen/irodori.ps1 or generate_oby_ja.ps1):
   irodori_generate_ja.py 30                       # only 30%
   irodori_generate_ja.py --variant v2_playful --tag "[playful, teasing]"
   irodori_generate_ja.py --ref segs --tag "[playful, breathy]" --style-caption "..." --seed 777
-  irodori_generate_ja.py --ref en --variant v5_enref
   irodori_generate_ja.py --model mf --steps 4 --variant mf_plain
 
 --ref segs splits the Japanese sample into its 3 speech segments (encoded separately) and
@@ -42,7 +41,6 @@ OUT_ROOT = REPO_ROOT / "voice-material" / "OBY voice" / "Japanese line"
 WAV_MASTER_ROOT = REPO_ROOT / "tools" / "Irodori-TTS" / ".local" / "work" / "wav_masters"
 SAMPLES = REPO_ROOT / "voice-material" / "OBY voice" / "voice samples"
 JA_SAMPLE = SAMPLES / "声音样本_oby_口胡日本bo.mp3"
-EN_SAMPLE = SAMPLES / "声音样本_oby_美式猥琐_好恶心lol.mp3"
 
 MODELS = {
     "rf": "Aratako/Irodori-TTS-v5-Small",
@@ -116,12 +114,11 @@ def _build_clean_refs(ja_wav: Path, work_ref: Path) -> list[Path]:
 
 
 def ensure_refs() -> dict[str, object]:
-    """Build the reference wavs from the OBY samples on first use."""
+    """Build the reference wavs from the OBY Japanese sample on first use."""
     work_ref = WORK_REF
     work_ref.mkdir(parents=True, exist_ok=True)
     ja = work_ref / "oby_ref.wav"
     ja_x3 = work_ref / "oby_ref_x3.wav"
-    en = work_ref / "sleazy_ref.wav"
     clean = work_ref / "oby_ref_clean.wav"
     segs = [work_ref / f"oby_ref_seg{i}.wav" for i in (1, 2, 3)]
     if not ja.exists():
@@ -132,11 +129,9 @@ def ensure_refs() -> dict[str, object]:
             "-filter_complex", "[0:a][0:a][0:a]concat=n=3:v=0:a=1",
             str(ja_x3),
         )
-    if not en.exists():
-        _ffmpeg("-i", str(EN_SAMPLE), "-t", "15", "-ac", "1", "-ar", "48000", str(en))
     if not clean.exists() or not all(p.exists() for p in segs):
         segs = _build_clean_refs(ja, work_ref)
-    return {"ja": ja, "ja_x3": ja_x3, "en": en, "clean": clean, "segs": segs}
+    return {"ja": ja, "ja_x3": ja_x3, "clean": clean, "segs": segs}
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
@@ -144,7 +139,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("levels", nargs="*", type=int, help="levels to render (default: 0, 10, ..., 100)")
     parser.add_argument("--variant", default="plain_rf40", help="output subfolder under 'voice-material/OBY voice/Japanese line'")
     parser.add_argument("--model", choices=sorted(MODELS), default="rf")
-    parser.add_argument("--ref", choices=["ja", "ja_x3", "en", "clean", "segs"], default="ja")
+    parser.add_argument("--ref", choices=["ja", "ja_x3", "clean", "segs"], default="ja")
     parser.add_argument("--steps", type=int, default=None, help="sampling steps (default: 40 RF / 4 MF)")
     parser.add_argument("--cfg-speaker", type=float, default=7.0, help="RF speaker guidance (ignored by MF)")
     parser.add_argument("--cfg-tag", type=float, default=5.0, help="RF tag guidance (ignored by MF)")
@@ -184,7 +179,7 @@ def main(argv: list[str]) -> int:
         "cfg_scale_style": args.cfg_style if args.model == "rf" else None,
         "seed": args.seed,
         "reference_wav": ref_desc,
-        "reference_source": EN_SAMPLE.name if args.ref == "en" else JA_SAMPLE.name,
+        "reference_source": JA_SAMPLE.name,
         "delivery_tag": args.tag,
         "style_caption": args.style_caption,
         "line_pattern": "{tag}バッテリー残量{kana}パーセント",
