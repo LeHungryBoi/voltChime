@@ -255,6 +255,7 @@ data class XiaomiSetupStatus(
 data class VoicePackTake(
   val id: String,
   val label: String = "",
+  val sub: String = "",
 )
 
 data class VoicePackTakeClip(
@@ -373,6 +374,14 @@ data class BatterySnapshot(
   val isFull: Boolean = false,
   val serviceRunning: Boolean = false,
   val lastAnnouncedLevel: Int? = null,
+)
+
+/** The voice-pack clip currently being previewed or announced (used for UI playback indicators). */
+data class ActiveVoicePlayback(
+  val packId: String,
+  val level: Int,
+  val takeId: String? = null,
+  val isPreview: Boolean = false,
 )
 
 data class AnnouncementEvent(

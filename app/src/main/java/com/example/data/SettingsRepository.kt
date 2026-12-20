@@ -66,7 +66,8 @@ class SettingsRepository(private val appContext: Context) {
           ttsSpeechRate = (prefs[Keys.TTS_SPEECH_RATE] ?: 1.0f).coerceIn(0.5f, 1.8f),
           ttsPitch = (prefs[Keys.TTS_PITCH] ?: 1.0f).coerceIn(0.6f, 1.5f),
           customAudioLabel = prefs[Keys.CUSTOM_AUDIO_LABEL],
-          activeVoicePackId = prefs[Keys.ACTIVE_VOICE_PACK_ID] ?: DEFAULT_BUILTIN_PACK_ID,
+          activeVoicePackId =
+            migrateVoicePackId(prefs[Keys.ACTIVE_VOICE_PACK_ID] ?: DEFAULT_BUILTIN_PACK_ID),
           appLanguage = AppLanguage.fromTag(prefs[Keys.APP_LANGUAGE] ?: readCachedLocaleTag(appContext)),
           themeMode = ThemeMode.fromKey(prefs[Keys.THEME_MODE]),
           muteInSilentOrDnd = prefs[Keys.MUTE_IN_SILENT_OR_DND] ?: false,
@@ -185,6 +186,18 @@ class SettingsRepository(private val appContext: Context) {
     private const val LOCALE_PREFS = "voltchime_locale_cache"
     private const val LOCALE_KEY = "tag"
     private const val DISABLED_TAKES_PREFIX = "disabled_takes_"
+
+    private val LEGACY_PACK_ID_MIGRATIONS =
+      mapOf(
+        "oby_ja" to "oby_ja_takes",
+        "regal_monarch_mimo_v1_with_at" to "regal_monarch_en_takes",
+        "regal_monarch_mimo_v1_without_at" to "regal_monarch_en_takes",
+        "regal_monarch_mimo_v2_with_at" to "regal_monarch_en_takes",
+        "regal_monarch_mimo_v2_without_at" to "regal_monarch_en_takes",
+      )
+
+    private fun migrateVoicePackId(packId: String): String =
+      LEGACY_PACK_ID_MIGRATIONS[packId] ?: packId
 
     private fun parseDisabledVoiceTakes(prefs: Preferences): Map<String, Set<String>> =
       prefs.asMap().entries

@@ -1,0 +1,17 @@
+{
+  "formatVersion": 2,
+  "type": "multi_take",
+  "id": "regal_monarch_en_takes",
+  "name": "Regal Monarch (English · Multi-Take)",
+  "author": "VoltChime",
+  "version": "1.0",
+  "language": "en",
+  "description": "Regal Monarch English voice with 4 takes per level: Lively (V1) and Flat (V2), in 'Battery at X%' and 'Battery X%' wordings. Playback picks a random enabled take.",
+  "builtin": true,
+  "takes": [
+    { "id": "v1_at", "label": "Lively · at X%", "sub": "V1", "dir": "takes/v1_at" },
+    { "id": "v1_no_at", "label": "Lively · X%", "sub": "V1", "dir": "takes/v1_no_at" },
+    { "id": "v2_at", "label": "Flat · at X%", "sub": "V2", "dir": "takes/v2_at" },
+    { "id": "v2_no_at", "label": "Flat · X%", "sub": "V2", "dir": "takes/v2_no_at" }
+  ]
+}

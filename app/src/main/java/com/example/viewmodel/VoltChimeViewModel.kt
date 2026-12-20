@@ -16,6 +16,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.R
 import com.example.VoltChimeApp
+import com.example.domain.ActiveVoicePlayback
 import com.example.domain.AnnouncementEvent
 import com.example.domain.AppLanguage
 import com.example.domain.AppSettings
@@ -49,6 +50,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class VoltChimeUiState(
@@ -67,6 +69,9 @@ data class VoltChimeUiState(
   val pendingDeletePack: VoicePack? = null,
   val showFormatGuide: Boolean = false,
   val editingTakePackId: String? = null,
+  val activeVoicePlayback: ActiveVoicePlayback? = null,
+  val soloTakeByPack: Map<String, String> = emptyMap(),
+  val lastPlayedTakeByPack: Map<String, String> = emptyMap(),
 ) {
   val activeVoicePack: VoicePack?
     get() = voicePacks.firstOrNull { it.id == settings.activeVoicePackId }
@@ -103,6 +108,8 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
   private val pendingDeletePack = MutableStateFlow<VoicePack?>(null)
   private val showFormatGuide = MutableStateFlow(false)
   private val editingTakePackId = MutableStateFlow<String?>(null)
+  private val soloTakeByPack = MutableStateFlow<Map<String, String>>(emptyMap())
+  private val lastPlayedTakeByPack = MutableStateFlow<Map<String, String>>(emptyMap())
   private val liveSetupChecks = MutableStateFlow(readLiveSetupChecks())
   private var pendingStartAfterPermission = false
   private var pendingTtsRebind = false
@@ -131,6 +138,15 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
       OverlayTuple(deletePack, guide, checks, editingTakes)
     }
 
+  private val takeUi =
+    combine(
+      soloTakeByPack,
+      lastPlayedTakeByPack,
+      container.announcementCoordinator.activeVoicePlayback,
+    ) { solo, last, active ->
+      TakeTuple(solo, last, active)
+    }
+
   val uiState: StateFlow<VoltChimeUiState> =
     combine(
         container.settingsRepository.settings,
@@ -142,7 +158,8 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
         CoreTuple(settings, battery, log, packs, ttsAvail)
       }
       .combine(ephemeralUi) { core, eph -> core to eph }
-      .combine(dialogUi) { (core, eph), overlay ->
+      .combine(dialogUi) { (core, eph), overlay -> Triple(core, eph, overlay) }
+      .combine(takeUi) { (core, eph, overlay), take ->
         VoltChimeUiState(
           selectedTab = eph.tab,
           settings = core.settings,
@@ -166,6 +183,9 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
           pendingDeletePack = overlay.deletePack,
           showFormatGuide = overlay.guide,
           editingTakePackId = overlay.editingTakes,
+          activeVoicePlayback = take.active,
+          soloTakeByPack = take.solo,
+          lastPlayedTakeByPack = take.last,
         )
       }
       .stateIn(
@@ -177,6 +197,12 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
   init {
     syncAppLanguageWithPlatform()
     viewModelScope.launch { container.voicePackRepository.refresh() }
+    viewModelScope.launch {
+      container.announcementCoordinator.activeVoicePlayback.collect { playback ->
+        val takeId = playback?.takeId ?: return@collect
+        lastPlayedTakeByPack.update { it + (playback.packId to takeId) }
+      }
+    }
     viewModelScope.launch {
       container.settingsRepository.settings
         .map { it.ttsLanguage }
@@ -340,7 +366,52 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
     )
   }
 
+  fun previewVoicePackStep(packId: String, level: Int) {
+    previewAnnouncement(
+      level = level,
+      overrideMode = OutputMode.VOICE_PACK,
+      overridePackId = packId,
+      overrideTakeId = soloTakeByPack.value[packId],
+    )
+  }
+
+  fun toggleVoiceTakePreview(packId: String, level: Int, takeId: String) {
+    val active = container.announcementCoordinator.activeVoicePlayback.value
+    if (active != null && active.packId == packId && active.level == level && active.takeId == takeId) {
+      container.announcementCoordinator.stopCurrentPlayback()
+    } else {
+      previewVoiceTake(packId, level, takeId)
+    }
+  }
+
+  fun selectSoloTake(packId: String, takeId: String?) {
+    val current = soloTakeByPack.value[packId]
+    val next = if (takeId == null || takeId == current) null else takeId
+    if (next == current) return
+    val active = container.announcementCoordinator.activeVoicePlayback.value
+    if (active?.packId == packId) {
+      container.announcementCoordinator.stopCurrentPlayback()
+    }
+    soloTakeByPack.update { map ->
+      if (next == null) map - packId else map + (packId to next)
+    }
+    if (next != null && next in uiState.value.settings.disabledVoiceTakes[packId].orEmpty()) {
+      viewModelScope.launch {
+        container.settingsRepository.setVoiceTakeEnabled(packId, next, true)
+      }
+    }
+  }
+
   fun setVoiceTakeEnabled(packId: String, takeId: String, enabled: Boolean) {
+    if (!enabled) {
+      if (soloTakeByPack.value[packId] == takeId) {
+        soloTakeByPack.update { it - packId }
+      }
+      val active = container.announcementCoordinator.activeVoicePlayback.value
+      if (active?.packId == packId && active.takeId == takeId) {
+        container.announcementCoordinator.stopCurrentPlayback()
+      }
+    }
     viewModelScope.launch {
       container.settingsRepository.setVoiceTakeEnabled(packId, takeId, enabled)
     }
@@ -432,6 +503,11 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
   }
 
   fun closeTakeEditor() {
+    val packId = editingTakePackId.value
+    val active = container.announcementCoordinator.activeVoicePlayback.value
+    if (packId != null && active?.packId == packId && active.isPreview) {
+      container.announcementCoordinator.stopCurrentPlayback()
+    }
     editingTakePackId.value = null
   }
 
@@ -606,5 +682,11 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
     val guide: Boolean,
     val checks: LiveSetupChecks,
     val editingTakes: String?,
+  )
+
+  private data class TakeTuple(
+    val solo: Map<String, String>,
+    val last: Map<String, String>,
+    val active: ActiveVoicePlayback?,
   )
 }

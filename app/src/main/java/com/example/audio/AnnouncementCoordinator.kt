@@ -14,6 +14,7 @@ import android.speech.tts.UtteranceProgressListener
 import com.example.R
 import com.example.data.CustomAudioStore
 import com.example.data.VoicePackRepository
+import com.example.domain.ActiveVoicePlayback
 import com.example.domain.AppSettings
 import com.example.domain.AudioChannel
 import com.example.domain.BatteryStateBus
@@ -66,6 +67,10 @@ class AnnouncementCoordinator(
 
   private var lastCheckedLanguage: TtsLanguage = TtsLanguage.EN
   private val lastTakeIdByKey = ConcurrentHashMap<String, String>()
+  private var playbackGeneration = 0L
+
+  private val _activeVoicePlayback = MutableStateFlow<ActiveVoicePlayback?>(null)
+  val activeVoicePlayback: StateFlow<ActiveVoicePlayback?> = _activeVoicePlayback.asStateFlow()
 
   fun warmUpAndCheck(language: TtsLanguage) {
     lastCheckedLanguage = language
@@ -142,6 +147,7 @@ class AnnouncementCoordinator(
     }
 
     stopCurrentPlayback()
+    val generation = ++playbackGeneration
     // Keep the CPU awake until TTS initialization / playback actually finishes. This matters
     // for automatic alerts that fire while the screen is off and the process was just restarted.
     acquirePlaybackWakeLock()
@@ -174,7 +180,7 @@ class AnnouncementCoordinator(
           usedTtsFallback = false,
           wasMuted = false,
         )
-        val started = playAudioFileOrBundled(customFile, settings.audioChannel)
+        val started = playAudioFileOrBundled(customFile, settings.audioChannel, generation)
         if (!started) releasePlaybackWakeLock()
         started
       }
@@ -194,8 +200,18 @@ class AnnouncementCoordinator(
             usedTtsFallback = false,
             wasMuted = false,
           )
-          val started = playVoicePackClip(resolved.path, settings.audioChannel)
-          if (!started) releasePlaybackWakeLock()
+          _activeVoicePlayback.value =
+            ActiveVoicePlayback(
+              packId = pack.id,
+              level = level,
+              takeId = resolved.takeId,
+              isPreview = isPreview,
+            )
+          val started = playVoicePackClip(resolved.path, settings.audioChannel, generation)
+          if (!started) {
+            _activeVoicePlayback.value = null
+            releasePlaybackWakeLock()
+          }
           started
         } else {
           // Confirmed preference: fall back to System TTS when a pack or clip is missing.
@@ -216,7 +232,11 @@ class AnnouncementCoordinator(
     }
   }
 
-  private data class ResolvedPackClip(val path: String, val takeLabel: String?)
+  private data class ResolvedPackClip(
+    val path: String,
+    val takeId: String?,
+    val takeLabel: String?,
+  )
 
   /**
    * Resolves which clip to play for a voice pack. Regular packs use their single clip map;
@@ -233,11 +253,11 @@ class AnnouncementCoordinator(
     if (pack == null) return null
     if (!pack.isMultiTake) {
       val path = pack.resolveClipPath(level, isCharging) ?: return null
-      return ResolvedPackClip(path, null)
+      return ResolvedPackClip(path, null, null)
     }
     if (overrideTakeId != null) {
       val path = pack.resolveTakeClipPath(level, isCharging, overrideTakeId) ?: return null
-      return ResolvedPackClip(path, pack.takeLabel(overrideTakeId))
+      return ResolvedPackClip(path, overrideTakeId, pack.takeLabel(overrideTakeId))
     }
     val disabledTakeIds = settings.disabledVoiceTakes[pack.id].orEmpty()
     val available =
@@ -250,7 +270,7 @@ class AnnouncementCoordinator(
     val pool = available.filter { it.takeId != lastTakeId }.ifEmpty { available }
     val chosen = pool.random()
     lastTakeIdByKey[key] = chosen.takeId
-    return ResolvedPackClip(chosen.path, pack.takeLabel(chosen.takeId))
+    return ResolvedPackClip(chosen.path, chosen.takeId, pack.takeLabel(chosen.takeId))
   }
 
   private fun describeMode(mode: OutputMode, settings: AppSettings, overridePackId: String?): String {
@@ -307,15 +327,15 @@ class AnnouncementCoordinator(
     return file.isFile && file.length() > 0L
   }
 
-  private fun playVoicePackClip(clipPath: String, channel: AudioChannel): Boolean {
+  private fun playVoicePackClip(clipPath: String, channel: AudioChannel, generation: Long): Boolean {
     if (clipPath.startsWith(VoicePackRepository.ASSET_URI_PREFIX)) {
       val assetPath = clipPath.removePrefix(VoicePackRepository.ASSET_URI_PREFIX)
-      return playAssetAudio(assetPath, channel)
+      return playAssetAudio(assetPath, channel, generation)
     }
-    return playAudioFileOrBundled(File(clipPath), channel)
+    return playAudioFileOrBundled(File(clipPath), channel, generation)
   }
 
-  private fun playAssetAudio(assetPath: String, channel: AudioChannel): Boolean {
+  private fun playAssetAudio(assetPath: String, channel: AudioChannel, generation: Long): Boolean {
     val attrs = buildAudioAttributes(channel)
     return runCatching {
         requestTransientDuckFocus(attrs)
@@ -340,13 +360,11 @@ class AnnouncementCoordinator(
         }
         player.setOnCompletionListener { mp ->
           releasePlayer(mp)
-          abandonFocus()
-          releasePlaybackWakeLock()
+          finishPlayback(generation)
         }
         player.setOnErrorListener { mp, _, _ ->
           releasePlayer(mp)
-          abandonFocus()
-          releasePlaybackWakeLock()
+          finishPlayback(generation)
           true
         }
         player.setOnPreparedListener { it.start() }
@@ -361,7 +379,7 @@ class AnnouncementCoordinator(
       }
   }
 
-  private fun playAudioFileOrBundled(file: File?, channel: AudioChannel): Boolean {
+  private fun playAudioFileOrBundled(file: File?, channel: AudioChannel, generation: Long): Boolean {
     val attrs = buildAudioAttributes(channel)
     return runCatching {
         requestTransientDuckFocus(attrs)
@@ -375,13 +393,11 @@ class AnnouncementCoordinator(
         }
         player.setOnCompletionListener { mp ->
           releasePlayer(mp)
-          abandonFocus()
-          releasePlaybackWakeLock()
+          finishPlayback(generation)
         }
         player.setOnErrorListener { mp, _, _ ->
           releasePlayer(mp)
-          abandonFocus()
-          releasePlaybackWakeLock()
+          finishPlayback(generation)
           true
         }
         player.setOnPreparedListener { it.start() }
@@ -394,6 +410,13 @@ class AnnouncementCoordinator(
         releasePlaybackWakeLock()
         false
       }
+  }
+
+  private fun finishPlayback(generation: Long) {
+    if (generation != playbackGeneration) return
+    abandonFocus()
+    releasePlaybackWakeLock()
+    _activeVoicePlayback.value = null
   }
 
   private fun ensureTtsInitialized(onReady: () -> Unit) {
@@ -500,6 +523,7 @@ class AnnouncementCoordinator(
   }
 
   fun stopCurrentPlayback() {
+    playbackGeneration++
     synchronized(lock) {
       mediaPlayer?.let { releasePlayer(it) }
       mediaPlayer = null
@@ -508,6 +532,8 @@ class AnnouncementCoordinator(
       runCatching { tts?.stop() }
     }
     abandonFocus()
+    releasePlaybackWakeLock()
+    _activeVoicePlayback.value = null
   }
 
   private fun releasePlayer(mp: MediaPlayer) {

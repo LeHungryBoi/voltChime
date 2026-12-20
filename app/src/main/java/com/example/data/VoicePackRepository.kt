@@ -205,15 +205,11 @@ class VoicePackRepository(private val appContext: Context) {
         "default_en" to 0,
         "default_ja" to 1,
         "chubby_buddy" to 2,
-        "oby_ja" to 3,
-        "oby_ja_takes" to 4,
-        "xiaomi_en" to 5,
-        "oby_en" to 6,
+        "xiaomi_en" to 3,
+        "oby_en" to 4,
+        "oby_ja_takes" to 5,
+        "regal_monarch_en_takes" to 6,
         "regal_monarch_en" to 7,
-        "regal_monarch_mimo_v1_with_at" to 8,
-        "regal_monarch_mimo_v1_without_at" to 9,
-        "regal_monarch_mimo_v2_with_at" to 10,
-        "regal_monarch_mimo_v2_without_at" to 11,
       )
     return names
       .mapNotNull { loadSingleBuiltInPack(it) }
@@ -250,7 +246,7 @@ class VoicePackRepository(private val appContext: Context) {
             val collected = mutableMapOf<String, MutableList<VoicePackTakeClip>>()
             totalSizeBytes += collectAssetTakeClips("$assetDir/${spec.dir}", spec.id, collected)
             if (collected.isEmpty()) continue
-            takes += VoicePackTake(id = spec.id, label = spec.label)
+            takes += VoicePackTake(id = spec.id, label = spec.label, sub = spec.sub)
             for ((key, list) in collected) {
               takeClips.getOrPut(key) { mutableListOf() }.addAll(list)
             }
@@ -386,6 +382,7 @@ class VoicePackRepository(private val appContext: Context) {
   private data class TakeSpec(
     val id: String,
     val label: String,
+    val sub: String,
     val dir: String,
   )
 
@@ -417,7 +414,13 @@ class VoicePackRepository(private val appContext: Context) {
         suffix++
       }
       usedIds += id
-      specs += TakeSpec(id = id, label = obj.optString("label", "").trim(), dir = rawDir)
+      specs +=
+        TakeSpec(
+          id = id,
+          label = obj.optString("label", "").trim(),
+          sub = obj.optString("sub", "").trim(),
+          dir = rawDir,
+        )
     }
     return specs
   }
@@ -505,7 +508,7 @@ class VoicePackRepository(private val appContext: Context) {
             val collected = mutableMapOf<String, MutableList<VoicePackTakeClip>>()
             collectDiskTakeClips(takeDir, spec.id, collected)
             if (collected.isEmpty()) continue
-            takes += VoicePackTake(id = spec.id, label = spec.label)
+            takes += VoicePackTake(id = spec.id, label = spec.label, sub = spec.sub)
             for ((key, list) in collected) {
               takeClips.getOrPut(key) { mutableListOf() }.addAll(list)
             }
@@ -672,7 +675,7 @@ class VoicePackRepository(private val appContext: Context) {
   "name": "My Multi-Take Voice",
   "language": "ja",
   "takes": [
-    { "id": "take1", "label": "Warm", "dir": "takes/take1" },
+    { "id": "take1", "label": "Warm", "sub": "V1", "dir": "takes/take1" },
     { "id": "take2", "label": "Calm", "dir": "takes/take2" }
   ]
 }"""
@@ -692,7 +695,7 @@ class VoicePackRepository(private val appContext: Context) {
 6. Zip this folder and import the .zip file inside VoltChime -> Voices -> Voice Pack.
    Any percentage without a clip automatically falls back to System TTS.
 7. Multi-take packs: set "type": "multi_take" and list each take under "takes"
-   ({ "id", "label", "dir" }); every take folder uses the same 10.mp3-100.mp3 layout.
+   ({ "id", "label", "sub", "dir" }); every take folder uses the same 10.mp3-100.mp3 layout.
    In the app you can audition each take and switch takes on/off; playback picks a
    random enabled take for the level (all switched off -> System TTS fallback).
 """
