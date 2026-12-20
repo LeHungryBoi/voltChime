@@ -109,7 +109,7 @@ authority is classy and velvet-gloved, never brute-force or barbaric.
 风格指令 (style instruction) and 播报文本 (line text). Four renders were kept:
 style prompt V1 or V2 × the two line wordings below.
 
-### 5.1 Style instruction V1 — first prompt, livelier (worked better in MiMo)
+### 5.1 Style instruction V1 — in-app name **Lively** (first prompt; worked better in MiMo)
 
 ```text
 Character: A regal, composed woman — a queenly monarch with a clear, refined, resonant voice and an air of effortless authority.
@@ -117,7 +117,7 @@ Scene: A quiet, stately chamber; she is addressing a listener calmly and up clos
 Direction: Measured pace, precise and crisp articulation, every word placed deliberately. Calm, poised, quietly commanding — steady volume, elegant phrasing, subtle weight on key words, natural pauses at the sentence periods. Understated and dignified, never theatrical, never rushed, never sing-song.
 ```
 
-### 5.2 Style instruction V2 — after the character clarification, flatter
+### 5.2 Style instruction V2 — in-app name **Flat** (after the character clarification; flatter)
 
 ```text
 Character: A regal, upper-class female monarch — a queen accustomed to being obeyed, with a refined, clear, polished voice. Poised and elegant, with a dry, sassy wit and a stern edge: composed, faintly amused, and quietly terrifying in her courtesy.
@@ -141,12 +141,14 @@ Battery zero percent. Battery ten percent. Battery twenty percent. Battery thirt
 
 ### 5.4 Outcome and files
 
-- V1 is more **lively**; V2 is **flatter**. All four combinations are bundled as
-  built-in offline packs `regal_monarch_mimo_v1_with_at`,
+- **V1 = Lively** (more lively); **V2 = Flat** (flatter). All four combinations are
+  bundled as built-in offline packs `regal_monarch_mimo_v1_with_at`,
   `regal_monarch_mimo_v1_without_at`, `regal_monarch_mimo_v2_with_at` and
-  `regal_monarch_mimo_v2_without_at` (in-app names "Regal Monarch (MiMo V1, with at)",
-  "(MiMo V1, no at)", "(MiMo V2, with at)", "(MiMo V2, no at)"). The earlier Pocket
-  TTS clone is bundled as `regal_monarch_en`, "Regal Monarch (Pocket TTS)".
+  `regal_monarch_mimo_v2_without_at` (in-app names "Regal Monarch (MiMo Lively, at X%)",
+  "(MiMo Lively, X%)", "(MiMo Flat, at X%)", "(MiMo Flat, X%)"). The in-app descriptions
+  shorten the wording to `Lively (V1) · 'Battery at X%'` / `'Battery X%'` and
+  `Flat (V2) · 'Battery at X%'` / `'Battery X%'`. The earlier Pocket TTS clone is
+  bundled as `regal_monarch_en`, "Regal Monarch (Pocket TTS)".
 - Raw MiMo renders, both voice samples, the watermark-trimming/splitting details and
   the Pocket TTS regeneration steps are in
   [`Regal Monarch voice/README.md`](../Regal%20Monarch%20voice/README.md).

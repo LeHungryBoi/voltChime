@@ -24,15 +24,17 @@ AI-generated English voice assets for **"The Regal Monarch"**. Five variants are
 
 ## Variants and bundled packs (`English line/`)
 
+**Lively = style prompt V1; Flat = style prompt V2.** In-app names use `at X%` for the "Battery at … percent." wording and `X%` for the shorter "Battery … percent." wording (no "at").
+
 | Folder | Engine / style prompt | Line wording | Bundled pack id | In-app name | Notes |
 |---|---|---|---|---|---|
-| `pocket_v1/` | Kyutai Pocket TTS (seed 12345) | with "at" | `regal_monarch_en` | Regal Monarch (Pocket TTS) | Cloned from the original sample — see below |
-| `mimo_v1_with_at/` | MiMo Studio · style prompt **V1** | with "at" | `regal_monarch_mimo_v1_with_at` | Regal Monarch (MiMo V1, with at) | **Livelier**; V1 was the better MiMo prompt |
-| `mimo_v1_without_at/` | MiMo Studio · style prompt **V1** | without "at" | `regal_monarch_mimo_v1_without_at` | Regal Monarch (MiMo V1, no at) | Livelier, with audible in-sentence pauses |
-| `mimo_v2_with_at/` | MiMo Studio · style prompt **V2** | with "at" | `regal_monarch_mimo_v2_with_at` | Regal Monarch (MiMo V2, with at) | **Flatter**; raw render repeats the 100% line (first take kept) |
-| `mimo_v2_without_at/` | MiMo Studio · style prompt **V2** | without "at" | `regal_monarch_mimo_v2_without_at` | Regal Monarch (MiMo V2, no at) | Flatter; 100% has a long internal pause before "percent" |
+| `pocket_v1/` | Kyutai Pocket TTS (seed 12345) | at X% | `regal_monarch_en` | Regal Monarch (Pocket TTS) | Cloned from the original sample — see below |
+| `mimo_v1_with_at/` | MiMo Studio · style prompt **V1 (Lively)** | at X% | `regal_monarch_mimo_v1_with_at` | Regal Monarch (MiMo Lively, at X%) | **Lively (= V1)**; V1 was the better MiMo prompt |
+| `mimo_v1_without_at/` | MiMo Studio · style prompt **V1 (Lively)** | X% | `regal_monarch_mimo_v1_without_at` | Regal Monarch (MiMo Lively, X%) | Lively (= V1), with audible in-sentence pauses |
+| `mimo_v2_with_at/` | MiMo Studio · style prompt **V2 (Flat)** | at X% | `regal_monarch_mimo_v2_with_at` | Regal Monarch (MiMo Flat, at X%) | **Flat (= V2)**; raw render repeats the 100% line (first take kept) |
+| `mimo_v2_without_at/` | MiMo Studio · style prompt **V2 (Flat)** | X% | `regal_monarch_mimo_v2_without_at` | Regal Monarch (MiMo Flat, X%) | Flat (= V2); 100% has a long internal pause before "percent" |
 
-Every variant is 11 uniform clips (`en_0.mp3`–`en_100.mp3`, plus `variant.json` per folder); 100% uses the normal "one hundred percent" line and there is **no** `charging/` folder. Each bundled folder in `app/src/main/assets/voice_packs/` holds `0.mp3`–`100.mp3` and a `manifest.json`. All clips are 24 kHz mono 128 kbps MP3, two-pass loudnorm-normalized to -16 LUFS. The in-app descriptions carry only the short version note (e.g. "Style prompt V1 (livelier)" / "V2 (flatter)"); the full prompts live in this document and [`docs/VOICE_PROMPTS.md`](../docs/VOICE_PROMPTS.md).
+Every variant is 11 uniform clips (`en_0.mp3`–`en_100.mp3`, plus `variant.json` per folder); 100% uses the normal "one hundred percent" line and there is **no** `charging/` folder. Each bundled folder in `app/src/main/assets/voice_packs/` holds `0.mp3`–`100.mp3` and a `manifest.json`. All clips are 24 kHz mono 128 kbps MP3, two-pass loudnorm-normalized to -16 LUFS. The in-app descriptions carry only a short note (e.g. `MiMo-V2.5-TTS clone · Lively (V1) · 'Battery at X%'`); the full prompts live in this document and [`docs/VOICE_PROMPTS.md`](../docs/VOICE_PROMPTS.md).
 
 ## English lines tried
 
@@ -52,7 +54,7 @@ Battery zero percent. Battery ten percent. Battery twenty percent. Battery thirt
 
 ## MiMo Studio style instructions
 
-V1 — first prompt (before the character was clarified):
+V1 (Lively) — first prompt (before the character was clarified):
 
 ```text
 Character: A regal, composed woman — a queenly monarch with a clear, refined, resonant voice and an air of effortless authority.
@@ -60,7 +62,7 @@ Scene: A quiet, stately chamber; she is addressing a listener calmly and up clos
 Direction: Measured pace, precise and crisp articulation, every word placed deliberately. Calm, poised, quietly commanding — steady volume, elegant phrasing, subtle weight on key words, natural pauses at the sentence periods. Understated and dignified, never theatrical, never rushed, never sing-song.
 ```
 
-V2 — after the character was clarified (female upper-class monarch; classy, a little sassy and a little stern, velvet-gloved threat — never barbaric):
+V2 (Flat) — after the character was clarified (female upper-class monarch; classy, a little sassy and a little stern, velvet-gloved threat — never barbaric):
 
 ```text
 Character: A regal, upper-class female monarch — a queen accustomed to being obeyed, with a refined, clear, polished voice. Poised and elegant, with a dry, sassy wit and a stern edge: composed, faintly amused, and quietly terrifying in her courtesy.
@@ -68,7 +70,7 @@ Scene: A stately court chamber; she speaks up close and unhurried, as though add
 Direction: Measured pace, precise and crisp articulation, every word placed deliberately. Quietly commanding, a little sassy and a little stern — calm, steady volume with a velvet edge of warning, subtle ironic warmth, and crisp weight on key words. She never raises her voice and is never brute-force or barbaric; her authority is effortless, her politeness chilling. Classy and understated, never rushed, never sing-song.
 ```
 
-In MiMo Studio, **V1 sounded better (livelier)**; V2 came out **flatter**. The four MiMo packs keep all combinations of prompt (V1/V2) × line (with/without "at").
+In MiMo Studio, **V1 (named Lively) sounded better / more lively**; V2 (named Flat) came out **flatter**. The four MiMo packs keep all combinations of prompt (V1 = Lively / V2 = Flat) × line (at X% / X%).
 
 ## How the MiMo variants were made
 
