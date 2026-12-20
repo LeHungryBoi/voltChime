@@ -1,0 +1,10 @@
+﻿{
+  "formatVersion": 1,
+  "id": "xiaomi_en",
+  "name": "Xiaomi TTS (English)",
+  "author": "VoltChime",
+  "version": "1.0",
+  "language": "en",
+  "description": "English battery announcements voiced by Xiaomi's built-in TTS engine.",
+  "builtin": true
+}

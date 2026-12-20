@@ -198,7 +198,14 @@ class VoicePackRepository(private val appContext: Context) {
 
   private fun loadBuiltInPacks(): List<VoicePack> {
     val names = runCatching { appContext.assets.list(ASSETS_PACKS_DIR)?.toList().orEmpty() }.getOrDefault(emptyList())
-    val order = mapOf("default_en" to 0, "default_ja" to 1, "chubby_buddy" to 2, "oby_ja" to 3)
+    val order =
+      mapOf(
+        "default_en" to 0,
+        "default_ja" to 1,
+        "chubby_buddy" to 2,
+        "oby_ja" to 3,
+        "xiaomi_en" to 4,
+      )
     return names
       .mapNotNull { loadSingleBuiltInPack(it) }
       .sortedWith(compareBy<VoicePack> { order[it.id] ?: Int.MAX_VALUE }.thenBy { it.name })
