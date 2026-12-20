@@ -23,6 +23,7 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `docs/FUNCTIONS.md` — Concise catalog of UI components, screens, ViewModel state/actions, repositories, services, and helpers for fast edits without re-reading source files.
 - `docs/VOICE_PACK_FORMAT.md` — Creator specification for `.zip` voice packs (`manifest.json`, filenames, charging variants, limits, and TTS fallback).
 - `docs/VOICE_SCRIPTS.md` — Exact English and Japanese spoken lines for every 10% step (System TTS phrasing reference) plus the OBY voice source notes.
+- `docs/VOICE_PROMPTS.md` — Exact voice descriptions, MiMo Studio Chinese/English style instructions, and Qwen3-TTS VoiceDesign instructions used for the "Chuck" voice experiments (not bundled).
 
 ## Voice Pack Tooling (`/tools/`) & Working Assets
 - `tools/voicegen/chuck_voicegen_colab.ipynb` — Google Colab notebook (Qwen3-TTS VoiceDesign → VoiceClone on a free T4) that renders `chuck_en` / `chuck_ja` character voice pack zips (not currently bundled).

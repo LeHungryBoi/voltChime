@@ -7,6 +7,7 @@ VoltChime is a local-only Android battery announcer: a tiny foreground service p
 - [ARCHITECTURE.md](ARCHITECTURE.md) — high-level, current-state description of how each subsystem works.
 - [INDEX.md](INDEX.md) — repository file index.
 - [docs/VOICE_SCRIPTS.md](docs/VOICE_SCRIPTS.md) — exact spoken lines for every 10% step.
+- [docs/VOICE_PROMPTS.md](docs/VOICE_PROMPTS.md) — voice descriptions and style instructions used for the "Chuck" voice experiments (MiMo Studio and Qwen3-TTS).
 - [docs/VOICE_PACK_FORMAT.md](docs/VOICE_PACK_FORMAT.md) — custom `.zip` voice pack format.
 - [tools/voicegen/README.md](tools/voicegen/README.md) — scripts and notebooks used to generate/evaluate voice packs, the optional shallow Irodori-TTS and Pocket TTS submodules, and the self-selected external WavLM speaker-similarity scorer.
 
