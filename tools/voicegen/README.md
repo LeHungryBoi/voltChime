@@ -1,6 +1,6 @@
 # Voice generation & evaluation tooling
 
-Scripts and notes used to generate and rank the voice clip variants under `OBY voice/` and to experiment with character voices. None of this runs in the Android app; it is not bundled in the APK.
+Scripts and notes used to generate and rank the voice clip variants under `OBY voice/` and `Regal Monarch voice/` and to experiment with character voices. None of this runs in the Android app; it is not bundled in the APK.
 
 ## Contents
 
@@ -10,8 +10,9 @@ Scripts and notes used to generate and rank the voice clip variants under `OBY v
 | `generate_oby_ja.ps1` | Manual entry point forwarding arguments to `irodori_generate_ja.py` (renders all levels by default). |
 | `irodori_generate_ja.py` | Clones the OBY voice samples (`--ref ja\|clean\|segs\|ja_x3\|en`, delivery tags, style captions, seeds, RF/MF) and writes `OBY voice/Japanese line/<variant>/ja_<level>.mp3` + `variant.json`. |
 | `pocket.ps1` | Wrapper that runs commands inside the Pocket TTS submodule's CPU venv with its env/cache kept under `tools/pocket-tts/.local`. |
-| `generate_oby_en.ps1` | Manual entry point forwarding arguments to `pocket_generate_en.py` (renders all levels 0–100 by default). |
-| `pocket_generate_en.py` | Clones the OBY English voice sample with Kyutai Pocket TTS and writes `OBY voice/English line/<variant>/en_<level>.mp3` + `variant.json` (uniform lines, no charging variant). |
+| `generate_oby_en.ps1` | Manual entry point forwarding arguments to `pocket_generate_en.py` for the OBY English sample (renders all levels 0–100 by default). |
+| `generate_regal_monarch_en.ps1` | Manual entry point forwarding arguments to `pocket_generate_en.py` for the Regal Monarch sample (`Regal Monarch voice/voice samples/the-regal-monarch.m4a`), writing to `Regal Monarch voice/English line/<variant>/`. |
+| `pocket_generate_en.py` | Clones an English voice sample with Kyutai Pocket TTS and writes `<out-root>/<variant>/en_<level>.mp3` + `variant.json` (uniform lines, no charging variant). Defaults to the OBY English sample / `OBY voice/English line`; `--ref-file`, `--ref-name`, `--out-root`, `--prefix` clone another sample. |
 | `package_voice_pack.py` | Optional builder of a custom importable `.zip` voice pack from a variant folder. The bundled OBY pack is a built-in APK asset, not a zip. |
 | `speaker_score.py` | Optional speaker-similarity scoring of variants with the external WavLM model described below. |
 | `chuck_voicegen_colab.ipynb` | Google Colab notebook for Qwen3-TTS VoiceDesign → VoiceClone ("Chuck" voice experiments, not bundled). |
@@ -87,4 +88,5 @@ The similarity scores quoted in the OBY docs come from **`microsoft/wavlm-base-p
 - All local state stays inside git-ignored paths in the submodule: `tools/pocket-tts/.venv/` (CPU Python 3.10 env) and `tools/pocket-tts/.local/` (uv/python/temp caches, HF model cache at `.local/hf`, scratch work at `.local/work/`).
 - `pocket.ps1` sets the local proxy `http://127.0.0.1:2080`, `HF_HUB_DISABLE_XET=1`, keeps `HF_HOME` at `.local/hf`, reads the optional Hugging Face token from an external local file at runtime, and syncs the env with `uv sync --no-dev --extra audio` on first run.
 - The default `english` config (`pocket_tts/config/english.yaml`, identical weights to `english_2026-10`) pins the HF weights snapshot `hf://kyutai/pocket-tts/languages/english/model.safetensors@db04f0e653473e5c7333c69686ac92b7460b0c1d` — the 2026-10 English snapshot (not the older 2026-04/2026-01 ones). No `--config` override is needed as long as the submodule stays pinned at `796abfa`.
-- Voice cloning needs no extra controls: `pocket_generate_en.py` converts the first `--ref-seconds` (default 15 s) of the English OBY sample to a 24 kHz mono 16-bit WAV under `.local/work/ref/`, reuses one loaded model and voice state for all lines, then loudnorm-encodes each clip to 24 kHz mono 128 kbps MP3 (WAV masters in `.local/work/wav_masters/<variant>/`). Only the 11 uniform levels `0`–`100` are rendered (100% is "Battery at one hundred percent."; no charging variant).
+- Voice cloning needs no extra controls: `pocket_generate_en.py` converts the first `--ref-seconds` (default 15 s) of the reference sample to a 24 kHz mono 16-bit WAV under `.local/work/ref/` (default: the English OBY sample as `sleazy_pocket_ref_15s.wav`; other samples via `--ref-file`/`--ref-name`), reuses one loaded model and voice state for all lines, then loudnorm-encodes each clip to 24 kHz mono 128 kbps MP3 (WAV masters in `.local/work/wav_masters/<variant>/`, or `<ref-name>_<variant>/` for non-OBY references). Only the 11 uniform levels `0`–`100` are rendered (100% is "Battery at one hundred percent."; no charging variant).
+- `generate_regal_monarch_en.ps1` uses the same script for the bundled `regal_monarch_en` pack, cloning Google AI Studio's "The Regal Monarch" sample (`Regal Monarch voice/voice samples/the-regal-monarch.m4a`, ≈ 6.74 s, so the default 15 s prompt covers the whole sample) into `Regal Monarch voice/English line/pocket_v1/` (variant `pocket_v1`, seed 12345). Details: `Regal Monarch voice/README.md`.

@@ -1,17 +1,20 @@
-"""Render OBY English battery lines by cloning the OBY English sample with Kyutai Pocket TTS.
+"""Render English battery lines by cloning a reference sample with Kyutai Pocket TTS.
 
-The reference is the English-speaking OBY sample (the one without transcript notes), converted to
-a mono 24 kHz 16-bit WAV on first use. Output lines match the English table in docs/VOICE_SCRIPTS.md.
-100% is spoken like every other level ("Battery at one hundred percent.") - no "fully charged"
-charging variant is generated for this pack.
+The default reference is the English-speaking OBY sample (the one without transcript notes),
+converted to a mono 24 kHz 16-bit WAV on first use; pass --ref-file/--ref-name/--out-root to clone
+another sample (e.g. the Regal Monarch voice via generate_regal_monarch_en.ps1). Output lines match
+the English table in docs/VOICE_SCRIPTS.md. 100% is spoken like every other level ("Battery at one
+hundred percent.") - no "fully charged" charging variant is generated for this pack.
 
-Examples (run through tools/voicegen/pocket.ps1 or generate_oby_en.ps1):
+Examples (run through tools/voicegen/pocket.ps1 or the generate_*.ps1 wrappers):
   pocket_generate_en.py                         # all levels 0..100
   pocket_generate_en.py 30                      # only 30%
   pocket_generate_en.py --variant v2 --seed 777 --ref-seconds 20
+  pocket_generate_en.py --ref-file "Regal Monarch voice/voice samples/the-regal-monarch.m4a" \
+      --ref-name regal_monarch --out-root "Regal Monarch voice/English line"
 
-Output: "OBY voice/English line/<variant>/en_<level>.mp3" (24 kHz mono 128k) plus variant.json;
-lossless WAV masters stay in tools/pocket-tts/.local/work/wav_masters/<variant>/.
+Output: "<out-root>/<variant>/en_<level>.mp3" (24 kHz mono 128k) plus variant.json; lossless WAV
+masters stay in tools/pocket-tts/.local/work/wav_masters/<variant>/ (or <ref-name>_<variant>/).
 """
 
 from __future__ import annotations
@@ -54,13 +57,13 @@ def _ffmpeg(*args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *args], check=True, text=True)
 
 
-def ensure_ref(seconds: int) -> Path:
-    """Convert the first `seconds` of the English sample to a 24 kHz mono 16-bit WAV."""
+def ensure_ref(seconds: int, sample: Path = EN_SAMPLE, ref_name: str = "sleazy") -> Path:
+    """Convert the first `seconds` of the sample to a 24 kHz mono 16-bit WAV."""
     WORK_REF.mkdir(parents=True, exist_ok=True)
-    ref = WORK_REF / f"sleazy_pocket_ref_{seconds}s.wav"
+    ref = WORK_REF / f"{ref_name}_pocket_ref_{seconds}s.wav"
     if not ref.exists():
         _ffmpeg(
-            "-i", str(EN_SAMPLE), "-t", str(seconds),
+            "-i", str(sample), "-t", str(seconds),
             "-ac", "1", "-ar", "24000", "-c:a", "pcm_s16le", str(ref),
         )
     return ref
@@ -96,7 +99,11 @@ def encode_mp3(wav: Path, mp3: Path) -> None:
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("levels", nargs="*", type=int, help="levels to render (default: 0, 10, ..., 100)")
-    parser.add_argument("--variant", default="pocket_v1", help="output subfolder under 'OBY voice/English line'")
+    parser.add_argument("--variant", default="pocket_v1", help="output subfolder under the output root")
+    parser.add_argument("--ref-file", default=None, help="reference audio to clone (default: OBY English sample)")
+    parser.add_argument("--ref-name", default="sleazy", help="short name used for the converted reference WAV / WAV masters")
+    parser.add_argument("--out-root", default=None, help="output root folder (default: 'OBY voice/English line')")
+    parser.add_argument("--prefix", default="en", help="output clip filename prefix (<prefix>_<level>.mp3)")
     parser.add_argument("--language", default="english", help="Pocket TTS language config (english = english_2026-10 snapshot)")
     parser.add_argument("--ref-seconds", type=int, default=15, help="seconds of the English sample used as voice prompt")
     parser.add_argument("--temperature", type=float, default=None, help="sampling temperature (default: model config)")
@@ -114,13 +121,24 @@ def main(argv: list[str]) -> int:
         print(f"unsupported levels: {bad} (use any of {sorted(EN_LINES)})", file=sys.stderr)
         return 2
 
-    ref = ensure_ref(args.ref_seconds)
-    out_dir = OUT_ROOT / args.variant
+    sample = EN_SAMPLE if args.ref_file is None else Path(args.ref_file)
+    if not sample.is_absolute():
+        sample = REPO_ROOT / sample
+    if not sample.exists():
+        print(f"reference sample not found: {sample}", file=sys.stderr)
+        return 2
+    out_root = OUT_ROOT if args.out_root is None else Path(args.out_root)
+    if not out_root.is_absolute():
+        out_root = REPO_ROOT / out_root
+
+    ref = ensure_ref(args.ref_seconds, sample, args.ref_name)
+    out_dir = out_root / args.variant
     out_dir.mkdir(parents=True, exist_ok=True)
-    wav_dir = WAV_MASTER_ROOT / args.variant
+    wav_subdir = args.variant if args.ref_name == "sleazy" else f"{args.ref_name}_{args.variant}"
+    wav_dir = WAV_MASTER_ROOT / wav_subdir
     wav_dir.mkdir(parents=True, exist_ok=True)
 
-    items: list[tuple[str, str]] = [(f"en_{lvl}", EN_LINES[lvl]) for lvl in levels]
+    items: list[tuple[str, str]] = [(f"{args.prefix}_{lvl}", EN_LINES[lvl]) for lvl in levels]
 
     meta = {
         "variant": args.variant,
@@ -130,7 +148,7 @@ def main(argv: list[str]) -> int:
         "sampler_decode_steps": args.steps,
         "seed": args.seed,
         "reference_wav": str(ref.relative_to(REPO_ROOT)),
-        "reference_source": EN_SAMPLE.name,
+        "reference_source": sample.name,
         "reference_seconds": args.ref_seconds,
         "levels": levels,
         "lines": {str(k): v for k, v in EN_LINES.items()},

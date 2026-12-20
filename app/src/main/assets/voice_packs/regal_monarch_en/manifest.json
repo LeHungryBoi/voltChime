@@ -1,0 +1,10 @@
+{
+  "formatVersion": 1,
+  "id": "regal_monarch_en",
+  "name": "Regal Monarch (English)",
+  "author": "VoltChime",
+  "version": "1.0",
+  "language": "en",
+  "description": "Regal Monarch English voice — a measured, precise, quietly commanding Google AI Studio voice, cloned with Kyutai Pocket TTS.",
+  "builtin": true
+}
