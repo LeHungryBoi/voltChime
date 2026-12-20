@@ -16,6 +16,42 @@ import java.util.Locale
 object LocaleController {
 
   /**
+   * Resolves the language the platform is actually rendering.
+   *
+   * API 33+: the first supported tag in [LocaleManager.getApplicationLocales] when a per-app
+   * locale is set; otherwise the effective resource configuration locale (so a Chinese system
+   * with no per-app locale reports ZH_CN / ZH_TW instead of the English storage default).
+   * API 24-32: the cached boot locale tag when present; otherwise the effective resource
+   * configuration locale. Unsupported system locales map to EN because resources fall back to
+   * the default English strings.
+   */
+  fun currentLanguage(context: Context): AppLanguage {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      val manager = context.getSystemService(LocaleManager::class.java)
+      val appLocales = manager?.applicationLocales
+      if (appLocales != null && appLocales.size() > 0) {
+        return resolveFirstSupported(appLocales) ?: AppLanguage.EN
+      }
+    } else {
+      val cached = SettingsRepository.readCachedLocaleTag(context.applicationContext)
+      if (!cached.isNullOrBlank()) {
+        return AppLanguage.fromTag(cached)
+      }
+    }
+    return resolveFirstSupported(context.resources.configuration.locales) ?: AppLanguage.EN
+  }
+
+  private fun resolveFirstSupported(locales: LocaleList): AppLanguage? {
+    for (index in 0 until locales.size()) {
+      val locale: Locale = locales.get(index)
+      when (locale.language.lowercase(Locale.ROOT)) {
+        "zh", "en" -> return AppLanguage.fromTag(locale.toLanguageTag())
+      }
+    }
+    return null
+  }
+
+  /**
    * Applies [language] at runtime. Returns true if the caller Activity should call recreate()
    * (needed on API 24-32; on API 33+ the platform recreates automatically).
    */

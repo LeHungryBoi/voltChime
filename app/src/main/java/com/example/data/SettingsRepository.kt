@@ -124,6 +124,24 @@ class SettingsRepository(private val appContext: Context) {
     appContext.voltChimeDataStore.edit { it[Keys.APP_LANGUAGE] = language.tag }
   }
 
+  /**
+   * Mirrors [language] into DataStore and the boot-locale cache only when either differs.
+   * Returns true when the DataStore value was updated.
+   */
+  suspend fun syncAppLanguage(language: AppLanguage): Boolean {
+    if (readCachedLocaleTag(appContext) != language.tag) {
+      writeCachedLocaleTag(appContext, language.tag)
+    }
+    var changed = false
+    appContext.voltChimeDataStore.edit { prefs ->
+      if (prefs[Keys.APP_LANGUAGE] != language.tag) {
+        prefs[Keys.APP_LANGUAGE] = language.tag
+        changed = true
+      }
+    }
+    return changed
+  }
+
   suspend fun setThemeMode(mode: ThemeMode) {
     appContext.voltChimeDataStore.edit { it[Keys.THEME_MODE] = mode.storageKey }
   }

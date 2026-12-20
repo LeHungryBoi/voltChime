@@ -164,6 +164,7 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
       )
 
   init {
+    syncAppLanguageWithPlatform()
     viewModelScope.launch { container.voicePackRepository.refresh() }
     viewModelScope.launch {
       container.settingsRepository.settings
@@ -439,8 +440,25 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
     }
   }
 
+  /**
+   * Reconciles stored UI language (DataStore + boot cache) with what the platform is
+   * actually rendering, so Settings always reflects the real UI language. Runs on startup
+   * and on resume; no recreate is needed because the UI already renders the effective locale.
+   */
+  fun syncAppLanguageWithPlatform() {
+    viewModelScope.launch {
+      val effective = LocaleController.currentLanguage(app)
+      container.settingsRepository.syncAppLanguage(effective)
+    }
+  }
+
   fun setAppLanguage(language: AppLanguage) {
-    if (uiState.value.settings.appLanguage == language) return
+    if (
+      uiState.value.settings.appLanguage == language &&
+        LocaleController.currentLanguage(app) == language
+    ) {
+      return
+    }
     viewModelScope.launch {
       container.settingsRepository.setAppLanguage(language)
       val needsRecreate = LocaleController.applyLanguage(app, language)

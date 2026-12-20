@@ -116,7 +116,10 @@ class MainActivity : ComponentActivity() {
                   registered = true
                 }
               }
-              Lifecycle.Event.ON_RESUME -> viewModel.refreshDeviceStatus(fromResume = true)
+              Lifecycle.Event.ON_RESUME -> {
+                viewModel.refreshDeviceStatus(fromResume = true)
+                viewModel.syncAppLanguageWithPlatform()
+              }
               Lifecycle.Event.ON_STOP -> {
                 if (registered) {
                   runCatching { context.unregisterReceiver(liveReceiver) }
