@@ -96,6 +96,9 @@
     <string name="voices_pack_clip_custom">音訊</string>
     <string name="voices_pack_clip_tts">TTS</string>
     <string name="voices_pack_takes_badge">%1$d 條錄音</string>
+    <string name="voices_pack_takes_preview_hint">點擊刻度可隨機試聽一條已啟用的錄音。開啟「編輯錄音」可逐條試聽並啟停。</string>
+    <string name="voices_pack_takes_edit_button">編輯錄音</string>
+    <string name="voices_pack_takes_editor_title">錄音編輯</string>
     <string name="voices_pack_takes_hint">點擊 ▶ 試聽該條錄音。關閉開關即可將其移出輪替；每次播報會隨機選用一條已啟用的錄音。</string>
     <string name="voices_pack_takes_on">%1$d/%2$d 開啟</string>
     <string name="voices_pack_takes_none_on">該檔位錄音已全部關閉 — 將回退至系統 TTS。</string>

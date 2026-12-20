@@ -92,6 +92,14 @@ class VoicePackTakesTest {
   }
 
   @Test
+  fun hasEnabledClipReflectsDisabledTakesAndMissingClips() {
+    assertTrue(pack.hasEnabledClip(10, emptySet()))
+    assertTrue(pack.hasEnabledClip(10, setOf("t1", "t2")))
+    assertFalse(pack.hasEnabledClip(10, setOf("t1", "t2", "t3")))
+    assertFalse(pack.hasEnabledClip(30, emptySet()))
+  }
+
+  @Test
   fun takeLabelLooksUpDeclaredLabel() {
     assertEquals("Second", pack.takeLabel("t2"))
     assertNull(pack.takeLabel("missing"))

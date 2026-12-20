@@ -66,9 +66,13 @@ data class VoltChimeUiState(
   val expandedPackId: String? = null,
   val pendingDeletePack: VoicePack? = null,
   val showFormatGuide: Boolean = false,
+  val editingTakePackId: String? = null,
 ) {
   val activeVoicePack: VoicePack?
     get() = voicePacks.firstOrNull { it.id == settings.activeVoicePackId }
+
+  val editingTakePack: VoicePack?
+    get() = editingTakePackId?.let { id -> voicePacks.firstOrNull { it.id == id && it.isMultiTake } }
 
   val totalPackStorageBytes: Long
     get() = voicePacks.filterNot { it.isBuiltIn }.sumOf { it.sizeBytes }
@@ -98,6 +102,7 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
   private val expandedPackId = MutableStateFlow<String?>(null)
   private val pendingDeletePack = MutableStateFlow<VoicePack?>(null)
   private val showFormatGuide = MutableStateFlow(false)
+  private val editingTakePackId = MutableStateFlow<String?>(null)
   private val liveSetupChecks = MutableStateFlow(readLiveSetupChecks())
   private var pendingStartAfterPermission = false
   private var pendingTtsRebind = false
@@ -117,8 +122,13 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
   private val dialogUi =
-    combine(pendingDeletePack, showFormatGuide, liveSetupChecks) { deletePack, guide, checks ->
-      OverlayTuple(deletePack, guide, checks)
+    combine(
+      pendingDeletePack,
+      showFormatGuide,
+      liveSetupChecks,
+      editingTakePackId,
+    ) { deletePack, guide, checks, editingTakes ->
+      OverlayTuple(deletePack, guide, checks, editingTakes)
     }
 
   val uiState: StateFlow<VoltChimeUiState> =
@@ -155,6 +165,7 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
           expandedPackId = eph.expanded,
           pendingDeletePack = overlay.deletePack,
           showFormatGuide = overlay.guide,
+          editingTakePackId = overlay.editingTakes,
         )
       }
       .stateIn(
@@ -416,6 +427,14 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
     expandedPackId.value = if (expandedPackId.value == packId) null else packId
   }
 
+  fun openTakeEditor(packId: String) {
+    editingTakePackId.value = packId
+  }
+
+  fun closeTakeEditor() {
+    editingTakePackId.value = null
+  }
+
   fun requestDeletePack(pack: VoicePack) {
     if (pack.isBuiltIn) return
     pendingDeletePack.value = pack
@@ -436,6 +455,7 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
         container.settingsRepository.setActiveVoicePackId(replacement)
       }
       if (expandedPackId.value == pack.id) expandedPackId.value = null
+      if (editingTakePackId.value == pack.id) editingTakePackId.value = null
       _events.tryEmit(VoltChimeUiEvent.ShowMessage(R.string.msg_pack_deleted, listOf(pack.name)))
     }
   }
@@ -585,5 +605,6 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
     val deletePack: VoicePack?,
     val guide: Boolean,
     val checks: LiveSetupChecks,
+    val editingTakes: String?,
   )
 }

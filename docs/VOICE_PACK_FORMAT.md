@@ -97,7 +97,7 @@ my_multitake_pack.zip
 | `label` | No | Optional short caption shown under "Take N" in the app. |
 
 - **Playback**: for the triggered level, VoltChime picks a random **enabled** take among those that have a clip for that level, avoiding an immediate repeat of the last take played for that level. When charging, a take's charging clip is preferred over its discharge clip.
-- **Per-pack take switches**: tapping ▶ in the app auditions a take (even if switched off). Switching a take off excludes it from playback for every level of that pack. All takes start enabled; the disabled set is stored per pack on-device in DataStore.
+- **Per-pack take switches**: expand the pack card and tap **Edit Takes** to open the Take Editor dialog; its scrollable per-level boxes list every take with a ▶ audition button and an on/off switch. Tapping ▶ auditions that take (even if switched off). Switching a take off excludes it from playback for every level of that pack. All takes start enabled; the disabled set is stored per pack on-device in DataStore. The expanded card itself stays compact: the usual two rows of 10% step buttons plus a thin 10-dot LED strip showing which steps have at least one enabled take.
 - **Fallback**: if every take for a level is switched off (or no take has a clip there), that level falls back to **System TTS** exactly like a regular pack. 100% is not special.
 - `clips` / root-level `<level>.<ext>` files are ignored for multi-take packs; use `takes` only.
 

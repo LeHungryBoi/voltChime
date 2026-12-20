@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,7 +42,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -60,7 +60,6 @@ import com.example.domain.STANDARD_BATTERY_STEPS
 import com.example.domain.TtsAvailability
 import com.example.domain.TtsLanguage
 import com.example.domain.VoicePack
-import com.example.domain.VoicePackTake
 import com.example.ui.components.LedIndicator
 import com.example.ui.components.TactileBadge
 import com.example.ui.components.TactileButton
@@ -95,8 +94,7 @@ fun VoicesScreen(
   onTogglePackExpanded: (String) -> Unit,
   onPreviewPackStep: (String, Int) -> Unit,
   onRequestDeletePack: (VoicePack) -> Unit,
-  onPreviewPackTake: (String, Int, String) -> Unit,
-  onTogglePackTake: (String, String, Boolean) -> Unit,
+  onOpenTakeEditor: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val modeOptions =
@@ -171,8 +169,7 @@ fun VoicesScreen(
             onSelect = { onSelectPack(pack.id) },
             onToggleExpand = { onTogglePackExpanded(pack.id) },
             onPreviewStep = { step -> onPreviewPackStep(pack.id, step) },
-            onPreviewTake = { level, takeId -> onPreviewPackTake(pack.id, level, takeId) },
-            onToggleTake = { takeId, enabled -> onTogglePackTake(pack.id, takeId, enabled) },
+            onOpenTakeEditor = { onOpenTakeEditor(pack.id) },
             onRequestDelete = { onRequestDeletePack(pack) },
           )
         }
@@ -539,8 +536,7 @@ private fun VoicePackCard(
   onSelect: () -> Unit,
   onToggleExpand: () -> Unit,
   onPreviewStep: (Int) -> Unit,
-  onPreviewTake: (Int, String) -> Unit,
-  onToggleTake: (String, Boolean) -> Unit,
+  onOpenTakeEditor: () -> Unit,
   onRequestDelete: () -> Unit,
 ) {
   val t = VoltChimeTheme.tactile
@@ -653,123 +649,41 @@ private fun VoicePackCard(
         TactileDivider()
         Spacer(modifier = Modifier.height(10.dp))
         if (pack.isMultiTake) {
-          MultiTakeEditor(
-            pack = pack,
-            disabledTakeIds = disabledTakeIds,
-            onPreviewTake = onPreviewTake,
-            onToggleTake = onToggleTake,
-          )
-        } else {
-          Text(
-            text = stringResource(R.string.voices_pack_clips_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = t.inkMuted,
-          )
+          PackCoverageBar(pack = pack, disabledTakeIds = disabledTakeIds)
           Spacer(modifier = Modifier.height(8.dp))
-          Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            PackClipRow(
-              steps = STANDARD_BATTERY_STEPS.take(5),
-              pack = pack,
-              onPreview = onPreviewStep,
-            )
-            PackClipRow(
-              steps = STANDARD_BATTERY_STEPS.drop(5),
-              pack = pack,
-              onPreview = onPreviewStep,
-            )
-          }
         }
-      }
-    }
-  }
-}
-
-@Composable
-private fun MultiTakeEditor(
-  pack: VoicePack,
-  disabledTakeIds: Set<String>,
-  onPreviewTake: (Int, String) -> Unit,
-  onToggleTake: (String, Boolean) -> Unit,
-) {
-  val t = VoltChimeTheme.tactile
-  Column(
-    modifier = Modifier.fillMaxWidth(),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
-  ) {
-    Text(
-      text = stringResource(R.string.voices_pack_takes_hint),
-      style = MaterialTheme.typography.bodySmall,
-      color = t.inkMuted,
-    )
-    STANDARD_BATTERY_STEPS.forEach { level ->
-      if (pack.takes.any { pack.hasTakeClip(it.id, level) }) {
-        TakeLevelBox(
-          pack = pack,
-          level = level,
-          disabledTakeIds = disabledTakeIds,
-          onPreviewTake = onPreviewTake,
-          onToggleTake = onToggleTake,
-        )
-      }
-    }
-  }
-}
-
-@Composable
-private fun TakeLevelBox(
-  pack: VoicePack,
-  level: Int,
-  disabledTakeIds: Set<String>,
-  onPreviewTake: (Int, String) -> Unit,
-  onToggleTake: (String, Boolean) -> Unit,
-) {
-  val t = VoltChimeTheme.tactile
-  val takeCount = pack.takes.count { pack.hasTakeClip(it.id, level) }
-  val enabledCount =
-    pack.takes.count { pack.hasTakeClip(it.id, level) && it.id !in disabledTakeIds }
-  TactileWell(
-    softFill = true,
-    cornerRadius = 10.dp,
-    contentPadding = PaddingValues(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
-    modifier = Modifier.fillMaxWidth().testTag("take_level_box_${pack.id}_$level"),
-  ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-      Row(
-        modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-      ) {
         Text(
-          text = "$level%",
-          style = MaterialTheme.typography.titleMedium,
-          color = t.inkPrimary,
-        )
-        TactileBadge(
-          text = stringResource(R.string.voices_pack_takes_on, enabledCount, takeCount),
-          ledColor = if (enabledCount > 0) t.ledOrange else t.ledOff,
-          backgroundColor = t.wellFillSoft,
-          borderColor = t.wellBorder,
-          textColor = t.inkPrimary,
-        )
-      }
-      if (enabledCount == 0) {
-        Text(
-          text = stringResource(R.string.voices_pack_takes_none_on),
+          text =
+            stringResource(
+              if (pack.isMultiTake) R.string.voices_pack_takes_preview_hint
+              else R.string.voices_pack_clips_hint
+            ),
           style = MaterialTheme.typography.bodySmall,
           color = t.inkMuted,
         )
-      }
-      Spacer(modifier = Modifier.height(2.dp))
-      pack.takes.forEachIndexed { index, take ->
-        if (pack.hasTakeClip(take.id, level)) {
-          TakeRow(
-            packId = pack.id,
-            level = level,
-            takeNumber = index + 1,
-            take = take,
-            enabled = take.id !in disabledTakeIds,
-            onPreview = { onPreviewTake(level, take.id) },
-            onToggle = { checked -> onToggleTake(take.id, checked) },
+        Spacer(modifier = Modifier.height(8.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+          PackClipRow(
+            steps = STANDARD_BATTERY_STEPS.take(5),
+            pack = pack,
+            disabledTakeIds = disabledTakeIds,
+            onPreview = onPreviewStep,
+          )
+          PackClipRow(
+            steps = STANDARD_BATTERY_STEPS.drop(5),
+            pack = pack,
+            disabledTakeIds = disabledTakeIds,
+            onPreview = onPreviewStep,
+          )
+        }
+        if (pack.isMultiTake) {
+          Spacer(modifier = Modifier.height(10.dp))
+          TactileButton(
+            text = stringResource(R.string.voices_pack_takes_edit_button),
+            onClick = onOpenTakeEditor,
+            variant = TactileButtonVariant.PRIMARY,
+            leadingIcon = Icons.Filled.Tune,
+            modifier = Modifier.fillMaxWidth().testTag("edit_takes_${pack.id}"),
           )
         }
       }
@@ -777,62 +691,44 @@ private fun TakeLevelBox(
   }
 }
 
+/**
+ * Thin recessed LED strip restored from the early card design: one lamp per 10% step lit when
+ * that step has at least one enabled take, plus an enabled/total take summary badge.
+ */
 @Composable
-private fun TakeRow(
-  packId: String,
-  level: Int,
-  takeNumber: Int,
-  take: VoicePackTake,
-  enabled: Boolean,
-  onPreview: () -> Unit,
-  onToggle: (Boolean) -> Unit,
-) {
+private fun PackCoverageBar(pack: VoicePack, disabledTakeIds: Set<String>) {
   val t = VoltChimeTheme.tactile
-  val takeName = stringResource(R.string.voices_pack_take_number, takeNumber)
-  val switchDescription = stringResource(R.string.voices_pack_take_switch_cd, takeNumber)
-  Row(
-    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-    verticalAlignment = Alignment.CenterVertically,
+  val enabledTakes = pack.takes.count { it.id !in disabledTakeIds }
+  TactileWell(
+    softFill = true,
+    cornerRadius = 8.dp,
+    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+    modifier = Modifier.fillMaxWidth(),
   ) {
-    Column(
-      modifier = Modifier.weight(1f).padding(end = 4.dp).alpha(if (enabled) 1f else 0.45f)
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-      Text(
-        text = takeName,
-        style = MaterialTheme.typography.titleMedium,
-        color = t.inkPrimary,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-      )
-      if (take.label.isNotBlank()) {
-        Text(
-          text = take.label,
-          style = MaterialTheme.typography.labelSmall,
-          color = t.inkMuted,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
+      Row(
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        STANDARD_BATTERY_STEPS.forEach { step ->
+          val has = pack.hasEnabledClip(step, disabledTakeIds)
+          LedIndicator(
+            color = if (has) t.ledOrange else t.ledOff.copy(alpha = 0.6f),
+            size = 7.dp,
+          )
+        }
       }
-    }
-    IconButton(
-      onClick = onPreview,
-      modifier = Modifier.testTag("take_play_${packId}_${level}_${take.id}"),
-    ) {
-      Icon(
-        imageVector = Icons.Filled.PlayArrow,
-        contentDescription = stringResource(R.string.voices_pack_take_play_cd, takeNumber),
-        tint = t.inkPrimary,
-        modifier = Modifier.size(24.dp),
+      TactileBadge(
+        text = stringResource(R.string.voices_pack_takes_on, enabledTakes, pack.takes.size),
+        backgroundColor = t.wellFillSoft,
+        borderColor = t.wellBorder,
+        textColor = t.inkPrimary,
       )
     }
-    TactileSwitch(
-      checked = enabled,
-      onCheckedChange = onToggle,
-      activeLedColor = t.ledOrange,
-      modifier =
-        Modifier.testTag("take_switch_${packId}_${level}_${take.id}")
-          .semantics { contentDescription = switchDescription },
-    )
   }
 }
 
@@ -916,11 +812,16 @@ private fun PackChargingIndicator(chargingCount: Int) {
 }
 
 @Composable
-private fun PackClipRow(steps: List<Int>, pack: VoicePack, onPreview: (Int) -> Unit) {
+private fun PackClipRow(
+  steps: List<Int>,
+  pack: VoicePack,
+  disabledTakeIds: Set<String> = emptySet(),
+  onPreview: (Int) -> Unit,
+) {
   val t = VoltChimeTheme.tactile
   Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
     steps.forEach { step ->
-      val hasClip = pack.hasStandardClip(step)
+      val hasClip = pack.hasEnabledClip(step, disabledTakeIds)
       val shape = RoundedCornerShape(8.dp)
       Column(
         modifier =

@@ -40,6 +40,7 @@ import com.example.ui.screens.DeleteVoicePackDialog
 import com.example.ui.screens.MonitorScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.VoicePackFormatGuideDialog
+import com.example.ui.screens.VoicePackTakeEditorDialog
 import com.example.ui.screens.VoicesScreen
 import com.example.ui.theme.VoltChimeTheme
 import com.example.viewmodel.VoltChimeUiState
@@ -136,6 +137,16 @@ fun VoltChimeRoot(
       onDismiss = viewModel::cancelDeletePack,
     )
   }
+
+  state.editingTakePack?.let { pack ->
+    VoicePackTakeEditorDialog(
+      pack = pack,
+      disabledTakeIds = state.settings.disabledVoiceTakes[pack.id].orEmpty(),
+      onPreviewTake = { level, takeId -> viewModel.previewVoiceTake(pack.id, level, takeId) },
+      onToggleTake = { takeId, enabled -> viewModel.setVoiceTakeEnabled(pack.id, takeId, enabled) },
+      onDismiss = viewModel::closeTakeEditor,
+    )
+  }
 }
 
 @Composable
@@ -191,8 +202,7 @@ private fun TabContent(
             )
           },
           onRequestDeletePack = viewModel::requestDeletePack,
-          onPreviewPackTake = viewModel::previewVoiceTake,
-          onTogglePackTake = viewModel::setVoiceTakeEnabled,
+          onOpenTakeEditor = viewModel::openTakeEditor,
         )
       AppTab.SETTINGS ->
         SettingsScreen(

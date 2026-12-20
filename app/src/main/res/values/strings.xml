@@ -96,6 +96,9 @@
     <string name="voices_pack_clip_custom">CLIP</string>
     <string name="voices_pack_clip_tts">TTS</string>
     <string name="voices_pack_takes_badge">%1$d TAKES</string>
+    <string name="voices_pack_takes_preview_hint">Tap a step to preview a random enabled take. Open Take Editor to audition each take and switch them on or off.</string>
+    <string name="voices_pack_takes_edit_button">Edit Takes</string>
+    <string name="voices_pack_takes_editor_title">TAKE EDITOR</string>
     <string name="voices_pack_takes_hint">Tap ▶ to audition a take. Switch a take off to leave it out of rotation; each announcement picks a random enabled take.</string>
     <string name="voices_pack_takes_on">%1$d/%2$d ON</string>
     <string name="voices_pack_takes_none_on">All takes off — this step falls back to System TTS.</string>

@@ -293,6 +293,12 @@ data class VoicePack(
   fun hasTakeClip(takeId: String, level: Int): Boolean =
     takeClips[level.toString()]?.any { it.takeId == takeId } == true
 
+  /** True when [level] can play a clip: the single clip, or at least one enabled take clip. */
+  fun hasEnabledClip(level: Int, disabledTakeIds: Set<String>): Boolean {
+    if (!isMultiTake) return hasStandardClip(level)
+    return takes.any { it.id !in disabledTakeIds && hasTakeClip(it.id, level) }
+  }
+
   fun takeLabel(takeId: String): String? = takes.firstOrNull { it.id == takeId }?.label
 
   /**
