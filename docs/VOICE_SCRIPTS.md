@@ -4,7 +4,7 @@ Exact spoken lines used by VoltChime's System TTS (`TtsLanguage.buildPhrase` in 
 
 ## English (`en`)
 
-Numbers are spelled out in words.
+Numbers are spelled out in words. Both bundled English packs (`default_en` and `xiaomi_en`) speak these exact lines; `xiaomi_en` is rendered by a Xiaomi phone's built-in TTS engine via `tools/voicegen/android_tts_helper/`.
 
 | Step | Standard line | Charging line |
 |---|---|---|

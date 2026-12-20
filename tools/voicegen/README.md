@@ -12,6 +12,29 @@ Scripts and notes used to generate and rank the voice clip variants under `OBY v
 | `package_voice_pack.py` | Optional builder of a custom importable `.zip` voice pack from a variant folder. The bundled OBY pack is a built-in APK asset, not a zip. |
 | `speaker_score.py` | Optional speaker-similarity scoring of variants with the external WavLM model described below. |
 | `chuck_voicegen_colab.ipynb` | Google Colab notebook for Qwen3-TTS VoiceDesign → VoiceClone ("Chuck" voice experiments, not bundled). |
+| `android_tts_helper/` | Tiny debug-only Android app (~150 lines Java, ~825 KB APK, no AndroidX) that borrows a phone's built-in TTS engine (e.g. Xiaomi `com.xiaomi.mibrain.speech`) to synthesize the 12 English lines (`0`–`100` + `100_charging`) into WAVs for `adb pull`. Used to build the bundled `xiaomi_en` pack. |
+
+## Android TTS export helper (`android_tts_helper/`)
+
+Synthesizes the English lines from [docs/VOICE_SCRIPTS.md](../../docs/VOICE_SCRIPTS.md) with whichever TTS engine is the device's default (Xiaomi phones ship `com.xiaomi.mibrain.speech` with an offline `en` voice). It uses only framework `TextToSpeech.synthesizeToFile` and enumerates the engine's voices in `log.txt`; it is never part of the VoltChime APK.
+
+```powershell
+# 1. Ensure a debug keystore exists at the repo root (same one CI generates, git-ignored)
+keytool -genkeypair -keystore debug.keystore -storepass android -alias androiddebugkey `
+  -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+
+# 2. Build & install on the connected TTS phone, run once (auto-synthesizes then finishes)
+cd tools\voicegen\android_tts_helper
+gradle assembleDebug
+adb install -r build\outputs\apk\debug\ttshelper-debug.apk
+adb shell am start -n gay.fatty.ttshelper/.MainActivity
+adb pull /sdcard/Android/data/gay.fatty.ttshelper/files/out out_wav
+
+# 3. Uninstall helper and remove its output from the phone
+adb uninstall gay.fatty.ttshelper
+```
+
+Outputs are 16 kHz mono PCM WAVs named `0.wav`…`100.wav` and `100_charging.wav` plus `log.txt`. They are post-processed with ffmpeg (two-pass `loudnorm=I=-16:TP=-1.5:LRA=11`) into 24 kHz mono 128 kbps MP3s and placed in `app/src/main/assets/voice_packs/xiaomi_en/` (`charging/100.mp3` for the full-charge line).
 
 ## Irodori-TTS submodule — shallow and optional
 
