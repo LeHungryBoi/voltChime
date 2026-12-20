@@ -25,7 +25,7 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 
 ## Voice Pack Tooling (`/tools/`) & Working Assets
 - `tools/voicegen/chuck_voicegen_colab.ipynb` — Google Colab notebook (Qwen3-TTS VoiceDesign → VoiceClone on a free T4) that renders the bundled `chuck_en` / `chuck_ja` character voice pack clips and zips them with manifests.
-- `tools/Irodori-TTS/` — Cloned `Aratako/Irodori-TTS` v5 repo (Japanese voice-cloning TTS, git-ignored); venv/Python/uv/temp and the ~10 GB Hugging Face model cache all live inside `.local/` (weights in `.local/hf`).
+- `tools/Irodori-TTS/` — Git submodule pinning `Aratako/Irodori-TTS` v5 (Japanese voice-cloning TTS; optional tooling, fetch with `git submodule update --init tools/Irodori-TTS`); local venv/Python/uv/temp and the ~10 GB HF model cache live inside its git-ignored `.local/` + `.venv/`.
 - `tools/voicegen/irodori.ps1` — Wrapper that runs Irodori-TTS with local env vars (proxy `127.0.0.1:2080`, Xet off, `.local` env + `.local/hf` model cache, HF token read from local token file at runtime) and bootstraps uv/venv if missing.
 - `tools/voicegen/irodori_generate_ja.py` — Script that clones the OBY voice samples (`--ref ja|ja_x3|en|clean|segs`, tags/style captions, seeds, RF/MF) to render `OBY voice/Japanese line/<variant>/ja_<level>.mp3` + `variant.json`.
 - `tools/voicegen/generate_oby_ja.ps1` — Manual entry point forwarding args to `irodori_generate_ja.py` (all levels by default).

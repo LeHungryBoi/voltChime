@@ -10,10 +10,11 @@ The best variant (`v7_seg_style3_s12345`, id `oby_ja`, name "OBY (Japanese)") is
 
 ## Generating the Japanese clips manually
 
-Irodori-TTS is cloned locally at `tools/Irodori-TTS` (untracked; recreate with
-`git clone https://github.com/Aratako/Irodori-TTS tools/Irodori-TTS`). The wrapper sets the
-proxy (`127.0.0.1:2080`), keeps the venv/Python/uv/temp and the ~10 GB model cache inside
-`.local` (weights in `.local/hf`); the first run syncs a CPU-only Python 3.12 env.
+Irodori-TTS is a git submodule at `tools/Irodori-TTS` (optional tooling; plain clones leave it
+empty — fetch with `git submodule update --init --depth 1 tools/Irodori-TTS` when needed).
+The wrapper sets the proxy (`127.0.0.1:2080`), keeps the venv/Python/uv/temp and the ~10 GB
+model cache inside its git-ignored `.local` (weights in `.local/hf`) and `.venv`; the first
+run syncs a CPU-only Python 3.12 env.
 
 ```powershell
 .\tools\voicegen\generate_oby_ja.ps1          # all levels (0..100)

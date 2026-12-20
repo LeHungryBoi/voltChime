@@ -1,0 +1,4 @@
+[submodule "tools/Irodori-TTS"]
+	path = tools/Irodori-TTS
+	url = https://github.com/Aratako/Irodori-TTS.git
+	shallow = true

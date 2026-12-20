@@ -8,7 +8,7 @@ param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Rest)
 
 $repo = Join-Path (Split-Path $PSScriptRoot -Parent) 'Irodori-TTS'
 if (-not (Test-Path (Join-Path $repo 'pyproject.toml'))) {
-  Write-Error "Irodori-TTS is not cloned at $repo. Run: git clone https://github.com/Aratako/Irodori-TTS `"$repo`""
+  Write-Error "Irodori-TTS submodule is not checked out at $repo. Run: git submodule update --init --depth 1 tools/Irodori-TTS"
   exit 1
 }
 $repo = (Resolve-Path $repo).Path
