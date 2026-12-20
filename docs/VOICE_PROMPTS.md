@@ -5,7 +5,7 @@ used for the "Chuck" character-voice experiments and the bundled Regal Monarch
 variants. The full prompts are documented here; the in-app manifests carry only a
 short version note. The Chuck voice is **not bundled** in any released pack — it is
 kept here for reproducibility; the Regal Monarch MiMo variants are bundled (see
-section 5 and `Regal Monarch voice/README.md`).
+section 5 and `voice-material/Regal Monarch voice/README.md`).
 
 ## 1. Original voice brief
 
@@ -89,7 +89,7 @@ Reference audition line: `Hey, it's Chuck! Battery's at eighty percent. Not bad,
 - The Qwen notebook designs and clones the voice for `chuck_en` / `chuck_ja` packs, which are not currently bundled.
 - The bundled OBY Japanese pack (`oby_ja`) is a separate Irodori-TTS clone of the OBY reference sample — see
   [`tools/voicegen/README.md`](../tools/voicegen/README.md) and
-  [`OBY voice/Japanese line/README.md`](../OBY%20voice/Japanese%20line/README.md).
+  [`voice-material/OBY voice/Japanese line/README.md`](../voice-material/OBY%20voice/Japanese%20line/README.md).
 
 ## 5. Regal Monarch (Google AI Studio preset → Xiaomi MiMo Studio)
 
@@ -151,4 +151,4 @@ Battery zero percent. Battery ten percent. Battery twenty percent. Battery thirt
   bundled as `regal_monarch_en`, "Regal Monarch (Pocket TTS)".
 - Raw MiMo renders, both voice samples, the watermark-trimming/splitting details and
   the Pocket TTS regeneration steps are in
-  [`Regal Monarch voice/README.md`](../Regal%20Monarch%20voice/README.md).
+  [`voice-material/Regal Monarch voice/README.md`](../voice-material/Regal%20Monarch%20voice/README.md).

@@ -1,5 +1,5 @@
 # Manually generate OBY Japanese line clips from the voice samples with Irodori-TTS.
-# Output defaults to "OBY voice/Japanese line/plain_rf40/ja_<level>.wav".
+# Output defaults to "voice-material/OBY voice/Japanese line/plain_rf40/ja_<level>.wav".
 #
 # Usage:
 #   .\tools\voicegen\generate_oby_ja.ps1                         # all levels, plain RF clone

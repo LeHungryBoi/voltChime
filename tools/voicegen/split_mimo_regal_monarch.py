@@ -1,15 +1,15 @@
 """Split Xiaomi MiMo Studio full-line renders into per-level Regal Monarch clips.
 
-The four raw renders live in "Regal Monarch voice/English line/_renders/" as downloaded
+The four raw renders live in "voice-material/Regal Monarch voice/English line/_renders/" as downloaded
 from MiMo Studio (RIFF/WAVE PCM, 24 kHz mono, despite the .mp3 filename). Each one reads
 all 11 English lines in a single take and ends with a spoken watermark ("Content generated
 by AI", ~1.83 s) that must not be included in any clip. This script cuts the 11 sentences
 at the speech boundaries listed below (pauses inside a sentence stay in its clip), pads
 each clip slightly, loudnorm-normalizes it to -16 LUFS and encodes a 24 kHz mono 128 kbps
-MP3 to "Regal Monarch voice/English line/<variant>/en_<level>.mp3", plus variant.json.
+MP3 to "voice-material/Regal Monarch voice/English line/<variant>/en_<level>.mp3", plus variant.json.
 
 The style instructions (V1 / V2) and line variants (with "at" / without "at") are
-documented in "Regal Monarch voice/README.md" and docs/VOICE_PROMPTS.md.
+documented in "voice-material/Regal Monarch voice/README.md" and docs/VOICE_PROMPTS.md.
 
 Usage (from the repo root):
   python tools/voicegen/split_mimo_regal_monarch.py            # all four variants
@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-OUT_ROOT = REPO_ROOT / "Regal Monarch voice" / "English line"
+OUT_ROOT = REPO_ROOT / "voice-material" / "Regal Monarch voice" / "English line"
 RENDERS_DIR = OUT_ROOT / "_renders"
 WORK_ROOT = REPO_ROOT / ".tmp" / "mimo_split"
 

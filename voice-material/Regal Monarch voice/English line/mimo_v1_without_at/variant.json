@@ -1,12 +1,12 @@
 {
-  "variant": "mimo_v1_with_at",
+  "variant": "mimo_v1_without_at",
   "engine": "Xiaomi MiMo Studio MiMo-V2.5-TTS (导演演绎 / director mode, cloned preset)",
   "prompt_version": "V1",
   "style_prompt": "Character: A regal, composed woman — a queenly monarch with a clear, refined, resonant voice and an air of effortless authority.\nScene: A quiet, stately chamber; she is addressing a listener calmly and up close — intimate yet commanding, never needing to raise her voice.\nDirection: Measured pace, precise and crisp articulation, every word placed deliberately. Calm, poised, quietly commanding — steady volume, elegant phrasing, subtle weight on key words, natural pauses at the sentence periods. Understated and dignified, never theatrical, never rushed, never sing-song.",
-  "line": "with_at",
+  "line": "without_at",
   "cloned_voice_preset": "the-regal-monarch",
-  "source_render": "Regal Monarch voice/English line/_renders/V1_tts_mimo-v2.5-tts_35830749.mp3",
-  "source_render_sha256": "cea4d0e538036ed2e9157bcd3c4e1e6d4a3a787682e1ff14cb52ffc14962e455",
+  "source_render": "voice-material/Regal Monarch voice/English line/_renders/V1_tts_mimo-v2.5-tts_35830814.mp3",
+  "source_render_sha256": "b290fdd12d3dd37b28546570d8279c1fc6a61d70fe3ccfbf964a8347c7cbf383",
   "levels": [
     0,
     10,
@@ -21,112 +21,112 @@
     100
   ],
   "lines": {
-    "0": "Battery at zero percent.",
-    "10": "Battery at ten percent.",
-    "20": "Battery at twenty percent.",
-    "30": "Battery at thirty percent.",
-    "40": "Battery at forty percent.",
-    "50": "Battery at fifty percent.",
-    "60": "Battery at sixty percent.",
-    "70": "Battery at seventy percent.",
-    "80": "Battery at eighty percent.",
-    "90": "Battery at ninety percent.",
-    "100": "Battery at one hundred percent."
+    "0": "Battery zero percent.",
+    "10": "Battery ten percent.",
+    "20": "Battery twenty percent.",
+    "30": "Battery thirty percent.",
+    "40": "Battery forty percent.",
+    "50": "Battery fifty percent.",
+    "60": "Battery sixty percent.",
+    "70": "Battery seventy percent.",
+    "80": "Battery eighty percent.",
+    "90": "Battery ninety percent.",
+    "100": "Battery one hundred percent."
   },
   "speech_segments_seconds": {
     "0": [
       0.0,
-      2.728542
+      2.678333
     ],
     "10": [
-      3.478917,
-      5.666083
+      3.666083,
+      6.172667
     ],
     "20": [
-      6.484958,
-      8.852958
+      6.963917,
+      9.471667
     ],
     "30": [
-      9.865208,
-      11.98675
+      10.345625,
+      12.811625
     ],
     "40": [
-      12.924,
-      15.169458
+      13.654667,
+      16.484917
     ],
     "50": [
-      15.996667,
-      18.0735
+      17.277917,
+      19.974708
     ],
     "60": [
-      19.071,
-      21.282042
+      20.841167,
+      23.485917
     ],
     "70": [
-      22.180833,
-      24.442458
+      24.288333,
+      26.948625
     ],
     "80": [
-      25.35175,
-      27.514958
+      27.793083,
+      30.564667
     ],
     "90": [
-      28.358125,
-      30.522875
+      31.386083,
+      34.110792
     ],
     "100": [
-      31.348333,
-      34.068542
+      34.878292,
+      38.528125
     ]
   },
   "clip_windows_seconds": {
     "0": [
       0.0,
-      2.928542
+      2.878333
     ],
     "10": [
-      3.398917,
-      5.866083
+      3.586083,
+      6.372667
     ],
     "20": [
-      6.404958,
-      9.052958
+      6.883917,
+      9.671667
     ],
     "30": [
-      9.785208,
-      12.18675
+      10.265625,
+      13.011625
     ],
     "40": [
-      12.844,
-      15.369458
+      13.574667,
+      16.684917
     ],
     "50": [
-      15.916667,
-      18.2735
+      17.197917,
+      20.174708
     ],
     "60": [
-      18.991,
-      21.482042
+      20.761167,
+      23.685917
     ],
     "70": [
-      22.100833,
-      24.642458
+      24.208333,
+      27.148625
     ],
     "80": [
-      25.27175,
-      27.714958
+      27.713083,
+      30.764667
     ],
     "90": [
-      28.278125,
-      30.722875
+      31.306083,
+      34.310792
     ],
     "100": [
-      31.268333,
-      34.268542
+      34.798292,
+      38.728125
     ]
   },
   "lead_pad_seconds": 0.08,
   "tail_pad_seconds": 0.2,
   "excluded_ai_watermark": true,
-  "notes": "V1 prompt, 'with at' lines. Lively read; the 35.49-37.32 s AI watermark is excluded."
+  "notes": "V1 prompt, 'without at' lines. Lively read with audible in-sentence pauses; the 40.13-41.96 s AI watermark is excluded."
 }

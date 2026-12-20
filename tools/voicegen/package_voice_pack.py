@@ -13,20 +13,20 @@ import zipfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-VARIANT_ROOT = REPO_ROOT / "OBY voice" / "Japanese line"
-PACK_ROOT = REPO_ROOT / "OBY voice" / "packs"
+VARIANT_ROOT = REPO_ROOT / "voice-material" / "OBY voice" / "Japanese line"
+PACK_ROOT = REPO_ROOT / "voice-material" / "OBY voice" / "packs"
 LEVELS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("variant", help="variant folder name under 'OBY voice/Japanese line' (or a path)")
+    parser.add_argument("variant", help="variant folder name under 'voice-material/OBY voice/Japanese line' (or a path)")
     parser.add_argument("--id", default="oby_ja")
     parser.add_argument("--name", default="OBY (Japanese)")
     parser.add_argument("--author", default="VoltChime")
     parser.add_argument("--language", default="ja")
     parser.add_argument("--description", default="OBY character voice (Japanese), cloned with Irodori-TTS.")
-    parser.add_argument("--out", default=None, help="output zip path (default: OBY voice/packs/<id>.zip)")
+    parser.add_argument("--out", default=None, help="output zip path (default: voice-material/OBY voice/packs/<id>.zip)")
     args = parser.parse_args()
 
     src = Path(args.variant)

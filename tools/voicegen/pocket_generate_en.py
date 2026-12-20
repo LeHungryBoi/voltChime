@@ -10,8 +10,8 @@ Examples (run through tools/voicegen/pocket.ps1 or the generate_*.ps1 wrappers):
   pocket_generate_en.py                         # all levels 0..100
   pocket_generate_en.py 30                      # only 30%
   pocket_generate_en.py --variant v2 --seed 777 --ref-seconds 20
-  pocket_generate_en.py --ref-file "Regal Monarch voice/voice samples/the-regal-monarch_original_voiceSample.m4a" \
-      --ref-name regal_monarch --out-root "Regal Monarch voice/English line"
+  pocket_generate_en.py --ref-file "voice-material/Regal Monarch voice/voice samples/the-regal-monarch_original_voiceSample.m4a" \
+      --ref-name regal_monarch --out-root "voice-material/Regal Monarch voice/English line"
 
 Output: "<out-root>/<variant>/en_<level>.mp3" (24 kHz mono 128k) plus variant.json; lossless WAV
 masters stay in tools/pocket-tts/.local/work/wav_masters/<variant>/ (or <ref-name>_<variant>/).
@@ -28,9 +28,9 @@ import time
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SAMPLES = REPO_ROOT / "OBY voice" / "voice samples"
+SAMPLES = REPO_ROOT / "voice-material" / "OBY voice" / "voice samples"
 EN_SAMPLE = SAMPLES / "声音样本_oby_美式猥琐_好恶心lol.mp3"
-OUT_ROOT = REPO_ROOT / "OBY voice" / "English line"
+OUT_ROOT = REPO_ROOT / "voice-material" / "OBY voice" / "English line"
 POCKET_LOCAL = REPO_ROOT / "tools" / "pocket-tts" / ".local"
 WORK_REF = POCKET_LOCAL / "work" / "ref"
 WAV_MASTER_ROOT = POCKET_LOCAL / "work" / "wav_masters"
@@ -102,7 +102,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--variant", default="pocket_v1", help="output subfolder under the output root")
     parser.add_argument("--ref-file", default=None, help="reference audio to clone (default: OBY English sample)")
     parser.add_argument("--ref-name", default="sleazy", help="short name used for the converted reference WAV / WAV masters")
-    parser.add_argument("--out-root", default=None, help="output root folder (default: 'OBY voice/English line')")
+    parser.add_argument("--out-root", default=None, help="output root folder (default: 'voice-material/OBY voice/English line')")
     parser.add_argument("--prefix", default="en", help="output clip filename prefix (<prefix>_<level>.mp3)")
     parser.add_argument("--language", default="english", help="Pocket TTS language config (english = english_2026-10 snapshot)")
     parser.add_argument("--ref-seconds", type=int, default=15, help="seconds of the English sample used as voice prompt")

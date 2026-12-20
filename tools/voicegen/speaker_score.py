@@ -25,7 +25,7 @@ import torch
 import torchaudio.functional as TAF
 from transformers import AutoFeatureExtractor, WavLMForXVector
 
-DEFAULT_ROOT = Path(r"D:\Project\voltChime\OBY voice\Japanese line")
+DEFAULT_ROOT = Path(r"D:\Project\voltChime\voice-material\OBY voice\Japanese line")
 DEFAULT_WORK = Path(r"D:\Project\voltChime\tools\Irodori-TTS\.local\work")
 DEFAULT_OBY_REF = DEFAULT_WORK / "ref" / "oby_ref.wav"
 DEFAULT_SLEAZY_REF = DEFAULT_WORK / "ref" / "sleazy_ref.wav"

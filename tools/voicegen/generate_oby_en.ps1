@@ -1,5 +1,5 @@
 # Manually generate OBY English line clips from the English voice sample with Kyutai Pocket TTS.
-# Output defaults to "OBY voice/English line/<variant>/en_<level>.mp3" (0%..100%, uniform lines;
+# Output defaults to "voice-material/OBY voice/English line/<variant>/en_<level>.mp3" (0%..100%, uniform lines;
 # 100% is "Battery at one hundred percent.", no charging variant).
 #
 # Usage:

@@ -4,7 +4,7 @@ Defaults match the recommended "plain faithful clone" variant: standard RF model
 speaker guidance 7, no delivery tag, Japanese reference sample.
 
 Examples (run through tools/voicegen/irodori.ps1 or generate_oby_ja.ps1):
-  irodori_generate_ja.py                          # all levels -> OBY voice/Japanese line/plain_rf40
+  irodori_generate_ja.py                          # all levels -> voice-material/OBY voice/Japanese line/plain_rf40
   irodori_generate_ja.py 30                       # only 30%
   irodori_generate_ja.py --variant v2_playful --tag "[playful, teasing]"
   irodori_generate_ja.py --ref segs --tag "[playful, breathy]" --style-caption "..." --seed 777
@@ -14,7 +14,7 @@ Examples (run through tools/voicegen/irodori.ps1 or generate_oby_ja.ps1):
 --ref segs splits the Japanese sample into its 3 speech segments (encoded separately) and
 --ref clean joins those segments with 0.25 s gaps; both trim the long silence gaps.
 
-Output: "OBY voice/Japanese line/<variant>/ja_<level>.mp3" (48 kHz mono 128k) plus variant.json
+Output: "voice-material/OBY voice/Japanese line/<variant>/ja_<level>.mp3" (48 kHz mono 128k) plus variant.json
 with settings; lossless WAV masters stay in tools/Irodori-TTS/.local/work/wav_masters/<variant>/.
 """
 
@@ -38,9 +38,9 @@ from irodori_tts.inference_runtime import (
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 WORK_REF = REPO_ROOT / "tools" / "Irodori-TTS" / ".local" / "work" / "ref"
-OUT_ROOT = REPO_ROOT / "OBY voice" / "Japanese line"
+OUT_ROOT = REPO_ROOT / "voice-material" / "OBY voice" / "Japanese line"
 WAV_MASTER_ROOT = REPO_ROOT / "tools" / "Irodori-TTS" / ".local" / "work" / "wav_masters"
-SAMPLES = REPO_ROOT / "OBY voice" / "voice samples"
+SAMPLES = REPO_ROOT / "voice-material" / "OBY voice" / "voice samples"
 JA_SAMPLE = SAMPLES / "声音样本_oby_口胡日本bo.mp3"
 EN_SAMPLE = SAMPLES / "声音样本_oby_美式猥琐_好恶心lol.mp3"
 
@@ -142,7 +142,7 @@ def ensure_refs() -> dict[str, object]:
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("levels", nargs="*", type=int, help="levels to render (default: 0, 10, ..., 100)")
-    parser.add_argument("--variant", default="plain_rf40", help="output subfolder under 'OBY voice/Japanese line'")
+    parser.add_argument("--variant", default="plain_rf40", help="output subfolder under 'voice-material/OBY voice/Japanese line'")
     parser.add_argument("--model", choices=sorted(MODELS), default="rf")
     parser.add_argument("--ref", choices=["ja", "ja_x3", "en", "clean", "segs"], default="ja")
     parser.add_argument("--steps", type=int, default=None, help="sampling steps (default: 40 RF / 4 MF)")
