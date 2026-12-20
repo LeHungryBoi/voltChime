@@ -1,5 +1,12 @@
 # Agent Instructions
 
+## Temporary Artifacts (ALL agents: Trae / CodeBuddy / etc.)
+
+- 所有临时产物（可视化 HTML、验证截图、调试输出、临时脚本、一次性构建工程等）统一放在仓库根目录的 `.tmp/` 下，例如 `.tmp/html/`、`.tmp/screenshots/`。
+- `.tmp/` 已写入 `.gitignore`，绝不能被 `git add` 或提交；不要使用任何其他临时目录名（如 `.screenshots/`、`tmp/`）。
+- 任务结束后清理本次产生的文件；`.tmp/` 中不得保留最终交付物或项目资产。
+- 最终交付物按正常方式提交到仓库正式路径，不放在 `.tmp/`。
+
 This project uses **bd** (beads) for issue tracking. Run `bd prime` for full workflow context.
 
 > **Architecture in one line:** Issues live in a local Dolt database

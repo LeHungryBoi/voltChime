@@ -19,6 +19,9 @@ local.properties
 debug.keystore
 .android-preview/
 
+# 临时产物（HTML 可视化、截图、调试输出等），必须被 Git 忽略
+/.tmp/
+
 # Beads / Dolt files (added by bd init)
 .dolt/
 *.db
