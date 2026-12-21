@@ -20,6 +20,31 @@ Scripts and notes used to generate and rank the voice clip variants under `voice
 | `chuck_voicegen_colab.ipynb` | Google Colab notebook for Qwen3-TTS VoiceDesign → VoiceClone ("Chuck" voice experiments, not bundled). |
 | `android_tts_helper/` | Tiny debug-only Android app (~150 lines Java, ~825 KB APK, no AndroidX) that borrows a phone's built-in TTS engine (e.g. Xiaomi `com.xiaomi.mibrain.speech`) to synthesize the 12 English lines (`0`–`100` + `100_charging`) into WAVs for `adb pull`. Used to build the bundled `xiaomi_en` pack. |
 
+## Fresh-clone setup (shallow tools)
+
+Both optional tools are self-contained inside the repo. uv, the managed Python, the CPU `.venv` and **all downloaded model weights** live under each submodule's `.venv/` and `.local/` folders. The wrappers force `HF_HOME` to `tools/<tool>/.local/hf`, so the big models never go to the global `~/.cache/huggingface`.
+
+**Prerequisites**
+
+- `git`, `curl` and network access for the one-time bootstrap. Both wrappers hard-code the local proxy `http://127.0.0.1:2080`; edit the `.ps1` files if your proxy differs.
+- `ffmpeg` and `ffprobe` on `PATH` (required by `irodori_generate_ja.py`, `pocket_generate_en.py` and `split_mimo_regal_monarch.py`). Each wrapper prepends `<submodule>/.local/tools/bin` to `PATH`, so placing static `ffmpeg.exe` / `ffprobe.exe` there keeps the tool self-contained.
+- Hugging Face token: the wrappers read it at runtime from `D:\_Utils\_Token\api_key\hugging-face token r.txt` (outside the repo, never committed). It is **required for Pocket TTS**: `kyutai/pocket-tts` and `kyutai/pocket-tts-without-voice-cloning` are gated repos, so the token's account must also have accepted their terms; without one, downloads fail with `401 GatedRepoError`. Irodori-TTS, WavLM and SilentCipher are public and need no token.
+
+**Steps** (repo root, PowerShell):
+
+```powershell
+git submodule update --init --depth 1 tools/Irodori-TTS tools/pocket-tts
+.\tools\voicegen\irodori.ps1 -c "import torch; print(torch.__version__)"   # first run: uv + 64-bit Python 3.12 + venv + CPU torch
+.\tools\voicegen\pocket.ps1  -c "import torch; print(torch.__version__)"   # first run: uv + 64-bit Python 3.10 + venv + CPU torch
+```
+
+The first wrapper call per submodule creates `.venv/` and `.local/`, downloads the pinned 64-bit managed CPython into `.local/python`, and runs `uv sync` (`--extra cpu` for Irodori, `--no-dev --extra audio` for Pocket). Later calls reuse the environment. Model weights download on first use into `tools/<tool>/.local/hf/hub` (see the tables below); preload them by running `huggingface_hub.snapshot_download(...)` through the wrapper.
+
+**Troubleshooting**
+
+- `error: Distribution torch==2.10.0+cpu ... doesn't have a source distribution or wheel for the current platform` together with `DEBUG CPU detection is unsupported for architecture i386`: `uv` reused a stale 32-bit managed CPython outside the repo (`%APPDATA%\uv\python`) to create the venv. The wrappers pin `--python cpython-3.12-windows-x86_64-none` / `cpython-3.10-windows-x86_64-none` so this should not happen; if you hit it from an older checkout, delete the submodule's `.venv/` and re-run the wrapper.
+- Submodule `git status` shows `?? .local/`: the upstream submodules ignore `.venv/` but not `.local/`. Never stage it; keep the superproject clean with `echo .local/ >> .git/modules/tools/Irodori-TTS/info/exclude` (repeat for `pocket-tts`).
+
 ## Android TTS export helper (`android_tts_helper/`)
 
 Synthesizes the English lines from [docs/VOICE_SCRIPTS.md](../../docs/VOICE_SCRIPTS.md) with whichever TTS engine is the device's default (Xiaomi phones ship `com.xiaomi.mibrain.speech` with an offline `en` voice). It uses only framework `TextToSpeech.synthesizeToFile` and enumerates the engine's voices in `log.txt`; it is never part of the VoltChime APK.
@@ -49,8 +74,8 @@ Outputs are 16 kHz mono PCM WAVs named `0.wav`…`100.wav` and `100_charging.wav
 - **Optional**: a plain `git clone` does not fetch submodule content (the directory is left empty). The Android app build and CI do not need it.
 - Fetch it when you need synthesis or scoring: `git submodule update --init --depth 1 tools/Irodori-TTS`.
 - **Shallow**: only the pinned commit is fetched (one commit of history, no parents). This keeps the tooling checkout small/fast; you cannot browse upstream history or check out other commits in it without unshallowing (`git fetch --unshallow` or a deeper `--depth`). Use a regular (non-shallow) clone if you intend to work on Irodori itself; for using it as a tool, shallow is sufficient.
-- All local state stays inside git-ignored paths in the submodule: `tools/Irodori-TTS/.venv/` (CPU Python 3.12 env) and `tools/Irodori-TTS/.local/` (uv/python/temp caches, HF model cache at `.local/hf`, scratch work at `.local/work/`). Nothing there is committed.
-- `irodori.ps1` sets the local proxy `http://127.0.0.1:2080`, `HF_HUB_DISABLE_XET=1`, keeps `HF_HOME` at `.local/hf`, and reads an optional Hugging Face token from an external local file at runtime; no token is stored in the repo.
+- All local state stays inside the submodule: `tools/Irodori-TTS/.venv/` (CPU Python 3.12 env, git-ignored by the submodule) and `tools/Irodori-TTS/.local/` (uv/python/temp caches, HF model cache at `.local/hf`, scratch work at `.local/work/`; untracked by the submodule — exclude it locally, see [Fresh-clone setup](#fresh-clone-setup-shallow-tools)). Nothing there is committed.
+- `irodori.ps1` sets the local proxy `http://127.0.0.1:2080`, `HF_HUB_DISABLE_XET=1`, keeps `HF_HOME` at `.local/hf`, pins the 64-bit managed CPython (`cpython-3.12-windows-x86_64-none`) under `.local/python`, and reads an optional Hugging Face token from an external local file at runtime; no token is stored in the repo.
 - CPU inference with the fp32 4.8 GB RF model wants roughly 16 GB RAM (it crashed at 8 GB); load takes ~1 min and RF 40-step generation is ~42 s per clip.
 
 ### Model cache in `.local/hf/hub`
@@ -63,13 +88,13 @@ Downloaded on demand by the wrapper's scripts; safe to delete (they are re-downl
 | `Aratako/Irodori-TTS-v5-Small-MF` | 4,562 MB | MeanFlow 4-step experiments (not selected) |
 | `Aratako/Semantic-DACVAE-Japanese-32dim` | 410 MB | Irodori audio codec |
 | `sony/silentcipher` | 67 MB | Irodori watermarking |
-| `microsoft/wavlm-base-plus-sv` | 772 MB | Speaker-similarity scorer only (not required for synthesis) |
+| `microsoft/wavlm-base-plus-sv` | 386 MB | Speaker-similarity scorer only (not required for synthesis) |
 
 ## Speaker-similarity scorer (self-selected external model)
 
 The similarity scores quoted in the OBY docs come from **`microsoft/wavlm-base-plus-sv`** — Microsoft's WavLM Base+ speaker-verification model (XVector head) — fetched from Hugging Face. It is **not part of Irodori-TTS** and was chosen here as an objective ranking aid, not as an official dependency.
 
-- **Install / runtime**: no extra packages were added; `speaker_score.py` uses `transformers`, `torch`, `torchaudio` and `soundfile` already present in the Irodori CPU venv. The model weights are cached under `tools/Irodori-TTS/.local/hf/hub/models--microsoft--wavlm-base-plus-sv` (~772 MB).
+- **Install / runtime**: no extra packages were added; `speaker_score.py` uses `transformers`, `torch`, `torchaudio` and `soundfile` already present in the Irodori CPU venv. The model weights are cached under `tools/Irodori-TTS/.local/hf/hub/models--microsoft--wavlm-base-plus-sv` (~386 MB).
 - **What it does**: decodes each clip, mixes to mono, resamples to 16 kHz, computes a 512-d x-vector embedding, and reports the cosine similarity against the OBY Japanese reference. Pitch stats were read separately.
 - **References**: 16 kHz mono wavs under `.local/work/ref/` (`oby_ref.wav` from `voice-material/OBY voice/voice samples/声音样本_oby_口胡日本bo.mp3`, plus processed `oby_ref_clean.wav` / `oby_ref_seg*.wav` / `oby_ref_x3.wav`). These are untracked local scratch files; pass an alternative with `--ref-oby`.
 - **Run** (from repo root; the wrapper's working directory is `tools/Irodori-TTS`):
@@ -87,9 +112,10 @@ The similarity scores quoted in the OBY docs come from **`microsoft/wavlm-base-p
 
 - **Optional**: a plain `git clone` does not fetch submodule content. Fetch when you need synthesis: `git submodule update --init --depth 1 tools/pocket-tts`.
 - **Shallow**: only the pinned commit is fetched; use a regular clone to work on Pocket TTS itself.
-- All local state stays inside git-ignored paths in the submodule: `tools/pocket-tts/.venv/` (CPU Python 3.10 env) and `tools/pocket-tts/.local/` (uv/python/temp caches, HF model cache at `.local/hf`, scratch work at `.local/work/`).
-- `pocket.ps1` sets the local proxy `http://127.0.0.1:2080`, `HF_HUB_DISABLE_XET=1`, keeps `HF_HOME` at `.local/hf`, reads the optional Hugging Face token from an external local file at runtime, and syncs the env with `uv sync --no-dev --extra audio` on first run.
+- All local state stays inside the submodule: `tools/pocket-tts/.venv/` (CPU Python 3.10 env, git-ignored by the submodule) and `tools/pocket-tts/.local/` (uv/python/temp caches, HF model cache at `.local/hf`, scratch work at `.local/work/`; untracked by the submodule — exclude it locally, see [Fresh-clone setup](#fresh-clone-setup-shallow-tools)).
+- `pocket.ps1` sets the local proxy `http://127.0.0.1:2080`, `HF_HUB_DISABLE_XET=1`, keeps `HF_HOME` at `.local/hf`, pins the 64-bit managed CPython (`cpython-3.10-windows-x86_64-none`) under `.local/python`, reads the Hugging Face token from an external local file at runtime (required here because the Kyutai repos are gated), and syncs the env with `uv sync --no-dev --extra audio` on first run.
 - The default `english` config (`pocket_tts/config/english.yaml`, identical weights to `english_2026-10`) pins the HF weights snapshot `hf://kyutai/pocket-tts/languages/english/model.safetensors@db04f0e653473e5c7333c69686ac92b7460b0c1d` — the 2026-10 English snapshot (not the older 2026-04/2026-01 ones). No `--config` override is needed as long as the submodule stays pinned at `796abfa`.
+- Pocket TTS weights are cached repo-locally under `tools/pocket-tts/.local/hf/hub` (`kyutai/pocket-tts` `languages/english/model.safetensors`, ~209 MB, plus `kyutai/pocket-tts-without-voice-cloning` `languages/english/tokenizer.json`, ~0.23 MB). Both repos are gated, so the first download needs the HF token and accepted repo terms.
 - Voice cloning needs no extra controls: `pocket_generate_en.py` converts the first `--ref-seconds` (default 15 s) of the reference sample to a 24 kHz mono 16-bit WAV under `.local/work/ref/` (default: the MouthBreather English sample as `mouthbreather_pocket_ref_15s.wav`; other samples via `--ref-file`/`--ref-name`), reuses one loaded model and voice state for all lines, then loudnorm-encodes each clip to 24 kHz mono 128 kbps MP3 (WAV masters in `.local/work/wav_masters/<variant>/`, or `<ref-name>_<variant>/` for non-MouthBreather references). Only the 11 uniform levels `0`–`100` are rendered (100% is "Battery at one hundred percent."; no charging variant). The bundled `mouthbreather_en` pack ("MouthBreather") is the `pocket_v1` variant in `voice-material/MouthBreather/English line/` (seed 12345); regenerate with `tools/voicegen/generate_mouthbreather_en.ps1`. Details: `voice-material/MouthBreather/README.md`.
 - `generate_regal_monarch_en.ps1` uses the same script for the bundled `regal_monarch_en` pack ("Regal Monarch (Pocket TTS)"), cloning Google AI Studio's "The Regal Monarch" original sample (`voice-material/Regal Monarch voice/voice samples/the-regal-monarch_original_voiceSample.m4a`, ≈ 6.74 s, so the default 15 s prompt covers the whole sample) into `voice-material/Regal Monarch voice/English line/pocket_v1/` (variant `pocket_v1`, seed 12345). Details: `voice-material/Regal Monarch voice/README.md`.
 - `generate_oby_kouhu_en.ps1` uses the same script for the bundled `oby_kouhu_en` pack ("OBY (English · Cross Synthesis)"): it concatenates six OBY v7 Japanese clips (`ja_0/20/40/60/80/100.mp3` from `voice-material/OBY voice/Japanese line/v7_seg_style3_s12345/`, 15.56 s, mono 24 kHz) into `tools/pocket-tts/.local/work/ref/oby_kouhu_ref.wav`, then clones it with the default `english` config and seed 12345 into `voice-material/OBY voice/English line/kouhu_pocket_v1/` (variant `kouhu_pocket_v1`). Details: `voice-material/OBY voice/README.md`.

@@ -54,7 +54,9 @@ Push-Location $repo
 try {
   if (-not (Test-Path (Join-Path $repo '.venv\Scripts\python.exe'))) {
     Write-Host 'Setting up Pocket TTS CPU environment (first run)...'
-    & $localUv sync --no-dev --extra audio
+    # Pin the 64-bit managed CPython under .local/python; requesting plain "3.10" can reuse a
+    # stale 32-bit uv-managed Python outside the repo, producing a 32-bit venv with no torch wheels.
+    & $localUv sync --no-dev --extra audio --python cpython-3.10-windows-x86_64-none
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   }
   & $localUv run --no-sync python @Rest

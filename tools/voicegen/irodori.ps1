@@ -54,7 +54,9 @@ Push-Location $repo
 try {
   if (-not (Test-Path (Join-Path $repo '.venv\Scripts\python.exe'))) {
     Write-Host 'Setting up Irodori-TTS CPU environment (first run)...'
-    & $localUv sync --extra cpu
+    # Pin the 64-bit managed CPython under .local/python; requesting plain "3.12" can reuse a
+    # stale 32-bit uv-managed Python outside the repo, producing a 32-bit venv with no torch wheels.
+    & $localUv sync --extra cpu --python cpython-3.12-windows-x86_64-none
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   }
   & $localUv run --no-sync python @Rest
