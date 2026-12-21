@@ -4,16 +4,16 @@ Hand-curated AI-generated voice lines for the OBY voice pack. **Ongoing: some pa
 
 OBY is a Japanese-speaking voice identity. The English-speaking sample formerly stored here is a separate identity (MouthBreather) and now lives in `voice-material/MouthBreather/`.
 
-- `voice samples/` — reference sample `声音样本_oby_口胡日本bo.mp3` for Japanese cloning (gibberish speech, but the timbre is wanted); `oby_口胡日本bo` is its plain-text transcript/notes.
-- `Japanese line/` — Japanese clips cloned from the sample above with Irodori-TTS, using the current Japanese line format (`バッテリー残量<kana number>パーセント`, see `docs/VOICE_SCRIPTS.md`). Eight full 11-clip variants plus auditions are generated — see `Japanese line/README.md` for settings, WavLM similarity scores and pitch; best is `v7_seg_style3_s12345`.
-- `English line/` — Cross Synthesis English clips: `kouhu_pocket_v1/` is the English version of the OBY Japanese v7 voice, cloned with Kyutai Pocket TTS from a 15.56 s prompt built by concatenating `Japanese line/v7_seg_style3_s12345/ja_0/20/40/60/80/100.mp3` (`en_0.mp3`–`en_100.mp3`, `variant.json`; 100% is the uniform "Battery at one hundred percent." line, no charging variant).
+- `voice samples/` — the original upload `声音样本_oby_口胡日本bo.mp3` (9.64 s, actually 24 kHz PCM) is kept for provenance only: it ends with a 1.70 s Chinese female "此内容由 AI 生成" watermark (7.68–9.38 s, ≈250 Hz vs OBY's ≈186 Hz). The clean reference is `声音样本_oby_口胡日本bo_clean.wav` (0–6.30 s), containing only the two OBY gibberish sentences; `oby_口胡日本bo` is its plain-text transcript/notes (with the watermark warning). **Always clone from the clean WAV, never from the raw upload.**
+- `Japanese line/` — Japanese clips cloned from the clean sample with Irodori-TTS v5, using the current Japanese line format (`バッテリー残量<kana number>パーセント`, see `docs/VOICE_SCRIPTS.md`). All eight full 11-clip variants and the auditions were regenerated on 2026-12-21 from the clean reference — see `Japanese line/README.md` for settings, WavLM similarity scores and pitch. Highest clean WavLM score is `v3_refx3_plain_rf40` (take `v3`, 0.958); `v8_clean_style3_s777` is the best styled take (0.949, 193 Hz); `v7_seg_style3_s12345` has the closest pitch to the clean reference (187 Hz) and stays take `v7`.
+- `English line/` — Cross Synthesis English clips: `kouhu_pocket_v1/` is the English version of the OBY Japanese v7 voice (clean), cloned with Kyutai Pocket TTS from a 16.44 s prompt built by concatenating `Japanese line/v7_seg_style3_s12345/ja_0/20/40/60/80/100.mp3` (`en_0.mp3`–`en_100.mp3`, `variant.json`; 100% is the uniform "Battery at one hundred percent." line, no charging variant; `--ref-seconds 17` covers the whole prompt).
 
 The Japanese OBY voice is bundled directly as a read-only built-in pack — no `.zip` import or unzip step:
 
-- the eight Japanese variants `v1`–`v4` and `v6`–`v9` → `oby_ja_takes`, "OBY (Japanese · Multi-Take)", in `app/src/main/assets/voice_packs/oby_ja_takes/` (`manifest.json` with `"type": "multi_take"` + `takes[]` labels/`sub` captions; each take lives in `takes/<id>/0.mp3`–`100.mp3`). The best variant `v7_seg_style3_s12345` is take `v7`. In the app, the expanded card has a numbered take bar for solo-locking and a per-step dot per take; **Edit Takes** opens the tile-grid take editor where each take can be toggled on/off and auditioned; playback picks a random enabled take, and all takes start enabled.
+- the eight clean Japanese variants `v1`–`v4` and `v6`–`v9` → `oby_ja_takes`, "OBY (Japanese · Multi-Take)", in `app/src/main/assets/voice_packs/oby_ja_takes/` (`manifest.json` with `"type": "multi_take"` + `takes[]` labels/`sub` captions; each take lives in `takes/<id>/0.mp3`–`100.mp3`). In the app, the expanded card has a numbered take bar for solo-locking and a per-step dot per take; **Edit Takes** opens the tile-grid take editor where each take can be toggled on/off and auditioned; playback picks a random enabled take, and all takes start enabled.
 - The old `v5` take (Japanese lines cloned from the former English sample) was removed: that sample is a separate identity (now MouthBreather) and does not work for Japanese lines.
 - The MouthBreather English pack is bundled separately as `mouthbreather_en` in `app/src/main/assets/voice_packs/mouthbreather_en/`.
-- `kouhu_pocket_v1` → `oby_kouhu_en`, "OBY (English · Cross Synthesis)", in `app/src/main/assets/voice_packs/oby_kouhu_en/` (`0.mp3`–`100.mp3`, no charging line) — the Cross Synthesis English version of the `v7_seg_style3_s12345` voice.
+- `kouhu_pocket_v1` → `oby_kouhu_en`, "OBY (English · Cross Synthesis)", in `app/src/main/assets/voice_packs/oby_kouhu_en/` (`0.mp3`–`100.mp3`, no charging line) — the Cross Synthesis English version of the clean `v7_seg_style3_s12345` voice.
 
 ## Generating the Cross Synthesis English clips manually
 
@@ -21,8 +21,9 @@ Kyutai Pocket TTS is an optional **shallow** git submodule at `tools/pocket-tts`
 in `.gitmodules`, pinned at commit `796abfa`; plain clones leave it empty — fetch with
 `git submodule update --init --depth 1 tools/pocket-tts` when needed). The wrapper sets the proxy
 (`127.0.0.1:2080`), keeps the venv/Python/uv/temp and the HF model cache inside its git-ignored
-`.local/hf` and `.venv`; the first run syncs a CPU-only Python environment. Details are in
-`tools/voicegen/README.md`.
+`.venv` and `.local/hf`; the first run syncs a CPU-only Python environment. The Pocket TTS weight
+repos are gated, so the wrapper needs a Hugging Face token in
+`D:\_Utils\_Token\api_key\hugging-face token r.txt` at runtime. Details are in `tools/voicegen/README.md`.
 
 ```powershell
 .\tools\voicegen\generate_oby_kouhu_en.ps1          # all levels (0..100)
@@ -30,32 +31,37 @@ in `.gitmodules`, pinned at commit `796abfa`; plain clones leave it empty — fe
 ```
 
 The script concatenates `ja_0/20/40/60/80/100.mp3` from `Japanese line/v7_seg_style3_s12345/`
-into `tools/pocket-tts/.local/work/ref/oby_kouhu_ref.wav` (15.56 s, mono 24 kHz) and clones it
-with the default `english` config and seed 12345 into `English line/kouhu_pocket_v1/`.
+into `tools/pocket-tts/.local/work/ref/oby_kouhu_ref.wav` (16.44 s, mono 24 kHz) and clones it
+with the default `english` config and seed 12345 into `English line/kouhu_pocket_v1/` (`--ref-seconds 17`).
 
 ## Cross Synthesis prompt experiment (raw sample vs v7 concat)
 
-Four prompt recipes were compared for Cross Synthesis English synthesis with Kyutai Pocket TTS
-(`english` config, 2026-10 weights, seed 12345, all 11 English discharge lines each; manual
-listening only — no WavLM or automatic similarity scoring):
+Re-run on 2026-12-21 with clean references. The first run (2026-12-20) was invalid: the original
+raw sample included the 1.70 s Chinese AI watermark (and the v7 clips had been cloned from a
+watermark-contaminated reference), so its "raw family sounds different" result was confounded.
 
-| Prompt | Source | Duration | Listening result |
-|---|---|---|---|
-| `v7_concat` (baseline) | `Japanese line/v7_seg_style3_s12345` clips `ja_0/20/40/60/80/100` concatenated | 15.56 s | **Best**; identical recipe/files to the bundled `oby_kouhu_en` (`kouhu_pocket_v1`) |
-| `raw` | Original `voice samples/声音样本_oby_口胡日本bo.mp3` used directly as the Pocket TTS prompt | 9.64 s | Noticeably different voice/timbre from the baseline; not adopted |
-| `raw_clean` | Raw sample with long silences trimmed and its 3 speech segments joined by 0.25 s gaps (`tools/Irodori-TTS/.local/work/ref/oby_ref_clean.wav`) | 7.82 s | Same raw family; sounds dissimilar to the baseline; not adopted |
-| `raw_x3` | Raw sample repeated 3× (`tools/Irodori-TTS/.local/work/ref/oby_ref_x3.wav`) | 28.92 s | Same raw family; not better; not adopted |
+Four prompt recipes were compared with Kyutai Pocket TTS (`english` config, 2026-10 weights,
+seed 12345, all 11 English discharge lines each; 44 clips). Evaluation was automatic: WavLM
+x-vector cosine similarity of each recipe's English clips against the bundled baseline's same
+11 clips (mean, min–max; same spoken text). No formal listening panel was run.
 
-Conclusion: the original raw Japanese gibberish sample has a different delivery/prosody, and
-Pocket TTS clones a clearly different English voice from it; repeating or cleaning the raw prompt
-did not close the gap. The clean, consistent v7 concat prompt remains the best prompt source and
-stays the recipe for the bundled `oby_kouhu_en`; the raw-prompt family was experiment-only.
+| Prompt | Source (clean) | Duration | Similarity vs baseline | Result |
+|---|---|---|---|---|
+| `v7_concat` (baseline) | `Japanese line/v7_seg_style3_s12345` clips `ja_0/20/40/60/80/100` concatenated | 16.44 s | 1.000 (by definition) | Adopted; same recipe/files as bundled `oby_kouhu_en` (`kouhu_pocket_v1`, `--ref-seconds 17`) |
+| `raw` | `voice samples/声音样本_oby_口胡日本bo_clean.wav` used directly as the Pocket TTS prompt | 6.30 s | 0.875 (0.823–0.914) | Different timbre from the baseline; not adopted |
+| `raw_clean` | Clean joined reference — the 2 real speech segments joined with 0.25 s gaps (`tools/Irodori-TTS/.local/work/ref/oby_ref_clean.wav`) | 5.85 s | 0.907 (0.880–0.932) | Closest of the raw family, still distinct; not adopted |
+| `raw_x3` | Clean 0–6.30 s sample repeated 3× (`tools/Irodori-TTS/.local/work/ref/oby_ref_x3.wav`) | 18.90 s | 0.872 (0.821–0.923) | Not adopted |
 
-The temporary listening lab (44 clips, prompt WAVs, HTML page, generator scripts) lives in the
-git-ignored `.tmp/oby_cross_synthesis_lab/` and is not committed. Raw-prompt variants can be rendered
-with `tools/voicegen/pocket_generate_en.py --ref-file <sample> --ref-name <name> --out-root <dir>
---variant <variant>` (`raw_clean` / `raw_x3` reference WAVs are Irodori scratch files created by
-`irodori_generate_ja.py` under `tools/Irodori-TTS/.local/work/ref/`).
+Conclusion: with the watermark removed, the clean v7 concat prompt remains the adopted recipe for
+`oby_kouhu_en`; the raw-prompt family still clones a measurably different English voice
+(0.87–0.91 vs baseline), with `raw_clean` the closest of the three. Raw-prompt variants are
+experiment-only and were not bundled.
+
+The temporary listening lab (44 clips = 4 recipes × 11 lines + prompt WAVs) lived in the
+git-ignored `.tmp/oby_cross_synthesis_lab/` and was cleaned up after review. Raw-prompt variants
+can be rendered with `tools/voicegen/pocket_generate_en.py --ref-file <sample> --ref-name <name>
+--out-root <dir> --variant <variant>` (`raw_clean` / `raw_x3` reference WAVs are Irodori scratch
+files created by `irodori_generate_ja.py` under `tools/Irodori-TTS/.local/work/ref/`).
 
 ## Generating the Japanese clips manually
 
@@ -73,5 +79,8 @@ run syncs a CPU-only Python 3.12 env. Tooling details, including the self-select
 .\tools\voicegen\generate_oby_ja.ps1 30       # just one level
 ```
 
+`irodori_generate_ja.py` rebuilds all reference WAVs from `声音样本_oby_口胡日本bo_clean.wav` on
+every run (the clean 0–6.30 s trim must split into exactly 2 speech segments; otherwise it aborts).
+
 The 4.8 GB fp32 model needs ~16 GB RAM for CPU inference (it crashed on this machine when it
-had 8 GB; RF 40-step is ≈ 42 s/clip once loaded).
+had 8 GB; RF 40-step is ≈ 35–50 s/clip once loaded on this Ryzen 5 1600).

@@ -4,7 +4,7 @@ English-speaking voice assets for the **MouthBreather** identity. MouthBreather 
 
 ## Voice samples (`voice samples/`)
 
-- `声音样本_mouthbreather_美式猥琐_好恶心lol.mp3` — original English-speaking reference sample (no transcript notes). Formerly stored as `voice-material/OBY voice/voice samples/声音样本_oby_美式猥琐_好恶心lol.mp3`.
+- `声音样本_mouthbreather_美式猥琐_好恶心lol.mp3` — original English-speaking reference sample (no transcript notes). Formerly stored as `voice-material/OBY voice/voice samples/声音样本_oby_美式猥琐_好恶心lol.mp3`. Note: the 59.08 s upload ends with a 1.70 s Chinese "此内容由 AI 生成" watermark (57.13–58.82 s). The bundled Pocket TTS clone only uses the first 15 s (`reference_seconds: 15`), so `mouthbreather_en` is clean; trim the sample before raising `--ref-seconds` past ~55 s.
 
 ## English clips (`English line/`)
 

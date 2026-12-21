@@ -87,10 +87,10 @@ Reference audition line: `Hey, it's Chuck! Battery's at eighty percent. Not bad,
 
 - MiMo Studio was used for voice auditions/experiments only — no Chuck clips are bundled.
 - The Qwen notebook designs and clones the voice for `chuck_en` / `chuck_ja` packs, which are not currently bundled.
-- The bundled OBY Japanese multi-take pack (`oby_ja_takes`) is a separate Irodori-TTS clone of the OBY reference sample — see
+- The bundled OBY Japanese multi-take pack (`oby_ja_takes`) is a separate Irodori-TTS clone of the clean OBY reference sample (`声音样本_oby_口胡日本bo_clean.wav`, 0–6.30 s, AI watermark trimmed) — see
   [`tools/voicegen/README.md`](../tools/voicegen/README.md) and
   [`voice-material/OBY voice/Japanese line/README.md`](../voice-material/OBY%20voice/Japanese%20line/README.md).
-  Its Cross Synthesis English version (`oby_kouhu_en`, "OBY (English · Cross Synthesis)") is a Kyutai Pocket TTS clone of six v7 Japanese clips (`ja_0/20/40/60/80/100`) speaking the standard English lines — no text-design prompt.
+  Its Cross Synthesis English version (`oby_kouhu_en`, "OBY (English · Cross Synthesis)") is a Kyutai Pocket TTS clone of six clean v7 Japanese clips (`ja_0/20/40/60/80/100`) speaking the standard English lines — no text-design prompt.
 - The bundled MouthBreather English pack (`mouthbreather_en`) is a direct Pocket TTS clone of its own reference sample (a separate identity from OBY, no text-design prompt) — see
   [`voice-material/MouthBreather/README.md`](../voice-material/MouthBreather/README.md).
 
@@ -154,29 +154,32 @@ Battery zero percent. Battery ten percent. Battery twenty percent. Battery thirt
   the Pocket TTS regeneration steps are in
   [`voice-material/Regal Monarch voice/README.md`](../voice-material/Regal%20Monarch%20voice/README.md).
 
-## 6. OBY Cross Synthesis prompt experiment (Pocket TTS)
+## 6. OBY Cross Synthesis prompt experiment (Pocket TTS, clean rerun)
 
-Before settling on the bundled `oby_kouhu_en` Cross Synthesis English pack, four prompt
-recipes were compared with Kyutai Pocket TTS (`english` config, 2026-10 weights, seed 12345,
-all 11 English discharge lines each, no charging variant). Evaluation was manual listening
-only — no WavLM or automatic similarity scoring.
+Re-run on 2026-12-21 on clean references. The first 2026-12-20 run was invalid: the "raw"
+prompt was the original upload, which contains a 1.70 s Chinese female "此内容由 AI 生成"
+watermark (7.68–9.38 s, ≈250 Hz), and the v7 clips had themselves been cloned from a
+watermark-contaminated reference — so its "raw family sounds clearly different" finding was
+confounded by an extra voice in the prompt.
 
-| Prompt | Recipe | Duration | Listening result |
-|---|---|---|---|
-| `v7_concat` (baseline) | Six OBY v7 Japanese clips (`ja_0/20/40/60/80/100` from `v7_seg_style3_s12345`) concatenated | 15.56 s | **Best**; same files/recipe as the bundled `oby_kouhu_en` (`kouhu_pocket_v1`) |
-| `raw` | Original raw Japanese sample (`voice-material/OBY voice/voice samples/声音样本_oby_口胡日本bo.mp3`) used directly as the Pocket TTS prompt | 9.64 s | Noticeably different voice/timbre from the baseline; not adopted |
-| `raw_clean` | Raw sample with long silences trimmed, 3 speech segments joined with 0.25 s gaps (`tools/Irodori-TTS/.local/work/ref/oby_ref_clean.wav`) | 7.82 s | Same raw family; sounds dissimilar to the baseline; not adopted |
-| `raw_x3` | Raw sample repeated 3× (`tools/Irodori-TTS/.local/work/ref/oby_ref_x3.wav`) | 28.92 s | Same raw family; not better; not adopted |
+Four prompt recipes were compared with Kyutai Pocket TTS (`english` config, 2026-10 weights,
+seed 12345, all 11 English discharge lines each, 44 clips, no charging variant). Evaluation was
+automatic: WavLM x-vector cosine similarity of each recipe's English clips to the bundled
+baseline's same 11 clips (mean, min–max; identical spoken text). No formal listening panel.
 
-- The original raw Japanese gibberish sample has a different delivery/prosody, so Pocket TTS
-  clones a clearly different English voice from it; cleaning or repeating the raw prompt did
-  not bring it closer to the v7 concat result.
-- The clean, consistent v7 concat prompt is clearly the best prompt source and remains the
-  recipe of the bundled `oby_kouhu_en`; the raw-prompt family was experiment-only (not bundled).
-- The listening lab (44 clips, prompt files, HTML player, `data.json` / `build_data.py` /
-  `make_page.py`) is kept in the git-ignored temp folder `.tmp/oby_cross_synthesis_lab/` and is
-  not committed. Raw variants can be regenerated with
+| Prompt | Recipe (clean) | Duration | Similarity vs baseline | Result |
+|---|---|---|---|---|
+| `v7_concat` (baseline) | Six clean OBY v7 Japanese clips (`ja_0/20/40/60/80/100` from `v7_seg_style3_s12345`) concatenated | 16.44 s | 1.000 (by definition) | Adopted; same files/recipe as bundled `oby_kouhu_en` (`kouhu_pocket_v1`, `--ref-seconds 17`) |
+| `raw` | Clean OBY trim (`voice-material/OBY voice/voice samples/声音样本_oby_口胡日本bo_clean.wav`, 0–6.30 s) used directly as the Pocket TTS prompt | 6.30 s | 0.875 (0.823–0.914) | Different voice/timbre from the baseline; not adopted |
+| `raw_clean` | Clean joined reference: the 2 real speech segments joined with 0.25 s gaps (`tools/Irodori-TTS/.local/work/ref/oby_ref_clean.wav`) | 5.85 s | 0.907 (0.880–0.932) | Closest of the raw family, still distinct; not adopted |
+| `raw_x3` | Clean 0–6.30 s trim repeated 3× (`tools/Irodori-TTS/.local/work/ref/oby_ref_x3.wav`) | 18.90 s | 0.872 (0.821–0.923) | Not adopted |
+
+- With the watermark removed, the v7 concat prompt remains the adopted recipe for the bundled
+  `oby_kouhu_en`; the raw-prompt family still clones a measurably different English voice
+  (0.87–0.91 vs baseline), with `raw_clean` the closest.
+- The 44-clip listening lab lived in the git-ignored temp folder `.tmp/oby_cross_synthesis_lab/`
+  and was cleaned up after review (not committed). Raw variants can be regenerated with
   `tools/voicegen/pocket_generate_en.py --ref-file <sample> --ref-name <name> --out-root <dir> --variant <variant>`;
-  the `raw_clean` and `raw_x3` reference WAVs are Irodori scratch refs generated under
+  the `raw_clean` and `raw_x3` reference WAVs are clean Irodori scratch refs generated under
   `tools/Irodori-TTS/.local/work/ref/` by `irodori_generate_ja.py`.
 - Details and the full folder layout: [`voice-material/OBY voice/README.md`](../voice-material/OBY%20voice/README.md).
