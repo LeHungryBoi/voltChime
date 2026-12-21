@@ -1,0 +1,10 @@
+{
+  "formatVersion": 1,
+  "id": "toby_kouhu_en",
+  "name": "Toby (English · Cross Synthesis)",
+  "author": "VoltChime",
+  "version": "1.0",
+  "language": "en",
+  "description": "Toby — the original pre-clean Cross Synthesis English version of the OBY Japanese v7 voice, cloned with Kyutai Pocket TTS from a prompt built out of six OBY v7 clips that were themselves cloned from the watermark-contaminated reference. Kept as a separate Toby identity; 100% uses the uniform \"Battery at one hundred percent.\" line, no charging variant.",
+  "builtin": true
+}

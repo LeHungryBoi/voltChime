@@ -212,6 +212,7 @@ class VoicePackRepository(private val appContext: Context) {
         "regal_monarch_en_takes" to 7,
         "regal_monarch_en" to 8,
         "oby_kouhu_en" to 9,
+        "toby_kouhu_en" to 10,
       )
     return names
       .mapNotNull { loadSingleBuiltInPack(it) }
