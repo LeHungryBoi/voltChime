@@ -37,6 +37,8 @@ Regenerated 2026-12-21 from the clean references. Single 30% quick screens (20-s
 
 All eight variants (`v1`–`v4`, `v6`–`v9`) are bundled together as the built-in **multi-take pack** `oby_ja_takes` ("OBY (Japanese · Multi-Take)") in `app/src/main/assets/voice_packs/oby_ja_takes/`: `manifest.json` declares `"type": "multi_take"` with takes `v1`–`v4` and `v6`–`v9` (labels with `sub` captions, `takes/<id>/0.mp3`–`100.mp3`, copied from each variant's clean `ja_<level>.mp3`). The app reads it straight from the APK assets — nothing is unzipped or copied on the phone. In the app, expanding the pack card shows a numbered take bar (solo-lock) and the step preview grid with per-take indicator dots plus an **Edit Takes** button that opens the Take Editor dialog (left level index, per-level boxes with a 3-column tile grid: number toggle + play/pause latch per take); playback picks a random enabled take, and the disabled set is stored per pack on-device. Format reference: `docs/VOICE_PACK_FORMAT.md`. The Cross Synthesis English version of this voice is bundled separately as `oby_kouhu_en` ("OBY (English · Cross Synthesis)") in `app/src/main/assets/voice_packs/oby_kouhu_en/`, cloned with Pocket TTS from the clean `ja_0/20/40/60/80/100.mp3` — see `../README.md`.
 
+The pre-clean contaminated versions of these eight takes (rendered from references that still included the trailing Chinese AI watermark) are preserved separately as the built-in multi-take pack `toby_ja_takes` ("Toby (Japanese · Multi-Take)") in `app/src/main/assets/voice_packs/toby_ja_takes/`; `oby_ja_takes` itself holds only the clean rerun.
+
 `tools/voicegen/package_voice_pack.py` can still build a custom importable `.zip` from any variant (e.g. for sharing):
 
 ```powershell

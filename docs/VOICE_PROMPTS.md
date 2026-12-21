@@ -91,6 +91,7 @@ Reference audition line: `Hey, it's Chuck! Battery's at eighty percent. Not bad,
   [`tools/voicegen/README.md`](../tools/voicegen/README.md) and
   [`voice-material/OBY voice/Japanese line/README.md`](../voice-material/OBY%20voice/Japanese%20line/README.md).
   Its Cross Synthesis English version (`oby_kouhu_en`, "OBY (English · Cross Synthesis)") is a Kyutai Pocket TTS clone of six clean v7 Japanese clips (`ja_0/20/40/60/80/100`) speaking the standard English lines — no text-design prompt.
+- The original pre-clean OBY Japanese takes are preserved unchanged as the separate built-in multi-take pack `toby_ja_takes` ("Toby (Japanese · Multi-Take)") — see [`voice-material/OBY voice/README.md`](../voice-material/OBY%20voice/README.md).
 - The bundled MouthBreather English pack (`mouthbreather_en`) is a direct Pocket TTS clone of its own reference sample (a separate identity from OBY, no text-design prompt) — see
   [`voice-material/MouthBreather/README.md`](../voice-material/MouthBreather/README.md).
 
