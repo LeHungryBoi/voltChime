@@ -102,8 +102,12 @@ def main() -> int:
     t_start = time.perf_counter()
     torch.set_num_threads(max(1, torch.get_num_threads()))
 
+    # Skip scratch/audition folders (e.g. _auditions) so only variant folders are ranked.
     files = sorted(
-        p for p in args.root.rglob("*") if p.is_file() and p.suffix.lower() in AUDIO_EXTS
+        p for p in args.root.rglob("*")
+        if p.is_file()
+        and p.suffix.lower() in AUDIO_EXTS
+        and not any(part.startswith("_") for part in p.relative_to(args.root).parts)
     )
     if not files:
         print(f"No audio clips found under {args.root}", flush=True)

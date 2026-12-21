@@ -1,6 +1,6 @@
 # Manually generate the Cross Synthesis English version of the OBY Japanese v7 voice with Kyutai Pocket TTS.
-# Builds a 15.56 s voice prompt by concatenating six OBY v7 Japanese clips (ja_0/20/40/60/80/100),
-# then clones it to the English battery lines. Output defaults to
+# Builds a 16.44 s voice prompt by concatenating six OBY v7 Japanese clips (ja_0/20/40/60/80/100,
+# regenerated from the clean watermark-free reference), then clones it to the English battery lines. Output defaults to
 # "voice-material/OBY voice/English line/<variant>/en_<level>.mp3" (0%..100%, uniform lines; 100% is
 # "Battery at one hundred percent.", no charging variant).
 #
@@ -36,7 +36,7 @@ $rest = @(
   '..\voicegen\pocket_generate_en.py',
   '--ref-file', $ref,
   '--ref-name', 'oby_kouhu',
-  '--ref-seconds', '16',
+  '--ref-seconds', '17',
   '--ref-source', 'voice-material/OBY voice/Japanese line/v7_seg_style3_s12345 (ja_0/20/40/60/80/100 concatenated)',
   '--out-root', (Join-Path $repoRoot 'voice-material\OBY voice\English line'),
   '--variant', 'kouhu_pocket_v1',

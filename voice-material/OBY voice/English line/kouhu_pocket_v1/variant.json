@@ -5,9 +5,9 @@
   "temperature": null,
   "sampler_decode_steps": 1,
   "seed": 12345,
-  "reference_wav": "tools\\pocket-tts\\.local\\work\\ref\\oby_kouhu_pocket_ref_16s.wav",
-  "reference_source": "voice-material/OBY voice/Japanese line/v7_seg_style3_s12345 (ja_0/20/40/60/80/100 concatenated)",
-  "reference_seconds": 16,
+  "reference_wav": "tools\\pocket-tts\\.local\\work\\ref\\oby_kouhu_pocket_ref_17s.wav",
+  "reference_source": "voice-material/OBY voice/Japanese line/v7_seg_style3_s12345 (ja_0/20/40/60/80/100 concatenated, clean ref)",
+  "reference_seconds": 17,
   "levels": [
     0,
     10,
