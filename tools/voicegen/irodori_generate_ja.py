@@ -10,8 +10,13 @@ Examples (run through tools/voicegen/irodori.ps1 or generate_oby_ja.ps1):
   irodori_generate_ja.py --ref segs --tag "[playful, breathy]" --style-caption "..." --seed 777
   irodori_generate_ja.py --model mf --steps 4 --variant mf_plain
 
---ref segs splits the Japanese sample into its 3 speech segments (encoded separately) and
---ref clean joins those segments with 0.25 s gaps; both trim the long silence gaps.
+--ref segs splits the clean Japanese sample into its speech segments (encoded separately) and
+--ref clean joins those segments with 0.25 s gaps; both trim the silence gap.
+
+Reference: the default `ja` ref is the clean 6.30 s trim `声音样本_oby_口胡日本bo_clean.wav`
+(the raw upload `声音样本_oby_口胡日本bo.mp3` ends with a 1.70 s Chinese "此内容由 AI 生成"
+watermark, 7.68-9.38 s, and must not be cloned from). Reference wavs are rebuilt from the clean
+sample on every run so stale scratch files cannot leak back in.
 
 Output: "voice-material/OBY voice/Japanese line/<variant>/ja_<level>.mp3" (48 kHz mono 128k) plus variant.json
 with settings; lossless WAV masters stay in tools/Irodori-TTS/.local/work/wav_masters/<variant>/.
@@ -40,7 +45,11 @@ WORK_REF = REPO_ROOT / "tools" / "Irodori-TTS" / ".local" / "work" / "ref"
 OUT_ROOT = REPO_ROOT / "voice-material" / "OBY voice" / "Japanese line"
 WAV_MASTER_ROOT = REPO_ROOT / "tools" / "Irodori-TTS" / ".local" / "work" / "wav_masters"
 SAMPLES = REPO_ROOT / "voice-material" / "OBY voice" / "voice samples"
-JA_SAMPLE = SAMPLES / "声音样本_oby_口胡日本bo.mp3"
+# Raw upload kept for provenance only: 9.64 s and ends with a 1.70 s Chinese AI watermark
+# ("此内容由 AI 生成", 7.68-9.38 s) spoken by a higher-pitched female voice. Never clone from it.
+RAW_SAMPLE = SAMPLES / "声音样本_oby_口胡日本bo.mp3"
+# Clean trim (0-6.30 s) containing only the two OBY gibberish sentences.
+JA_SAMPLE = SAMPLES / "声音样本_oby_口胡日本bo_clean.wav"
 
 MODELS = {
     "rf": "Aratako/Irodori-TTS-v5-Small",
@@ -114,23 +123,26 @@ def _build_clean_refs(ja_wav: Path, work_ref: Path) -> list[Path]:
 
 
 def ensure_refs() -> dict[str, object]:
-    """Build the reference wavs from the OBY Japanese sample on first use."""
+    """Build the clean reference wavs from the trimmed OBY Japanese sample (rebuilt every run)."""
     work_ref = WORK_REF
     work_ref.mkdir(parents=True, exist_ok=True)
     ja = work_ref / "oby_ref.wav"
     ja_x3 = work_ref / "oby_ref_x3.wav"
     clean = work_ref / "oby_ref_clean.wav"
-    segs = [work_ref / f"oby_ref_seg{i}.wav" for i in (1, 2, 3)]
-    if not ja.exists():
-        _ffmpeg("-i", str(JA_SAMPLE), "-ac", "1", "-ar", "48000", str(ja))
-    if not ja_x3.exists():
-        _ffmpeg(
-            "-i", str(ja),
-            "-filter_complex", "[0:a][0:a][0:a]concat=n=3:v=0:a=1",
-            str(ja_x3),
+    _ffmpeg("-i", str(JA_SAMPLE), "-ac", "1", "-ar", "48000", str(ja))
+    _ffmpeg(
+        "-i", str(ja),
+        "-filter_complex", "[0:a][0:a][0:a]concat=n=3:v=0:a=1",
+        str(ja_x3),
+    )
+    # Drop stale segment wavs (the old contaminated reference produced a third "speech" segment).
+    for stale in work_ref.glob("oby_ref_seg*.wav"):
+        stale.unlink()
+    segs = _build_clean_refs(ja, work_ref)
+    if len(segs) != 2:
+        raise SystemExit(
+            f"expected 2 speech segments in the clean OBY sample ({JA_SAMPLE.name}), found {len(segs)}"
         )
-    if not clean.exists() or not all(p.exists() for p in segs):
-        segs = _build_clean_refs(ja, work_ref)
     return {"ja": ja, "ja_x3": ja_x3, "clean": clean, "segs": segs}
 
 

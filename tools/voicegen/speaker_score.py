@@ -4,9 +4,10 @@ Model: microsoft/wavlm-base-plus-sv (WavLM Base+ speaker verification, XVector h
 run on CPU. This is an external Microsoft model from Hugging Face chosen for ranking; it
 is not part of Irodori-TTS. See tools/voicegen/README.md for provenance, cache location
 and caveats. Each clip is decoded, mixed to mono, resampled to 16 kHz, embedded into a
-512-d x-vector, and scored by cosine similarity against the OBY Japanese reference
-(oby_ref.wav). The reference wav is an untracked local scratch file in
-tools/Irodori-TTS/.local/work/ref.
+512-d x-vector, and scored by cosine similarity against the clean OBY Japanese reference
+(`oby_ref_clean.wav`: the two real OBY speech segments joined with 0.25 s gaps, no AI
+watermark). The reference wav is an untracked local scratch file in
+tools/Irodori-TTS/.local/work/ref (rebuilt by irodori_generate_ja.py).
 
 Run through the Irodori wrapper (sets HF cache/proxy env; wrapper cwd is tools/Irodori-TTS):
   .\\tools\\voicegen\\irodori.ps1 "..\\..\\tools\\voicegen\\speaker_score.py"
@@ -24,10 +25,11 @@ import torch
 import torchaudio.functional as TAF
 from transformers import AutoFeatureExtractor, WavLMForXVector
 
-DEFAULT_ROOT = Path(r"D:\Project\voltChime\voice-material\OBY voice\Japanese line")
-DEFAULT_WORK = Path(r"D:\Project\voltChime\tools\Irodori-TTS\.local\work")
-DEFAULT_OBY_REF = DEFAULT_WORK / "ref" / "oby_ref.wav"
-DEFAULT_OUT = DEFAULT_WORK / "scores_existing.json"
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_ROOT = REPO_ROOT / "voice-material" / "OBY voice" / "Japanese line"
+DEFAULT_WORK = REPO_ROOT / "tools" / "Irodori-TTS" / ".local" / "work"
+DEFAULT_OBY_REF = DEFAULT_WORK / "ref" / "oby_ref_clean.wav"
+DEFAULT_OUT = DEFAULT_WORK / "scores_clean.json"
 DEFAULT_MODEL = "microsoft/wavlm-base-plus-sv"
 TARGET_SR = 16000
 AUDIO_EXTS = {".mp3", ".wav"}
