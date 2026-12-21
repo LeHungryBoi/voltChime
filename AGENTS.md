@@ -1,5 +1,9 @@
 # Agent Instructions
 
+## Work Item Isolation
+
+- Keep work items separate, so they can be easily reviewed, reworked, or reverted.
+
 ## Temporary Artifacts (ALL agents: Trae / CodeBuddy / etc.)
 
 - 所有临时产物（可视化 HTML、验证截图、调试输出、临时脚本、一次性构建工程等）统一放在仓库根目录的 `.tmp/` 下，例如 `.tmp/html/`、`.tmp/screenshots/`。
