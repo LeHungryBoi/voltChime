@@ -1,6 +1,6 @@
 # VoltChime Architecture
 
-VoltChime is a local-only Android utility that passively listens for battery percentage changes and plays a spoken or audio announcement whenever the charge hits a full 10% step (90%, 80%, …, 10%, and 100%).
+VoltChime is a local-only Android utility that passively listens for battery percentage changes and plays a spoken or audio announcement whenever the charge crosses a step boundary. The default interval is every full 10% step (90%, 80%, …, 10%, and 100%), with an optional **Every 20%** interval that announces only 20%, 40%, 60%, 80%, and 100%; the 20% option reuses the existing 10% voice-pack clips and never removes lines from any pack.
 
 ## High-Level Layers
 
@@ -39,7 +39,7 @@ The codebase strictly separates **what the user sees** (UI) from **how the app t
 - Every update is passed through a pure rule (`BatteryTriggerEvaluator.evaluate`) that checks:
   1. A previous percentage was already seen (so turning monitoring on never triggers an immediate announcement).
   2. The level moved in a direction whose toggle is enabled (**Discharging** and **Charging** are both ON by default).
-  3. At least one 10% boundary lies between the previous and current level; the boundary closest to the current level is announced, so a jump such as 82% → 78% still announces 80% instead of being missed.
+  3. At least one boundary (10% steps by default, or 20% steps when **Announcement Interval** is set to Every 20% in Monitor controls) lies between the previous and current level; the boundary closest to the current level is announced, so a jump such as 82% → 78% still announces 80% instead of being missed. With Every 20%, only 20/40/60/80/100 can trigger and the matching existing voice-pack clips for those levels are played; all 10% clips and preview keys remain available.
   4. The same boundary was not announced within the last 2 minutes (prevents oscillation spam such as 80% ↔ 79% flicker).
 - A **Pause VoltChime** control (Monitor tab) and an Android **Quick Settings tile** (`VoltChimeTileService`) share one persisted `paused` flag. The tile is active when VoltChime is paused; it reads/writes a synchronous SharedPreferences mirror of the DataStore value so the shade updates instantly. While paused, automatic triggers are consumed without playing anything, active announcement playback stops, the header shows `PAUSED`, and the persistent notification reads paused; manual previews still play. Unpausing resumes normal alerts without retroactively announcing skipped steps.
 - Automatic alerts are **not** muted in silent/vibrate/Do Not Disturb by default because output uses the media stream, which Android keeps audible in those modes; muting them there is an opt-in toggle in Settings.

@@ -1,5 +1,7 @@
 # VoltChime Voice Pack Format (`.zip`)
 
+> **Note:** Voice packs always supply the standard 10% step clips (`10.mp3`–`100.mp3`). The app's optional **Every 20%** announcement interval is only a trigger setting — it plays the existing 20/40/60/80/100 clips and never asks packs to drop 10% lines or change format.
+
 Custom voice packs let you replace Android's system TTS with your own recorded audio clips (character voices, custom chimes, or any spoken language). You can also export a ready-to-edit starter archive directly inside **VoltChime → Voices → Voice Pack → Format Guide → Export Starter .ZIP**.
 
 ## 1. Folder Structure

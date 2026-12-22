@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.domain.AnnouncementInterval
 import com.example.domain.AppLanguage
 import com.example.domain.AppSettings
 import com.example.domain.AudioChannel
@@ -35,6 +36,7 @@ class SettingsRepository(private val appContext: Context) {
   private object Keys {
     val MONITORING_ENABLED = booleanPreferencesKey("monitoring_enabled")
     val PAUSED = booleanPreferencesKey("paused")
+    val ANNOUNCEMENT_INTERVAL = stringPreferencesKey("announcement_interval")
     val ANNOUNCE_DISCHARGING = booleanPreferencesKey("announce_discharging")
     val ANNOUNCE_CHARGING = booleanPreferencesKey("announce_charging")
     val OUTPUT_MODE = stringPreferencesKey("output_mode")
@@ -63,6 +65,7 @@ class SettingsRepository(private val appContext: Context) {
         AppSettings(
           monitoringEnabled = prefs[Keys.MONITORING_ENABLED] ?: false,
           paused = prefs[Keys.PAUSED] ?: false,
+          announcementInterval = AnnouncementInterval.fromKey(prefs[Keys.ANNOUNCEMENT_INTERVAL]),
           announceDischarging = prefs[Keys.ANNOUNCE_DISCHARGING] ?: true,
           announceCharging = prefs[Keys.ANNOUNCE_CHARGING] ?: true,
           outputMode = prefs[Keys.OUTPUT_MODE]?.let(OutputMode::fromKey) ?: OutputMode.VOICE_PACK,
@@ -94,6 +97,10 @@ class SettingsRepository(private val appContext: Context) {
   suspend fun setPaused(paused: Boolean) {
     writeCachedPaused(appContext, paused)
     appContext.voltChimeDataStore.edit { it[Keys.PAUSED] = paused }
+  }
+
+  suspend fun setAnnouncementInterval(interval: AnnouncementInterval) {
+    appContext.voltChimeDataStore.edit { it[Keys.ANNOUNCEMENT_INTERVAL] = interval.storageKey }
   }
 
   suspend fun setAnnounceDischarging(enabled: Boolean) {

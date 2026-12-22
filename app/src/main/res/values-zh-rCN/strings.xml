@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">VoltChime</string>
-    <string name="app_subtitle">10% 电量语音播报器</string>
+    <string name="app_subtitle">电量语音播报器</string>
 
     <!-- Navigation -->
     <string name="nav_monitor">监控</string>
@@ -27,9 +27,13 @@
     <string name="monitor_pause_desc">暂停期间不进行自动播报，恢复后继续；快捷设置磁贴与本开关同步</string>
     <string name="monitor_paused_note">已暂停 — 自动电量播报已静音，手动试听仍会播放。</string>
     <string name="monitor_discharge_title">放电时播报</string>
-    <string name="monitor_discharge_desc">电量降至 90%、80%、… 10% 时触发</string>
+    <string name="monitor_discharge_desc">电量每下降 %1$d%% 时触发</string>
     <string name="monitor_charge_title">充电时播报</string>
-    <string name="monitor_charge_desc">电量升至 10%、20%、… 100% 时触发</string>
+    <string name="monitor_charge_desc">电量每上升 %1$d%% 时触发</string>
+    <string name="monitor_interval_title">播报间隔</string>
+    <string name="monitor_interval_desc">间隔 10 时播报全部档位；间隔 20 时仅播报 20、40、60、80、100，仍使用现有语音包音频</string>
+    <string name="monitor_interval_10">每 10%</string>
+    <string name="monitor_interval_20">每 20%</string>
     <string name="monitor_test_button">立即测试 %1$d%%</string>
     <string name="monitor_silent_note">当前处于静音或勿扰模式 — 自动播报将被跳过，手动试听仍会播放。</string>
     <string name="monitor_service_down_title">监控服务未在运行</string>
@@ -74,7 +78,7 @@
     <string name="voices_tts_reset">重置参数</string>
 
     <string name="voices_file_title">默认音频文件</string>
-    <string name="voices_file_desc">每次触发 10% 整点时播放指定的单个音频，或使用内置提示音。</string>
+    <string name="voices_file_desc">每次触发电量播报时播放指定的单个音频，或使用内置提示音。</string>
     <string name="voices_file_current_label">当前音频</string>
     <string name="voices_file_builtin">内置硬件提示音</string>
     <string name="voices_file_pick">选择音频文件</string>
@@ -188,13 +192,13 @@
 
     <!-- Foreground Service Notification -->
     <string name="notif_channel_name">电量监控服务</string>
-    <string name="notif_channel_desc">被动监听 10% 电量变化时显示的静默常驻通知。</string>
+    <string name="notif_channel_desc">被动监听电量整点变化时显示的静默常驻通知。</string>
     <string name="notif_title">VoltChime 监控中 · %1$d%%</string>
     <string name="notif_title_paused">VoltChime 已暂停 · %1$d%%</string>
     <string name="notif_text_paused">自动播报已暂停</string>
-    <string name="notif_text_discharge_only">放电 10%% 整点 · %1$s</string>
-    <string name="notif_text_charge_only">充电 10%% 整点 · %1$s</string>
-    <string name="notif_text_both">充放电均播报 · %1$s</string>
+    <string name="notif_text_discharge_only">放电每 %1$d%% 播报 · %2$s</string>
+    <string name="notif_text_charge_only">充电每 %1$d%% 播报 · %2$s</string>
+    <string name="notif_text_both">充放电每 %1$d%% 播报 · %2$s</string>
     <string name="notif_text_none">充放电播报均已暂停 · %1$s</string>
     <string name="notif_action_stop">停止</string>
 

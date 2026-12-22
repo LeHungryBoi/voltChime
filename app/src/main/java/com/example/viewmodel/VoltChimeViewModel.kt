@@ -18,6 +18,7 @@ import com.example.R
 import com.example.VoltChimeApp
 import com.example.domain.ActiveVoicePlayback
 import com.example.domain.AnnouncementEvent
+import com.example.domain.AnnouncementInterval
 import com.example.domain.AppLanguage
 import com.example.domain.AppSettings
 import com.example.domain.AppTab
@@ -312,6 +313,10 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
       container.settingsRepository.setPaused(paused)
       VoltChimeTileService.requestTileRefresh(app)
     }
+  }
+
+  fun setAnnouncementInterval(interval: AnnouncementInterval) {
+    viewModelScope.launch { container.settingsRepository.setAnnouncementInterval(interval) }
   }
 
   fun setAnnounceDischarging(enabled: Boolean) {

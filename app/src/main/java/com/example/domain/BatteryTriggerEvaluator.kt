@@ -1,29 +1,30 @@
 package com.example.domain
 
 /**
- * Result of evaluating a battery level change. [step] is the 10% boundary that was crossed
+ * Result of evaluating a battery level change. [step] is the interval boundary that was crossed
  * (the value used for TTS / voice pack selection) and [isRising] is the direction of travel.
  */
 data class TriggerDecision(val step: Int, val isRising: Boolean)
 
 /**
  * Pure, side-effect-free decision rules for deciding whether a battery percentage update
- * should trigger a 10% step announcement.
+ * should trigger a step announcement.
  */
 object BatteryTriggerEvaluator {
 
-  /** Minimum time between two announcements for the same 10% boundary (anti-spam). */
+  /** Minimum time between two announcements for the same boundary (anti-spam). */
   const val SAME_STEP_COOLDOWN_MS: Long = 120_000L
 
   /**
-   * Returns the 10% step to announce, or null when nothing should fire.
+   * Returns the interval boundary to announce, or null when nothing should fire.
    *
    * Rules:
    * 1. A previous battery level was already observed (prevents firing on initial sticky read).
    * 2. The level actually moved; its direction must match an enabled toggle.
-   * 3. At least one 10% boundary (10, 20, …, 100) lies between the previous and current level.
-   *    The boundary closest to the current level is chosen, so a jump straight from 82 to 78
-   *    still announces 80 instead of being silently missed.
+   * 3. At least one boundary (multiples of [stepPercent] in [stepPercent]..100) lies between the
+   *    previous and current level. The boundary closest to the current level is chosen, so a jump
+   *    straight from 82 to 78 still announces 80 instead of being silently missed. [stepPercent]
+   *    defaults to 10; 20 announces only 20, 40, 60, 80 and 100 using the existing clips.
    * 4. The same boundary is not re-announced within [cooldownMs] (stops oscillation spam
    *    when the reported level flickers 80 ↔ 79).
    */
@@ -36,16 +37,18 @@ object BatteryTriggerEvaluator {
     lastAnnouncedAtMs: Long,
     nowMs: Long,
     cooldownMs: Long = SAME_STEP_COOLDOWN_MS,
+    stepPercent: Int = 10,
   ): TriggerDecision? {
     if (previousLevel == null) return null
     if (previousLevel !in 0..100 || currentLevel !in 0..100) return null
     if (currentLevel == previousLevel) return null
+    if (stepPercent !in 1..100) return null
 
     val isRising = currentLevel > previousLevel
     if (isRising && !announceCharging) return null
     if (!isRising && !announceDischarging) return null
 
-    val step = crossedStep(previousLevel, currentLevel) ?: return null
+    val step = crossedStep(previousLevel, currentLevel, stepPercent) ?: return null
     val sameRecentStep =
       step == lastAnnouncedLevel && nowMs - lastAnnouncedAtMs < cooldownMs
     if (sameRecentStep) return null
@@ -54,18 +57,18 @@ object BatteryTriggerEvaluator {
   }
 
   /**
-   * Returns the boundary (10..100, multiple of 10) closest to [currentLevel] that lies
-   * between [previousLevel] and [currentLevel], or null if no boundary was crossed.
+   * Returns the boundary (a multiple of [stepPercent] in [stepPercent]..100) closest to
+   * [currentLevel] that lies between [previousLevel] and [currentLevel], or null if none.
    */
-  private fun crossedStep(previousLevel: Int, currentLevel: Int): Int? {
+  private fun crossedStep(previousLevel: Int, currentLevel: Int, stepPercent: Int): Int? {
     return if (currentLevel > previousLevel) {
       // Rising: boundary lies in (previousLevel, currentLevel]; most recent = highest.
-      val boundary = (currentLevel / 10) * 10
-      if (boundary in 10..100 && boundary > previousLevel) boundary else null
+      val boundary = (currentLevel / stepPercent) * stepPercent
+      if (boundary in stepPercent..100 && boundary > previousLevel) boundary else null
     } else {
       // Dropping: boundary lies in [currentLevel, previousLevel); most recent = lowest.
-      val boundary = ((currentLevel + 9) / 10) * 10
-      if (boundary in 10..100 && boundary < previousLevel) boundary else null
+      val boundary = ((currentLevel + stepPercent - 1) / stepPercent) * stepPercent
+      if (boundary in stepPercent..100 && boundary < previousLevel) boundary else null
     }
   }
 

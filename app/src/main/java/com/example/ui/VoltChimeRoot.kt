@@ -181,6 +181,7 @@ private fun TabContent(
           onToggleMonitoring = viewModel::setMonitoringEnabled,
           onToggleDischarging = viewModel::setAnnounceDischarging,
           onToggleCharging = viewModel::setAnnounceCharging,
+          onSelectInterval = viewModel::setAnnouncementInterval,
           onPreviewStep = { step -> viewModel.previewAnnouncement(step) },
           onClearLog = viewModel::clearRecentEvents,
           onTogglePaused = viewModel::setPaused,
