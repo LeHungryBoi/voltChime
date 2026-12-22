@@ -21,6 +21,5 @@ class AppContainer(appContext: Context) {
       appContext = appContext,
       customAudioStore = customAudioStore,
       voicePackRepository = voicePackRepository,
-      batteryStateBus = batteryStateBus,
     )
 }

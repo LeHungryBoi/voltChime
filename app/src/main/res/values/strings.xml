@@ -39,13 +39,6 @@
     <string name="monitor_service_down_title">Monitor Service Is Not Running</string>
     <string name="monitor_service_down_desc">Android or the device\'s battery manager stopped the background listener. Restart it to resume reminders.</string>
     <string name="monitor_service_restart">Restart Monitor</string>
-    <string name="monitor_log_title">RECENT ACTIVITY</string>
-    <string name="monitor_log_clear">Clear</string>
-    <string name="monitor_log_empty">No announcements yet. Enable the monitor or tap any 10% step above to test.</string>
-    <string name="monitor_log_entry_preview">Preview</string>
-    <string name="monitor_log_entry_auto">Auto</string>
-    <string name="monitor_log_entry_fallback">TTS fallback</string>
-    <string name="monitor_log_entry_muted">Muted (Silent/DND)</string>
     <string name="monitor_xiaomi_banner_title">Xiaomi / HyperOS Detected</string>
     <string name="monitor_xiaomi_banner_desc">Enable Autostart and set Battery Saver to No Restrictions so background announcements are not stopped.</string>
     <string name="monitor_xiaomi_banner_action">Open Guide</string>

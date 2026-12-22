@@ -39,13 +39,6 @@
     <string name="monitor_service_down_title">监控服务未在运行</string>
     <string name="monitor_service_down_desc">系统或设备的省电策略停止了后台监听。点击重启以恢复提醒。</string>
     <string name="monitor_service_restart">重启监控</string>
-    <string name="monitor_log_title">最近记录</string>
-    <string name="monitor_log_clear">清空</string>
-    <string name="monitor_log_empty">暂无播报记录。开启监控或点击上方任意 10% 刻度即可测试。</string>
-    <string name="monitor_log_entry_preview">试听</string>
-    <string name="monitor_log_entry_auto">自动</string>
-    <string name="monitor_log_entry_fallback">回退 TTS</string>
-    <string name="monitor_log_entry_muted">已静音（静音/勿扰）</string>
     <string name="monitor_xiaomi_banner_title">检测到小米 / 澎湃 OS</string>
     <string name="monitor_xiaomi_banner_desc">请开启「自启动」并将省电策略设为「无限制」，避免后台播报被系统清理。</string>
     <string name="monitor_xiaomi_banner_action">查看设置</string>

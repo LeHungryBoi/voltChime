@@ -43,18 +43,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.domain.AnnouncementEvent
 import com.example.domain.AnnouncementInterval
 import com.example.domain.BatteryTriggerEvaluator
 import com.example.domain.OutputMode
 import com.example.domain.STANDARD_BATTERY_STEPS
 import com.example.domain.TtsLanguage
 import com.example.ui.components.LedIndicator
-import com.example.ui.components.TactileBadge
 import com.example.ui.components.TactileButton
 import com.example.ui.components.TactileButtonVariant
 import com.example.ui.components.TactileDivider
-import com.example.ui.components.TactileFormatters
 import com.example.ui.components.TactilePanel
 import com.example.ui.components.TactileSectionHeader
 import com.example.ui.components.TactileSettingRow
@@ -72,7 +69,6 @@ fun MonitorScreen(
   onToggleCharging: (Boolean) -> Unit,
   onSelectInterval: (AnnouncementInterval) -> Unit,
   onPreviewStep: (Int) -> Unit,
-  onClearLog: () -> Unit,
   onTogglePaused: (Boolean) -> Unit,
   onOpenXiaomiGuide: () -> Unit,
   onDismissXiaomiBanner: () -> Unit,
@@ -114,10 +110,6 @@ fun MonitorScreen(
         onSelectInterval = onSelectInterval,
         onPreviewStep = onPreviewStep,
       )
-    }
-
-    item(key = "activity_log") {
-      RecentActivityPanel(events = state.recentEvents, onClear = onClearLog)
     }
   }
 }
@@ -607,96 +599,5 @@ private fun MonitorControlsPanel(
         }
       }
     }
-  }
-}
-
-@Composable
-private fun RecentActivityPanel(events: List<AnnouncementEvent>, onClear: () -> Unit) {
-  val t = VoltChimeTheme.tactile
-  TactilePanel(contentPadding = PaddingValues(16.dp)) {
-    TactileSectionHeader(
-      title = stringResource(R.string.monitor_log_title),
-      trailing =
-        if (events.isNotEmpty()) {
-          {
-            TactileButton(
-              text = stringResource(R.string.monitor_log_clear),
-              onClick = onClear,
-              compact = true,
-              modifier = Modifier.width(86.dp).testTag("clear_log_button"),
-            )
-          }
-        } else null,
-    )
-    Spacer(modifier = Modifier.height(10.dp))
-    TactileWell(cornerRadius = 10.dp, contentPadding = PaddingValues(10.dp)) {
-      if (events.isEmpty()) {
-        Text(
-          text = stringResource(R.string.monitor_log_empty),
-          style = MaterialTheme.typography.bodySmall,
-          color = t.inkMuted,
-          modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-        )
-      } else {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-          events.take(8).forEach { event -> EventLogRow(event = event) }
-        }
-      }
-    }
-  }
-}
-
-@Composable
-private fun EventLogRow(event: AnnouncementEvent) {
-  val t = VoltChimeTheme.tactile
-  val shape = RoundedCornerShape(7.dp)
-  val tagRes =
-    when {
-      event.wasMuted -> R.string.monitor_log_entry_muted
-      event.usedTtsFallback -> R.string.monitor_log_entry_fallback
-      event.isPreview -> R.string.monitor_log_entry_preview
-      else -> R.string.monitor_log_entry_auto
-    }
-  val ledColor =
-    when {
-      event.wasMuted -> t.ledOff
-      event.usedTtsFallback -> t.ledAmber
-      event.isPreview -> t.ledOrange
-      else -> t.ledEmerald
-    }
-
-  Row(
-    modifier =
-      Modifier.fillMaxWidth()
-        .clip(shape)
-        .background(t.panelTop)
-        .border(1.dp, t.panelBorder, shape)
-        .padding(horizontal = 10.dp, vertical = 8.dp),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    LedIndicator(color = ledColor, size = 7.dp)
-    Spacer(modifier = Modifier.width(8.dp))
-    Text(
-      text = TactileFormatters.formatClock(event.timestampMs),
-      style = MaterialTheme.typography.labelSmall,
-      color = t.inkMuted,
-    )
-    Spacer(modifier = Modifier.width(8.dp))
-    Text(
-      text = "${event.level}%",
-      style = MaterialTheme.typography.labelMedium,
-      color = t.inkPrimary,
-    )
-    Spacer(modifier = Modifier.width(8.dp))
-    Text(
-      text = event.sourceLabel,
-      style = MaterialTheme.typography.bodySmall,
-      color = t.inkSecondary,
-      maxLines = 1,
-      overflow = TextOverflow.Ellipsis,
-      modifier = Modifier.weight(1f),
-    )
-    Spacer(modifier = Modifier.width(6.dp))
-    TactileBadge(text = stringResource(tagRes))
   }
 }

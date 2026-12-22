@@ -419,17 +419,6 @@ data class ActiveVoicePlayback(
   val isPreview: Boolean = false,
 )
 
-data class AnnouncementEvent(
-  val id: Long,
-  val timestampMs: Long,
-  val level: Int,
-  val isCharging: Boolean,
-  val sourceLabel: String,
-  val isPreview: Boolean,
-  val usedTtsFallback: Boolean,
-  val wasMuted: Boolean,
-)
-
 enum class AppTab {
   MONITOR,
   VOICES,
