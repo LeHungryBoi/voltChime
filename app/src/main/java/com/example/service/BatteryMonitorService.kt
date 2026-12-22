@@ -19,16 +19,22 @@ import com.example.MainActivity
 import com.example.R
 import com.example.VoltChimeApp
 import com.example.domain.AppSettings
+import com.example.domain.AudioInterruptionDecision
+import com.example.domain.AudioInterruptionPolicy
 import com.example.domain.BatteryTriggerEvaluator
 import com.example.domain.OutputMode
 import com.example.domain.TtsLanguage
+import com.example.platform.ActiveAudioProbe
 import com.example.platform.BatteryReader
 import com.example.platform.LocaleController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
@@ -45,6 +51,9 @@ class BatteryMonitorService : Service() {
   private var lastAnnouncedAtMs: Long = 0L
   private var receiverRegistered = false
   private var foregroundStarted = false
+  private var pendingAnnouncementJob: Job? = null
+
+  private val activeAudioProbe by lazy { ActiveAudioProbe(applicationContext) }
 
   private val container
     get() = (application as VoltChimeApp).container
@@ -78,13 +87,10 @@ class BatteryMonitorService : Service() {
           lastAnnouncedLevel = decision.step
           lastAnnouncedAtMs = nowMs
           container.batteryStateBus.setLastAnnouncedLevel(decision.step)
+          pendingAnnouncementJob?.cancel()
+          pendingAnnouncementJob = null
           if (!settings.paused) {
-            container.announcementCoordinator.announce(
-              level = decision.step,
-              isCharging = reading.isCharging,
-              settings = settings,
-              isPreview = false,
-            )
+            scheduleAnnouncementWithAudioPolicy(decision.step, reading.isCharging, settings)
           }
         }
 
@@ -111,6 +117,8 @@ class BatteryMonitorService : Service() {
       container.settingsRepository.settings.collectLatest { settings ->
         currentSettings = settings
         if (settings.paused) {
+          pendingAnnouncementJob?.cancel()
+          pendingAnnouncementJob = null
           container.announcementCoordinator.stopCurrentPlayback()
         }
         container.announcementCoordinator.warmUpAndCheck(settings.ttsLanguage)
@@ -157,6 +165,57 @@ class BatteryMonitorService : Service() {
   }
 
   override fun onBind(intent: Intent?): IBinder? = null
+
+  /**
+   * Automatic announcements check other active audio first: media/calls/alarms/assistant skip
+   * the alert silently, while a notification sound delays it by one second and re-checks.
+   */
+  private fun scheduleAnnouncementWithAudioPolicy(
+    level: Int,
+    isCharging: Boolean,
+    settings: AppSettings,
+  ) {
+    when (
+      val decision =
+        AudioInterruptionPolicy.evaluate(activeAudioProbe.activeCategories(), settings)
+    ) {
+      AudioInterruptionDecision.Skip -> Unit
+      AudioInterruptionDecision.Proceed -> announceNow(level, isCharging, settings)
+      is AudioInterruptionDecision.Delay -> {
+        pendingAnnouncementJob =
+          serviceScope.launch {
+            var attempts = 0
+            var delayMs = decision.delayMs
+            while (isActive && attempts < MAX_NOTIFICATION_DELAY_ATTEMPTS) {
+              delay(delayMs)
+              attempts++
+              val latest = currentSettings
+              if (latest.paused) return@launch
+              when (
+                val next =
+                  AudioInterruptionPolicy.evaluate(activeAudioProbe.activeCategories(), latest)
+              ) {
+                AudioInterruptionDecision.Skip -> return@launch
+                AudioInterruptionDecision.Proceed -> {
+                  announceNow(level, isCharging, latest)
+                  return@launch
+                }
+                is AudioInterruptionDecision.Delay -> delayMs = next.delayMs
+              }
+            }
+          }
+      }
+    }
+  }
+
+  private fun announceNow(level: Int, isCharging: Boolean, settings: AppSettings) {
+    container.announcementCoordinator.announce(
+      level = level,
+      isCharging = isCharging,
+      settings = settings,
+      isPreview = false,
+    )
+  }
 
   private fun registerBatteryReceiverIfNeeded() {
     if (receiverRegistered) return
@@ -262,6 +321,7 @@ class BatteryMonitorService : Service() {
     const val CHANNEL_ID = "voltchime_monitor_channel"
     const val NOTIFICATION_ID = 1001
     private const val ACTION_STOP = "com.example.service.ACTION_STOP_MONITOR"
+    private const val MAX_NOTIFICATION_DELAY_ATTEMPTS = 5
 
     fun ensureNotificationChannel(context: Context) {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

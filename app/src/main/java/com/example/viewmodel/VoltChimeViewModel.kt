@@ -625,6 +625,26 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
     viewModelScope.launch { container.settingsRepository.setMuteInSilentOrDnd(muted) }
   }
 
+  fun setSuppressDuringMedia(enabled: Boolean) {
+    viewModelScope.launch { container.settingsRepository.setSuppressDuringMedia(enabled) }
+  }
+
+  fun setSuppressDuringCalls(enabled: Boolean) {
+    viewModelScope.launch { container.settingsRepository.setSuppressDuringCalls(enabled) }
+  }
+
+  fun setSuppressDuringAlarms(enabled: Boolean) {
+    viewModelScope.launch { container.settingsRepository.setSuppressDuringAlarms(enabled) }
+  }
+
+  fun setSuppressDuringAssistant(enabled: Boolean) {
+    viewModelScope.launch { container.settingsRepository.setSuppressDuringAssistant(enabled) }
+  }
+
+  fun setDelayDuringNotification(enabled: Boolean) {
+    viewModelScope.launch { container.settingsRepository.setDelayDuringNotification(enabled) }
+  }
+
   fun setAudioChannel(channel: AudioChannel) {
     viewModelScope.launch { container.settingsRepository.setAudioChannel(channel) }
   }
