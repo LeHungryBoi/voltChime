@@ -204,7 +204,7 @@ private fun TabContent(
           onResetAudioFile = viewModel::resetCustomAudio,
           onImportVoicePack = onLaunchZipPicker,
           onOpenFormatGuide = { viewModel.setShowFormatGuide(true) },
-          onSelectPack = viewModel::selectVoicePack,
+          onSetPackEnabled = viewModel::setVoicePackEnabled,
           onTogglePackExpanded = viewModel::togglePackExpanded,
           onPreviewPackStep = viewModel::previewVoicePackStep,
           onSelectSoloTake = viewModel::selectSoloTake,

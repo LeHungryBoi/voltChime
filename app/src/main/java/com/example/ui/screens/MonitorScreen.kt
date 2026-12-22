@@ -190,9 +190,14 @@ private fun BatteryLcdPanel(state: VoltChimeUiState) {
         if (state.settings.ttsLanguage == TtsLanguage.JA) stringResource(R.string.mode_tts_short_ja)
         else stringResource(R.string.mode_tts_short_en)
       OutputMode.AUDIO_FILE -> stringResource(R.string.mode_audio_file_short)
-      OutputMode.VOICE_PACK ->
-        state.activeVoicePack?.let { stringResource(R.string.mode_pack_short, it.name) }
-          ?: stringResource(R.string.mode_pack_none_short)
+      OutputMode.VOICE_PACK -> {
+        val packs = state.enabledVoicePacks
+        when {
+          packs.isEmpty() -> stringResource(R.string.mode_pack_none_short)
+          packs.size == 1 -> stringResource(R.string.mode_pack_short, packs.first().name)
+          else -> stringResource(R.string.mode_pack_multi_short, packs.size)
+        }
+      }
     }
 
   TactilePanel(contentPadding = PaddingValues(14.dp)) {

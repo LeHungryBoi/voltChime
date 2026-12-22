@@ -56,6 +56,7 @@
     <string name="mode_audio_file_short">提示音 / 檔案</string>
     <string name="mode_pack_none_short">未選語音包 (TTS)</string>
     <string name="mode_pack_short">語音包 · %1$s</string>
+    <string name="mode_pack_multi_short">%1$d 個語音包</string>
 
     <!-- Voices Screen -->
     <string name="voices_mode_title">語音輸出方式</string>
@@ -81,14 +82,15 @@
     <string name="voices_file_reset">還原內建提示音</string>
 
     <string name="voices_pack_title">語音包</string>
-    <string name="voices_pack_desc">可直接使用內建離線語音包，或匯入包含 manifest.json 與整點音訊（10.mp3–100.mp3）的 .zip 壓縮檔。缺少的電量會自動回退至系統 TTS。</string>
+    <string name="voices_pack_desc">可同時啟用多個內建或匯入的離線語音包；每次播報會從已啟用語音包中隨機選擇一個。若均缺少該檔位音訊，則回退至系統 TTS。</string>
+    <string name="voices_pack_enabled_count">已啟用 %1$d / %2$d 個語音包</string>
     <string name="voices_pack_import">匯入 .ZIP 語音包</string>
     <string name="voices_pack_importing">匯入中…</string>
     <string name="voices_pack_guide">格式說明</string>
     <string name="voices_pack_empty_title">尚未匯入語音包</string>
     <string name="voices_pack_empty_desc">點擊「匯入 .ZIP 語音包」載入自訂語音，或開啟「格式說明」匯出範例範本。</string>
     <string name="voices_pack_builtin_badge">內建</string>
-    <string name="voices_pack_select_cd">使用 %1$s 語音包</string>
+    <string name="voices_pack_select_cd">啟用或停用 %1$s 語音包</string>
     <string name="voices_pack_charging_short">充電</string>
     <string name="voices_pack_charging_cd">含 %1$d 個充電專用音訊</string>
     <string name="voices_pack_missing_cd">缺少 %1$d 個音訊，將回退至系統 TTS</string>
