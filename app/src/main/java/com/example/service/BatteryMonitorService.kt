@@ -77,12 +77,14 @@ class BatteryMonitorService : Service() {
           lastAnnouncedLevel = decision.step
           lastAnnouncedAtMs = nowMs
           container.batteryStateBus.setLastAnnouncedLevel(decision.step)
-          container.announcementCoordinator.announce(
-            level = decision.step,
-            isCharging = reading.isCharging,
-            settings = settings,
-            isPreview = false,
-          )
+          if (!settings.paused) {
+            container.announcementCoordinator.announce(
+              level = decision.step,
+              isCharging = reading.isCharging,
+              settings = settings,
+              isPreview = false,
+            )
+          }
         }
 
         if (levelChanged) {
@@ -107,6 +109,9 @@ class BatteryMonitorService : Service() {
     serviceScope.launch {
       container.settingsRepository.settings.collectLatest { settings ->
         currentSettings = settings
+        if (settings.paused) {
+          container.announcementCoordinator.stopCurrentPlayback()
+        }
         container.announcementCoordinator.warmUpAndCheck(settings.ttsLanguage)
         val level = previousLevel ?: container.batteryStateBus.snapshot.value.level ?: 0
         updateNotification(level, settings)
@@ -202,19 +207,27 @@ class BatteryMonitorService : Service() {
       }
 
     val body =
-      when {
-        settings.announceDischarging && settings.announceCharging ->
-          localized.getString(R.string.notif_text_both, modeLabel)
-        settings.announceDischarging ->
-          localized.getString(R.string.notif_text_discharge_only, modeLabel)
-        settings.announceCharging ->
-          localized.getString(R.string.notif_text_charge_only, modeLabel)
-        else -> localized.getString(R.string.notif_text_none, modeLabel)
+      if (settings.paused) {
+        localized.getString(R.string.notif_text_paused)
+      } else {
+        when {
+          settings.announceDischarging && settings.announceCharging ->
+            localized.getString(R.string.notif_text_both, modeLabel)
+          settings.announceDischarging ->
+            localized.getString(R.string.notif_text_discharge_only, modeLabel)
+          settings.announceCharging ->
+            localized.getString(R.string.notif_text_charge_only, modeLabel)
+          else -> localized.getString(R.string.notif_text_none, modeLabel)
+        }
       }
+
+    val title =
+      if (settings.paused) localized.getString(R.string.notif_title_paused, level)
+      else localized.getString(R.string.notif_title, level)
 
     return NotificationCompat.Builder(this, CHANNEL_ID)
       .setSmallIcon(R.drawable.ic_stat_voltchime)
-      .setContentTitle(localized.getString(R.string.notif_title, level))
+      .setContentTitle(title)
       .setContentText(body)
       .setOngoing(true)
       .setSilent(true)

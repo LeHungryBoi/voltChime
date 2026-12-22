@@ -197,6 +197,7 @@ enum class TtsAvailability {
 
 data class AppSettings(
   val monitoringEnabled: Boolean = false,
+  val paused: Boolean = false,
   val announceDischarging: Boolean = true,
   val announceCharging: Boolean = true,
   val outputMode: OutputMode = OutputMode.VOICE_PACK,

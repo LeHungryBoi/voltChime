@@ -85,8 +85,30 @@ private val TAB_SPECS =
  * printed label — not a tappable badge.
  */
 @Composable
-fun TactileHeaderBar(serviceRunning: Boolean, modifier: Modifier = Modifier) {
+fun TactileHeaderBar(
+  serviceRunning: Boolean,
+  isPaused: Boolean = false,
+  modifier: Modifier = Modifier,
+) {
   val t = VoltChimeTheme.tactile
+  val statusColor =
+    when {
+      isPaused -> t.ledAmber
+      serviceRunning -> t.ledEmerald
+      else -> t.ledOff
+    }
+  val statusGlow =
+    when {
+      isPaused -> t.ledAmberGlow
+      serviceRunning -> t.ledEmeraldGlow
+      else -> Color.Transparent
+    }
+  val statusLabelRes =
+    when {
+      isPaused -> R.string.monitor_status_paused
+      serviceRunning -> R.string.monitor_status_active
+      else -> R.string.monitor_status_standby
+    }
   Column(
     modifier =
       modifier
@@ -121,19 +143,15 @@ fun TactileHeaderBar(serviceRunning: Boolean, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
       ) {
         LedIndicator(
-          color = if (serviceRunning) t.ledEmerald else t.ledOff,
-          glowColor = if (serviceRunning) t.ledEmeraldGlow else Color.Transparent,
+          color = statusColor,
+          glowColor = statusGlow,
           size = 12.dp,
         )
         Spacer(modifier = Modifier.width(7.dp))
         Text(
-          text =
-            stringResource(
-              if (serviceRunning) R.string.monitor_status_active
-              else R.string.monitor_status_standby
-            ),
+          text = stringResource(statusLabelRes),
           style = MaterialTheme.typography.labelSmall,
-          color = if (serviceRunning) t.inkPrimary else t.inkMuted,
+          color = if (serviceRunning || isPaused) t.inkPrimary else t.inkMuted,
           maxLines = 1,
         )
       }

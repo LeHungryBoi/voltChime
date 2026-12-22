@@ -70,6 +70,7 @@ fun MonitorScreen(
   onToggleCharging: (Boolean) -> Unit,
   onPreviewStep: (Int) -> Unit,
   onClearLog: () -> Unit,
+  onTogglePaused: (Boolean) -> Unit,
   onOpenXiaomiGuide: () -> Unit,
   onDismissXiaomiBanner: () -> Unit,
   modifier: Modifier = Modifier,
@@ -106,6 +107,7 @@ fun MonitorScreen(
         onToggleMonitoring = onToggleMonitoring,
         onToggleDischarging = onToggleDischarging,
         onToggleCharging = onToggleCharging,
+        onTogglePaused = onTogglePaused,
         onPreviewStep = onPreviewStep,
       )
     }
@@ -414,6 +416,7 @@ private fun MonitorControlsPanel(
   onToggleMonitoring: (Boolean) -> Unit,
   onToggleDischarging: (Boolean) -> Unit,
   onToggleCharging: (Boolean) -> Unit,
+  onTogglePaused: (Boolean) -> Unit,
   onPreviewStep: (Int) -> Unit,
 ) {
   val t = VoltChimeTheme.tactile
@@ -437,6 +440,21 @@ private fun MonitorControlsPanel(
           onCheckedChange = onToggleMonitoring,
           activeLedColor = t.ledEmerald,
           modifier = Modifier.testTag("switch_master_monitor"),
+        )
+      },
+    )
+
+    TactileDivider(modifier = Modifier.padding(vertical = 10.dp))
+
+    TactileSettingRow(
+      title = stringResource(R.string.monitor_pause_title),
+      description = stringResource(R.string.monitor_pause_desc),
+      trailing = {
+        TactileSwitch(
+          checked = settings.paused,
+          onCheckedChange = onTogglePaused,
+          activeLedColor = t.ledAmber,
+          modifier = Modifier.testTag("switch_pause_voltchime"),
         )
       },
     )
@@ -513,6 +531,17 @@ private fun MonitorControlsPanel(
             modifier = Modifier.fillMaxWidth().testTag("restart_monitor_button"),
           )
         }
+      }
+    }
+
+    if (settings.paused) {
+      Spacer(modifier = Modifier.height(10.dp))
+      TactileWell(softFill = true, cornerRadius = 8.dp, contentPadding = PaddingValues(10.dp)) {
+        Text(
+          text = stringResource(R.string.monitor_paused_note),
+          style = MaterialTheme.typography.bodySmall,
+          color = t.warningInk,
+        )
       }
     }
 
