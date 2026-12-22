@@ -10,6 +10,7 @@
     <!-- Monitor Screen -->
     <string name="monitor_status_active">執行中</string>
     <string name="monitor_status_standby">待機</string>
+    <string name="monitor_status_paused">已暫停</string>
     <string name="monitor_battery_charging">充電中</string>
     <string name="monitor_battery_discharging">放電中</string>
     <string name="monitor_battery_full">已充滿</string>
@@ -22,6 +23,9 @@
     <string name="monitor_controls_title">監控開關</string>
     <string name="monitor_master_title">被動電量監控</string>
     <string name="monitor_master_desc">保留一則靜默狀態通知，即時監聽電量變化（不輪詢）</string>
+    <string name="monitor_pause_title">暫停 VoltChime</string>
+    <string name="monitor_pause_desc">暫停期間不進行自動播報，恢復後繼續；快速設定磚與本開關同步</string>
+    <string name="monitor_paused_note">已暫停 — 自動電量播報已靜音，手動試聽仍會播放。</string>
     <string name="monitor_discharge_title">放電時播報</string>
     <string name="monitor_discharge_desc">電量降至 90%、80%、… 10% 時觸發</string>
     <string name="monitor_charge_title">充電時播報</string>
@@ -184,11 +188,18 @@
     <string name="notif_channel_name">電量監控服務</string>
     <string name="notif_channel_desc">被動監聽 10% 電量變化時顯示的靜默常駐通知。</string>
     <string name="notif_title">VoltChime 監控中 · %1$d%%</string>
+    <string name="notif_title_paused">VoltChime 已暫停 · %1$d%%</string>
+    <string name="notif_text_paused">自動播報已暫停</string>
     <string name="notif_text_discharge_only">放電 10%% 整點 · %1$s</string>
     <string name="notif_text_charge_only">充電 10%% 整點 · %1$s</string>
     <string name="notif_text_both">充放電皆播報 · %1$s</string>
     <string name="notif_text_none">充放電播報皆已暫停 · %1$s</string>
     <string name="notif_action_stop">停止</string>
+
+    <!-- Quick Settings Tile -->
+    <string name="tile_label">VoltChime</string>
+    <string name="tile_subtitle_paused">已暫停</string>
+    <string name="tile_subtitle_active">執行中</string>
 
     <!-- Feedback Messages -->
     <string name="msg_monitor_started">已開啟電量監控。</string>

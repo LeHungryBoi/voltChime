@@ -39,6 +39,7 @@ import com.example.platform.SettingsLaunchResult
 import com.example.platform.SystemSettingsTarget
 import com.example.platform.XiaomiCompatHelper
 import com.example.service.BatteryMonitorService
+import com.example.service.VoltChimeTileService
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -300,6 +301,16 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
         container.settingsRepository.setMonitoringEnabled(false)
         _events.tryEmit(VoltChimeUiEvent.ShowMessage(R.string.msg_monitor_start_failed))
       }
+    }
+  }
+
+  fun setPaused(paused: Boolean) {
+    if (paused) {
+      container.announcementCoordinator.stopCurrentPlayback()
+    }
+    viewModelScope.launch {
+      container.settingsRepository.setPaused(paused)
+      VoltChimeTileService.requestTileRefresh(app)
     }
   }
 

@@ -51,6 +51,23 @@
                 android:value="Passive listener for dynamically registered ACTION_BATTERY_CHANGED broadcasts to announce 10 percent battery increments via TTS or user-selected audio." />
         </service>
 
+        <service
+            android:name=".service.VoltChimeTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_voltchime"
+            android:label="@string/tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
         <receiver
             android:name=".service.BootCompletedReceiver"
             android:enabled="true"

@@ -34,6 +34,7 @@ class SettingsRepository(private val appContext: Context) {
 
   private object Keys {
     val MONITORING_ENABLED = booleanPreferencesKey("monitoring_enabled")
+    val PAUSED = booleanPreferencesKey("paused")
     val ANNOUNCE_DISCHARGING = booleanPreferencesKey("announce_discharging")
     val ANNOUNCE_CHARGING = booleanPreferencesKey("announce_charging")
     val OUTPUT_MODE = stringPreferencesKey("output_mode")
@@ -60,6 +61,7 @@ class SettingsRepository(private val appContext: Context) {
       .map { prefs ->
         AppSettings(
           monitoringEnabled = prefs[Keys.MONITORING_ENABLED] ?: false,
+          paused = prefs[Keys.PAUSED] ?: false,
           announceDischarging = prefs[Keys.ANNOUNCE_DISCHARGING] ?: true,
           announceCharging = prefs[Keys.ANNOUNCE_CHARGING] ?: true,
           outputMode = prefs[Keys.OUTPUT_MODE]?.let(OutputMode::fromKey) ?: OutputMode.VOICE_PACK,
@@ -83,6 +85,15 @@ class SettingsRepository(private val appContext: Context) {
 
   suspend fun setMonitoringEnabled(enabled: Boolean) {
     appContext.voltChimeDataStore.edit { it[Keys.MONITORING_ENABLED] = enabled }
+  }
+
+  /**
+   * Pauses/resumes automatic announcements. The Quick Settings tile reads and writes the
+   * mirrored SharedPreferences cache synchronously, so keep both stores in sync here.
+   */
+  suspend fun setPaused(paused: Boolean) {
+    writeCachedPaused(appContext, paused)
+    appContext.voltChimeDataStore.edit { it[Keys.PAUSED] = paused }
   }
 
   suspend fun setAnnounceDischarging(enabled: Boolean) {
@@ -222,6 +233,8 @@ class SettingsRepository(private val appContext: Context) {
   companion object {
     private const val LOCALE_PREFS = "voltchime_locale_cache"
     private const val LOCALE_KEY = "tag"
+    private const val TILE_PREFS = "voltchime_tile_cache"
+    private const val PAUSED_KEY = "paused"
     private const val DISABLED_TAKES_PREFIX = "disabled_takes_"
     private const val LEVEL_TAKE_SEPARATOR = ":"
     private val ALL_TAKE_LEVELS = listOf(0) + STANDARD_BATTERY_STEPS
@@ -282,6 +295,17 @@ class SettingsRepository(private val appContext: Context) {
         .getSharedPreferences(LOCALE_PREFS, Context.MODE_PRIVATE)
         .edit()
         .putString(LOCALE_KEY, tag)
+        .apply()
+    }
+
+    fun readCachedPaused(context: Context): Boolean =
+      context.getSharedPreferences(TILE_PREFS, Context.MODE_PRIVATE).getBoolean(PAUSED_KEY, false)
+
+    fun writeCachedPaused(context: Context, paused: Boolean) {
+      context
+        .getSharedPreferences(TILE_PREFS, Context.MODE_PRIVATE)
+        .edit()
+        .putBoolean(PAUSED_KEY, paused)
         .apply()
     }
   }

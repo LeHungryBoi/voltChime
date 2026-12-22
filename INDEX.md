@@ -47,7 +47,7 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `voice-material/Regal Monarch voice/` — Regal Monarch voice pack assets: `README.md` (Google AI Studio `gemini-3.8-flash-tts` "The Regal Monarch" source, description, character notes, free-trial page URLs, MiMo Studio style prompts V1 = Lively / V2 = Flat, both line wordings, raw-render table, splitting/regeneration steps), `voice samples/` (`the-regal-monarch_original_voiceSample.m4a` + `the-regal-monarch_xiaomi_transcoded_sample.mp3`), `English line/pocket_v1/` (Pocket TTS clone, bundled as `regal_monarch_en`), `English line/mimo_v1_with_at/`, `mimo_v1_without_at/`, `mimo_v2_with_at/`, `mimo_v2_without_at/` (MiMo Studio renders, each `en_0.mp3`–`en_100.mp3` + `variant.json`, bundled as takes `v1_at`, `v1_no_at`, `v2_at`, `v2_no_at` in the multi-take pack `regal_monarch_en_takes`), and `English line/_renders/` (raw MiMo downloads with the spoken AI watermark).
 
 ## Android Entry & Dependency Container
-- `app/src/main/AndroidManifest.xml` — Permissions (`FOREGROUND_SERVICE*`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), TTS/Xiaomi `<queries>`, `localeConfig`, `VoltChimeApp`, `MainActivity`, `BatteryMonitorService` (`specialUse`), and `BootCompletedReceiver`.
+- `app/src/main/AndroidManifest.xml` — Permissions (`FOREGROUND_SERVICE*`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), TTS/Xiaomi `<queries>`, `localeConfig`, `VoltChimeApp`, `MainActivity`, `BatteryMonitorService` (`specialUse`), `VoltChimeTileService` (Quick Settings tile, paused toggle), and `BootCompletedReceiver`.
 - `app/src/main/java/com/example/VoltChimeApp.kt` — `Application` subclass initializing `AppContainer`, notification channel, and initial battery snapshot.
 - `app/src/main/java/com/example/AppContainer.kt` — Manual singleton container for repositories, state bus, and `AnnouncementCoordinator`.
 - `app/src/main/java/com/example/MainActivity.kt` — Single-activity entry point handling edge-to-edge bars, locale wrapping, SAF file/ZIP pickers, notification permission launcher, and `ON_RESUME` status refresh.
@@ -58,7 +58,7 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `app/src/main/java/com/example/domain/BatteryStateBus.kt` — In-memory `StateFlow` bus sharing live battery status and the capped recent-activity log between service and UI.
 
 ## Data Layer (Local Storage)
-- `app/src/main/java/com/example/data/SettingsRepository.kt` — Jetpack DataStore Preferences wrapper for `AppSettings` (defaulting to `VOICE_PACK` + `default_en`, plus per-pack per-level disabled take tokens under `disabled_takes_<packId>`) plus lightweight locale-tag cache for API 24–32 startup.
+- `app/src/main/java/com/example/data/SettingsRepository.kt` — Jetpack DataStore Preferences wrapper for `AppSettings` (including the `paused` flag, `VOICE_PACK` + `default_en`, and per-pack per-level disabled take tokens under `disabled_takes_<packId>`) plus lightweight locale-tag and Quick Settings tile pause caches for API 24–32/instant tile reads.
 - `app/src/main/java/com/example/data/CustomAudioStore.kt` — Copies and resets the user's single default audio file in private storage.
 - `app/src/main/java/com/example/data/VoicePackRepository.kt` — Loads bundled read-only built-in packs from `assets/voice_packs/` (11 packs: OBY Japanese, Toby Japanese and Regal Monarch MiMo are multi-take), parses regular and multi-take (`type: "multi_take"`, `takes[{id,label,sub,dir}]`) manifests for built-in assets and imported ZIPs, safely imports `.zip` voice packs (Zip Slip protection, 50 MB / 400-entry caps, extension allow-list), protects built-in IDs from overwrite/deletion, and exports starter templates.
 
@@ -71,6 +71,7 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 ## Background Services
 - `app/src/main/java/com/example/service/BatteryMonitorService.kt` — `START_STICKY` foreground service (`specialUse`) listening passively to `ACTION_BATTERY_CHANGED` with a silent persistent status notification and Stop action.
 - `app/src/main/java/com/example/service/BootCompletedReceiver.kt` — Resumes `BatteryMonitorService` after reboot or update when both monitoring and auto-start are enabled.
+- `app/src/main/java/com/example/service/VoltChimeTileService.kt` — Quick Settings tile (`QS_TILE`, active = paused) that toggles the persisted `paused` flag through a synchronous cache mirror and renders the paused/active subtitle and icon.
 
 ## ViewModel Layer
 - `app/src/main/java/com/example/viewmodel/VoltChimeViewModel.kt` — Exposes `VoltChimeUiState` (`StateFlow`, including live voice playback and per-pack solo/last-played take state) and `VoltChimeUiEvent` (`SharedFlow`), executes all user actions, and restarts the monitor service on app launch/resume if monitoring is still enabled but the service died.

@@ -70,7 +70,10 @@ fun VoltChimeRoot(
             onSelectTab = viewModel::selectTab,
           )
           Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
-            TactileHeaderBar(serviceRunning = state.battery.serviceRunning)
+            TactileHeaderBar(
+              serviceRunning = state.battery.serviceRunning,
+              isPaused = state.settings.paused,
+            )
             Box(
               modifier = Modifier.weight(1f).fillMaxWidth().navigationBarsPadding(),
               contentAlignment = Alignment.TopCenter,
@@ -87,7 +90,10 @@ fun VoltChimeRoot(
         }
       } else {
         Column(modifier = Modifier.fillMaxSize()) {
-          TactileHeaderBar(serviceRunning = state.battery.serviceRunning)
+          TactileHeaderBar(
+            serviceRunning = state.battery.serviceRunning,
+            isPaused = state.settings.paused,
+          )
           Box(
             modifier = Modifier.weight(1f).fillMaxWidth(),
             contentAlignment = Alignment.TopCenter,
@@ -177,6 +183,7 @@ private fun TabContent(
           onToggleCharging = viewModel::setAnnounceCharging,
           onPreviewStep = { step -> viewModel.previewAnnouncement(step) },
           onClearLog = viewModel::clearRecentEvents,
+          onTogglePaused = viewModel::setPaused,
           onOpenXiaomiGuide = { viewModel.selectTab(AppTab.SETTINGS) },
           onDismissXiaomiBanner = viewModel::dismissXiaomiBanner,
         )
