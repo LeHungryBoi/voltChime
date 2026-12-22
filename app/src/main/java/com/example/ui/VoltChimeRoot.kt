@@ -183,7 +183,6 @@ private fun TabContent(
           onToggleCharging = viewModel::setAnnounceCharging,
           onSelectInterval = viewModel::setAnnouncementInterval,
           onPreviewStep = { step -> viewModel.previewAnnouncement(step) },
-          onClearLog = viewModel::clearRecentEvents,
           onTogglePaused = viewModel::setPaused,
           onOpenXiaomiGuide = { viewModel.selectTab(AppTab.SETTINGS) },
           onDismissXiaomiBanner = viewModel::dismissXiaomiBanner,

@@ -17,7 +17,6 @@ import androidx.lifecycle.viewModelScope
 import com.example.R
 import com.example.VoltChimeApp
 import com.example.domain.ActiveVoicePlayback
-import com.example.domain.AnnouncementEvent
 import com.example.domain.AnnouncementInterval
 import com.example.domain.AppLanguage
 import com.example.domain.AppSettings
@@ -59,7 +58,6 @@ data class VoltChimeUiState(
   val selectedTab: AppTab = AppTab.MONITOR,
   val settings: AppSettings = AppSettings(),
   val battery: BatterySnapshot = BatterySnapshot(),
-  val recentEvents: List<AnnouncementEvent> = emptyList(),
   val voicePacks: List<VoicePack> = emptyList(),
   val ttsAvailability: TtsAvailability = TtsAvailability.CHECKING,
   val isImportingPack: Boolean = false,
@@ -153,11 +151,10 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
     combine(
         container.settingsRepository.settings,
         container.batteryStateBus.snapshot,
-        container.batteryStateBus.recentEvents,
         container.voicePackRepository.packs,
         container.announcementCoordinator.ttsAvailability,
-      ) { settings, battery, log, packs, ttsAvail ->
-        CoreTuple(settings, battery, log, packs, ttsAvail)
+      ) { settings, battery, packs, ttsAvail ->
+        CoreTuple(settings, battery, packs, ttsAvail)
       }
       .combine(ephemeralUi) { core, eph -> core to eph }
       .combine(dialogUi) { (core, eph), overlay -> Triple(core, eph, overlay) }
@@ -166,7 +163,6 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
           selectedTab = eph.tab,
           settings = core.settings,
           battery = core.battery,
-          recentEvents = core.log,
           voicePacks = core.packs,
           ttsAvailability = core.ttsAvail,
           isImportingPack = eph.importing,
@@ -440,10 +436,6 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
     }
   }
 
-  fun clearRecentEvents() {
-    container.batteryStateBus.clearEvents()
-  }
-
   fun dismissXiaomiBanner() {
     viewModelScope.launch { container.settingsRepository.dismissXiaomiBanner() }
   }
@@ -714,7 +706,6 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
   private data class CoreTuple(
     val settings: AppSettings,
     val battery: BatterySnapshot,
-    val log: List<AnnouncementEvent>,
     val packs: List<VoicePack>,
     val ttsAvail: TtsAvailability,
   )
