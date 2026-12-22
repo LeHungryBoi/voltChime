@@ -42,7 +42,8 @@ class SettingsRepository(private val appContext: Context) {
     val TTS_SPEECH_RATE = floatPreferencesKey("tts_speech_rate")
     val TTS_PITCH = floatPreferencesKey("tts_pitch")
     val CUSTOM_AUDIO_LABEL = stringPreferencesKey("custom_audio_label")
-    val ACTIVE_VOICE_PACK_ID = stringPreferencesKey("active_voice_pack_id")
+    val ENABLED_VOICE_PACK_IDS = stringSetPreferencesKey("enabled_voice_pack_ids")
+    val LEGACY_ACTIVE_VOICE_PACK_ID = stringPreferencesKey("active_voice_pack_id")
     val APP_LANGUAGE = stringPreferencesKey("app_language")
     val THEME_MODE = stringPreferencesKey("theme_mode")
     val MUTE_IN_SILENT_OR_DND = booleanPreferencesKey("mute_in_silent_or_dnd")
@@ -69,8 +70,7 @@ class SettingsRepository(private val appContext: Context) {
           ttsSpeechRate = (prefs[Keys.TTS_SPEECH_RATE] ?: 1.0f).coerceIn(0.5f, 1.8f),
           ttsPitch = (prefs[Keys.TTS_PITCH] ?: 1.0f).coerceIn(0.6f, 1.5f),
           customAudioLabel = prefs[Keys.CUSTOM_AUDIO_LABEL],
-          activeVoicePackId =
-            migrateVoicePackId(prefs[Keys.ACTIVE_VOICE_PACK_ID] ?: DEFAULT_BUILTIN_PACK_ID),
+          enabledVoicePackIds = readEnabledVoicePackIds(prefs),
           appLanguage = AppLanguage.fromTag(prefs[Keys.APP_LANGUAGE] ?: readCachedLocaleTag(appContext)),
           themeMode = ThemeMode.fromKey(prefs[Keys.THEME_MODE]),
           muteInSilentOrDnd = prefs[Keys.MUTE_IN_SILENT_OR_DND] ?: false,
@@ -127,10 +127,18 @@ class SettingsRepository(private val appContext: Context) {
     }
   }
 
-  suspend fun setActiveVoicePackId(packId: String?) {
+  /**
+   * Enables or disables one voice pack for random selection. Multiple packs may be enabled at
+   * once; an empty set is valid and makes Voice Pack mode fall back to System TTS.
+   */
+  suspend fun setVoicePackEnabled(packId: String, enabled: Boolean) {
+    if (packId.isBlank()) return
+    val normalized = migrateVoicePackId(packId)
     appContext.voltChimeDataStore.edit { prefs ->
-      if (packId.isNullOrBlank()) prefs.remove(Keys.ACTIVE_VOICE_PACK_ID)
-      else prefs[Keys.ACTIVE_VOICE_PACK_ID] = packId
+      val enabledIds = readEnabledVoicePackIds(prefs).toMutableSet()
+      if (enabled) enabledIds.add(normalized) else enabledIds.remove(normalized)
+      prefs[Keys.ENABLED_VOICE_PACK_IDS] = enabledIds
+      prefs.remove(Keys.LEGACY_ACTIVE_VOICE_PACK_ID)
     }
   }
 
@@ -251,6 +259,18 @@ class SettingsRepository(private val appContext: Context) {
 
     private fun migrateVoicePackId(packId: String): String =
       LEGACY_PACK_ID_MIGRATIONS[packId] ?: packId
+
+    /**
+     * Reads enabled pack ids from the multi-select set, migrating the old single
+     * `active_voice_pack_id` preference (or the built-in default) on first launch.
+     */
+    private fun readEnabledVoicePackIds(prefs: Preferences): Set<String> {
+      prefs[Keys.ENABLED_VOICE_PACK_IDS]?.let { stored ->
+        return stored.map { migrateVoicePackId(it) }.filter { it.isNotBlank() }.toSet()
+      }
+      val legacyId = prefs[Keys.LEGACY_ACTIVE_VOICE_PACK_ID] ?: DEFAULT_BUILTIN_PACK_ID
+      return setOf(migrateVoicePackId(legacyId))
+    }
 
     private fun parseDisabledVoiceTakes(prefs: Preferences): Map<String, Map<Int, Set<String>>> =
       prefs.asMap().entries

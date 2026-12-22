@@ -64,13 +64,13 @@ import java.util.Locale
 @Composable
 internal fun VoicePackCard(
   pack: VoicePack,
-  isActive: Boolean,
+  isEnabled: Boolean,
   isExpanded: Boolean,
   disabledTakesByLevel: Map<Int, Set<String>>,
   soloTakeId: String?,
   lastPlayedTakeId: String?,
   activePlayback: ActiveVoicePlayback?,
-  onSelect: () -> Unit,
+  onSetEnabled: (Boolean) -> Unit,
   onToggleExpand: () -> Unit,
   onPreviewStep: (Int) -> Unit,
   onSelectSoloTake: (String) -> Unit,
@@ -87,10 +87,10 @@ internal fun VoicePackCard(
       authorText,
       TactileFormatters.formatBytes(pack.sizeBytes),
     )
-  val selectDescription = stringResource(R.string.voices_pack_select_cd, pack.name)
+  val enableDescription = stringResource(R.string.voices_pack_select_cd, pack.name)
 
   TactilePanel(
-    borderColor = if (isActive) t.primaryBorder else t.panelBorder,
+    borderColor = if (isEnabled) t.primaryBorder else t.panelBorder,
     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
     modifier = Modifier.testTag("voice_pack_card_${pack.id}"),
   ) {
@@ -111,18 +111,18 @@ internal fun VoicePackCard(
       Spacer(modifier = Modifier.width(6.dp))
       // Mixer-style channel switch at the top-right corner, under the right thumb.
       LedIndicator(
-        color = if (isActive) t.ledOrange else t.ledOff,
-        glowColor = if (isActive) t.ledOrangeGlow else Color.Transparent,
+        color = if (isEnabled) t.ledOrange else t.ledOff,
+        glowColor = if (isEnabled) t.ledOrangeGlow else Color.Transparent,
         size = 12.dp,
       )
       Spacer(modifier = Modifier.width(4.dp))
       TactileSwitch(
-        checked = isActive,
-        onCheckedChange = { checked -> if (checked) onSelect() },
+        checked = isEnabled,
+        onCheckedChange = onSetEnabled,
         activeLedColor = t.ledOrange,
         modifier =
           Modifier.testTag("select_pack_${pack.id}")
-            .semantics { contentDescription = selectDescription },
+            .semantics { contentDescription = enableDescription },
       )
     }
     Spacer(modifier = Modifier.height(6.dp))

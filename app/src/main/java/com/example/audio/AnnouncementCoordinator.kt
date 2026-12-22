@@ -67,6 +67,7 @@ class AnnouncementCoordinator(
 
   private var lastCheckedLanguage: TtsLanguage = TtsLanguage.EN
   private val lastTakeIdByKey = ConcurrentHashMap<String, String>()
+  private val lastPackIdByKey = ConcurrentHashMap<String, String>()
   private var playbackGeneration = 0L
 
   private val _activeVoicePlayback = MutableStateFlow<ActiveVoicePlayback?>(null)
@@ -185,13 +186,18 @@ class AnnouncementCoordinator(
         started
       }
       OutputMode.VOICE_PACK -> {
-        val packId = overridePackId ?: settings.activeVoicePackId
-        val pack = voicePackRepository.findByIdSync(packId)
-        val resolved = resolvePackClip(pack, level, isCharging, overrideTakeId, settings)
-        if (pack != null && resolved != null) {
+        val resolved =
+          resolveVoicePackAnnouncement(
+            level = level,
+            isCharging = isCharging,
+            settings = settings,
+            overridePackId = overridePackId,
+            overrideTakeId = overrideTakeId,
+          )
+        if (resolved != null) {
           val sourceLabel =
-            resolved.takeLabel?.takeIf { it.isNotBlank() }?.let { "${pack.name} · $it" }
-              ?: pack.name
+            resolved.takeLabel?.takeIf { it.isNotBlank() }?.let { "${resolved.pack.name} · $it" }
+              ?: resolved.pack.name
           batteryStateBus.recordEvent(
             level = level,
             isCharging = isCharging,
@@ -202,20 +208,25 @@ class AnnouncementCoordinator(
           )
           _activeVoicePlayback.value =
             ActiveVoicePlayback(
-              packId = pack.id,
+              packId = resolved.pack.id,
               level = level,
               takeId = resolved.takeId,
               isPreview = isPreview,
             )
-          val started = playVoicePackClip(resolved.path, settings.audioChannel, generation)
+          val started = playVoicePackClip(resolved.clipPath, settings.audioChannel, generation)
           if (!started) {
             _activeVoicePlayback.value = null
             releasePlaybackWakeLock()
           }
           started
         } else {
-          // Confirmed preference: fall back to System TTS when a pack or clip is missing.
-          val label = pack?.name ?: "TTS (${settings.ttsLanguage.name})"
+          // Confirmed preference: fall back to System TTS when every enabled pack/clip is missing.
+          val fallbackPack =
+            overridePackId?.let { voicePackRepository.findByIdSync(it) }
+              ?: settings.enabledVoicePackIds.firstNotNullOfOrNull {
+                voicePackRepository.findByIdSync(it)
+              }
+          val label = fallbackPack?.name ?: "TTS (${settings.ttsLanguage.name})"
           batteryStateBus.recordEvent(
             level = level,
             isCharging = isCharging,
@@ -237,6 +248,62 @@ class AnnouncementCoordinator(
     val takeId: String?,
     val takeLabel: String?,
   )
+
+  private data class ResolvedPackAnnouncement(
+    val pack: VoicePack,
+    val clipPath: String,
+    val takeId: String?,
+    val takeLabel: String?,
+  )
+
+  /**
+   * Resolves the voice pack clip for this announcement. An explicit preview/override pack wins;
+   * otherwise a random enabled pack that can actually play [level] is chosen, avoiding an
+   * immediate repeat of the last pack used for the same direction/level when alternatives exist.
+   */
+  private fun resolveVoicePackAnnouncement(
+    level: Int,
+    isCharging: Boolean,
+    settings: AppSettings,
+    overridePackId: String?,
+    overrideTakeId: String?,
+  ): ResolvedPackAnnouncement? {
+    if (overridePackId != null) {
+      val pack = voicePackRepository.findByIdSync(overridePackId) ?: return null
+      val clip = resolvePackClip(pack, level, isCharging, overrideTakeId, settings) ?: return null
+      return ResolvedPackAnnouncement(pack, clip.path, clip.takeId, clip.takeLabel)
+    }
+    val candidates =
+      settings.enabledVoicePackIds.mapNotNull { packId ->
+        val pack = voicePackRepository.findByIdSync(packId) ?: return@mapNotNull null
+        if (!packCanResolveLevel(pack, level, isCharging, settings)) return@mapNotNull null
+        pack
+      }
+    if (candidates.isEmpty()) return null
+    val key = "${if (isCharging) "c" else "d"}:$level"
+    val lastPackId = lastPackIdByKey[key]
+    val pool = candidates.filter { it.id != lastPackId }.ifEmpty { candidates }
+    val chosen = pool.random()
+    val clip = resolvePackClip(chosen, level, isCharging, null, settings) ?: return null
+    lastPackIdByKey[key] = chosen.id
+    return ResolvedPackAnnouncement(chosen, clip.path, clip.takeId, clip.takeLabel)
+  }
+
+  private fun packCanResolveLevel(
+    pack: VoicePack,
+    level: Int,
+    isCharging: Boolean,
+    settings: AppSettings,
+  ): Boolean {
+    if (!pack.isMultiTake) {
+      val path = pack.resolveClipPath(level, isCharging) ?: return false
+      return isClipAvailable(path)
+    }
+    val disabledTakeIds = settings.disabledTakeIdsFor(pack.id, level)
+    return pack
+      .resolveEnabledTakeClips(level, isCharging, disabledTakeIds)
+      .any { isClipAvailable(it.path) }
+  }
 
   /**
    * Resolves which clip to play for a voice pack. Regular packs use their single clip map;
@@ -279,7 +346,11 @@ class AnnouncementCoordinator(
       OutputMode.AUDIO_FILE ->
         settings.customAudioLabel ?: appContext.getString(R.string.voices_file_builtin)
       OutputMode.VOICE_PACK -> {
-        val pack = voicePackRepository.findByIdSync(overridePackId ?: settings.activeVoicePackId)
+        val pack =
+          overridePackId?.let { voicePackRepository.findByIdSync(it) }
+            ?: settings.enabledVoicePackIds.firstNotNullOfOrNull {
+              voicePackRepository.findByIdSync(it)
+            }
         pack?.name ?: "TTS (${settings.ttsLanguage.name})"
       }
     }

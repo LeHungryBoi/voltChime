@@ -74,8 +74,8 @@ data class VoltChimeUiState(
   val soloTakeByPack: Map<String, String> = emptyMap(),
   val lastPlayedTakeByPack: Map<String, String> = emptyMap(),
 ) {
-  val activeVoicePack: VoicePack?
-    get() = voicePacks.firstOrNull { it.id == settings.activeVoicePackId }
+  val enabledVoicePacks: List<VoicePack>
+    get() = voicePacks.filter { it.id in settings.enabledVoicePackIds }
 
   val editingTakePack: VoicePack?
     get() = editingTakePackId?.let { id -> voicePacks.firstOrNull { it.id == id && it.isMultiTake } }
@@ -482,7 +482,7 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
         when (val result = container.voicePackRepository.importZip(uri)) {
           is VoicePackImportResult.Success -> {
             val pack = result.pack
-            container.settingsRepository.setActiveVoicePackId(pack.id)
+            container.settingsRepository.setVoicePackEnabled(pack.id, true)
             container.settingsRepository.setOutputMode(OutputMode.VOICE_PACK)
             expandedPackId.value = pack.id
             _events.tryEmit(
@@ -505,10 +505,18 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
     }
   }
 
-  fun selectVoicePack(packId: String) {
+  fun setVoicePackEnabled(packId: String, enabled: Boolean) {
+    if (!enabled) {
+      val active = container.announcementCoordinator.activeVoicePlayback.value
+      if (active?.packId == packId) {
+        container.announcementCoordinator.stopCurrentPlayback()
+      }
+    }
     viewModelScope.launch {
-      container.settingsRepository.setActiveVoicePackId(packId)
-      container.settingsRepository.setOutputMode(OutputMode.VOICE_PACK)
+      container.settingsRepository.setVoicePackEnabled(packId, enabled)
+      if (enabled) {
+        container.settingsRepository.setOutputMode(OutputMode.VOICE_PACK)
+      }
     }
   }
 
@@ -543,10 +551,15 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
     pendingDeletePack.value = null
     if (pack.isBuiltIn) return
     viewModelScope.launch {
+      val previousEnabledIds = uiState.value.settings.enabledVoicePackIds
+      val wasEnabled = pack.id in previousEnabledIds
       container.voicePackRepository.deletePack(pack.id)
-      if (uiState.value.settings.activeVoicePackId == pack.id) {
+      container.settingsRepository.setVoicePackEnabled(pack.id, false)
+      if (wasEnabled && previousEnabledIds.size <= 1) {
         val replacement = container.voicePackRepository.packs.value.firstOrNull()?.id
-        container.settingsRepository.setActiveVoicePackId(replacement)
+        if (replacement != null) {
+          container.settingsRepository.setVoicePackEnabled(replacement, true)
+        }
       }
       if (expandedPackId.value == pack.id) expandedPackId.value = null
       if (editingTakePackId.value == pack.id) editingTakePackId.value = null

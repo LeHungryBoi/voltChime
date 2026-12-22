@@ -200,9 +200,15 @@ class BatteryMonitorService : Service() {
           else localized.getString(R.string.mode_tts_short_en)
         OutputMode.AUDIO_FILE -> localized.getString(R.string.mode_audio_file_short)
         OutputMode.VOICE_PACK -> {
-          val pack = container.voicePackRepository.findByIdSync(settings.activeVoicePackId)
-          if (pack != null) localized.getString(R.string.mode_pack_short, pack.name)
-          else localized.getString(R.string.mode_pack_none_short)
+          val packs =
+            settings.enabledVoicePackIds.mapNotNull {
+              container.voicePackRepository.findByIdSync(it)
+            }
+          when (packs.size) {
+            0 -> localized.getString(R.string.mode_pack_none_short)
+            1 -> localized.getString(R.string.mode_pack_short, packs.first().name)
+            else -> localized.getString(R.string.mode_pack_multi_short, packs.size)
+          }
         }
       }
 

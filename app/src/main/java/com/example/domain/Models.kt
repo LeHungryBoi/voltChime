@@ -205,7 +205,7 @@ data class AppSettings(
   val ttsSpeechRate: Float = 1.0f,
   val ttsPitch: Float = 1.0f,
   val customAudioLabel: String? = null,
-  val activeVoicePackId: String? = DEFAULT_BUILTIN_PACK_ID,
+  val enabledVoicePackIds: Set<String> = setOf(DEFAULT_BUILTIN_PACK_ID),
   val appLanguage: AppLanguage = AppLanguage.EN,
   val themeMode: ThemeMode = ThemeMode.SYSTEM,
   val muteInSilentOrDnd: Boolean = false,
@@ -222,6 +222,8 @@ data class AppSettings(
 ) {
   fun disabledTakeIdsFor(packId: String, level: Int): Set<String> =
     disabledVoiceTakes[packId]?.get(level).orEmpty()
+
+  fun isVoicePackEnabled(packId: String): Boolean = packId in enabledVoicePackIds
 }
 
 enum class BatteryOptimizationStatus {

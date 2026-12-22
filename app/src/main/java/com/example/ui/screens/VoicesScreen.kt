@@ -90,7 +90,7 @@ fun VoicesScreen(
   onResetAudioFile: () -> Unit,
   onImportVoicePack: () -> Unit,
   onOpenFormatGuide: () -> Unit,
-  onSelectPack: (String) -> Unit,
+  onSetPackEnabled: (String, Boolean) -> Unit,
   onTogglePackExpanded: (String) -> Unit,
   onPreviewPackStep: (String, Int) -> Unit,
   onSelectSoloTake: (String, String) -> Unit,
@@ -151,6 +151,7 @@ fun VoicesScreen(
             VoicePackHeaderPanel(
               isImporting = state.isImportingPack,
               packCount = state.voicePacks.size,
+              enabledCount = state.enabledVoicePacks.size,
               onImport = onImportVoicePack,
               onOpenGuide = onOpenFormatGuide,
             )
@@ -165,13 +166,13 @@ fun VoicesScreen(
         items(items = state.voicePacks, key = { it.id }) { pack ->
           VoicePackCard(
             pack = pack,
-            isActive = pack.id == state.settings.activeVoicePackId,
+            isEnabled = pack.id in state.settings.enabledVoicePackIds,
             isExpanded = pack.id == state.expandedPackId,
             disabledTakesByLevel = state.settings.disabledVoiceTakes[pack.id].orEmpty(),
             soloTakeId = state.soloTakeByPack[pack.id],
             lastPlayedTakeId = state.lastPlayedTakeByPack[pack.id],
             activePlayback = state.activeVoicePlayback,
-            onSelect = { onSelectPack(pack.id) },
+            onSetEnabled = { enabled -> onSetPackEnabled(pack.id, enabled) },
             onToggleExpand = { onTogglePackExpanded(pack.id) },
             onPreviewStep = { step -> onPreviewPackStep(pack.id, step) },
             onSelectSoloTake = { takeId -> onSelectSoloTake(pack.id, takeId) },
@@ -458,6 +459,7 @@ private fun AudioFileConfigPanel(
 private fun VoicePackHeaderPanel(
   isImporting: Boolean,
   packCount: Int,
+  enabledCount: Int,
   onImport: () -> Unit,
   onOpenGuide: () -> Unit,
 ) {
@@ -473,6 +475,12 @@ private fun VoicePackHeaderPanel(
       text = stringResource(R.string.voices_pack_desc),
       style = MaterialTheme.typography.bodySmall,
       color = t.inkMuted,
+    )
+    Spacer(modifier = Modifier.height(4.dp))
+    Text(
+      text = stringResource(R.string.voices_pack_enabled_count, enabledCount, packCount),
+      style = MaterialTheme.typography.labelSmall,
+      color = if (enabledCount > 0) t.ledOrange else t.inkMuted,
     )
     Spacer(modifier = Modifier.height(12.dp))
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

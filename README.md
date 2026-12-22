@@ -1,6 +1,6 @@
 # VoltChime
 
-VoltChime is a local-only Android battery announcer: a tiny foreground service passively listens for battery percentage changes and announces every full 10% step (90%, 80%, …, 10%, 100%) with a bundled voice pack, System TTS, or a single custom audio file. A Quick Settings tile (and the Monitor tab switch) can pause automatic announcements instantly without turning monitoring off. The UI is styled as a tactile hardware device with light brushed-aluminum and dark anodized-graphite themes and includes Xiaomi/HyperOS setup shortcuts. All data stays on-device.
+VoltChime is a local-only Android battery announcer: a tiny foreground service passively listens for battery percentage changes and announces every full 10% step (90%, 80%, …, 10%, 100%) with a bundled voice pack, System TTS, or a single custom audio file. A Quick Settings tile (and the Monitor tab switch) can pause automatic announcements instantly without turning monitoring off. Multiple voice packs can be enabled at once, with each alert picking a random enabled pack. The UI is styled as a tactile hardware device with light brushed-aluminum and dark anodized-graphite themes and includes Xiaomi/HyperOS setup shortcuts. All data stays on-device.
 
 ## Documentation
 

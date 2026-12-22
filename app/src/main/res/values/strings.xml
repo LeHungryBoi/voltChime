@@ -56,6 +56,7 @@
     <string name="mode_audio_file_short">Chime / File</string>
     <string name="mode_pack_none_short">No Pack (TTS)</string>
     <string name="mode_pack_short">Pack · %1$s</string>
+    <string name="mode_pack_multi_short">%1$d Packs</string>
 
     <!-- Voices Screen -->
     <string name="voices_mode_title">VOICE OUTPUT MODE</string>
@@ -81,14 +82,15 @@
     <string name="voices_file_reset">Reset to Built-in Chime</string>
 
     <string name="voices_pack_title">VOICE PACKS</string>
-    <string name="voices_pack_desc">Use the built-in offline voice pack, or import a .zip folder containing manifest.json and percentage audio files (10.mp3–100.mp3). Missing levels fall back to System TTS.</string>
+    <string name="voices_pack_desc">Enable one or more offline voice packs; each alert picks a random enabled pack. If none has a clip for that level, it falls back to System TTS.</string>
+    <string name="voices_pack_enabled_count">Enabled %1$d of %2$d packs</string>
     <string name="voices_pack_import">Import .ZIP Pack</string>
     <string name="voices_pack_importing">Importing…</string>
     <string name="voices_pack_guide">Format Guide</string>
     <string name="voices_pack_empty_title">No Voice Packs Installed</string>
     <string name="voices_pack_empty_desc">Tap Import .ZIP Pack to load a custom voice preset, or open the Format Guide to export a starter template.</string>
     <string name="voices_pack_builtin_badge">BUILT-IN</string>
-    <string name="voices_pack_select_cd">Use %1$s voice pack</string>
+    <string name="voices_pack_select_cd">Enable or disable %1$s voice pack</string>
     <string name="voices_pack_charging_short">CHG</string>
     <string name="voices_pack_charging_cd">Includes %1$d charging clip(s)</string>
     <string name="voices_pack_missing_cd">Missing %1$d clip(s); falls back to System TTS</string>
