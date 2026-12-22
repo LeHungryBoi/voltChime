@@ -58,6 +58,7 @@ import com.example.ui.components.TactileFormatters
 import com.example.ui.components.TactilePanel
 import com.example.ui.components.TactileSectionHeader
 import com.example.ui.components.TactileSettingRow
+import com.example.ui.components.TactileSegmentedControl
 import com.example.ui.components.TactileSwitch
 import com.example.ui.components.TactileWell
 import com.example.ui.theme.VoltChimeTheme
