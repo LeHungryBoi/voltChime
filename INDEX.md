@@ -54,11 +54,11 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 
 ## Domain Layer (Pure Kotlin Logic)
 - `app/src/main/java/com/example/domain/Models.kt` — Core enums, data classes (including `VoicePack.isBuiltIn`, `VoicePackTake(id, label, sub)`/`VoicePackTakeClip` multi-take fields, `ActiveVoicePlayback`, `AppSettings.disabledVoiceTakes`, and `DEFAULT_BUILTIN_PACK_ID`), and `Int.toEnglishWords()` helper.
-- `app/src/main/java/com/example/domain/BatteryTriggerEvaluator.kt` — Pure 10% boundary-crossing trigger rule (`evaluate` → `TriggerDecision`) with 2-minute same-step cooldown, percentage normalization, and nearest preview step helper.
+- `app/src/main/java/com/example/domain/BatteryTriggerEvaluator.kt` — Pure step boundary-crossing trigger rule (`evaluate` → `TriggerDecision`, configurable `stepPercent` 10 or 20 so Every 20% uses only 20/40/60/80/100) with 2-minute same-step cooldown, percentage normalization, and nearest preview step helper.
 - `app/src/main/java/com/example/domain/BatteryStateBus.kt` — In-memory `StateFlow` bus sharing live battery status and the capped recent-activity log between service and UI.
 
 ## Data Layer (Local Storage)
-- `app/src/main/java/com/example/data/SettingsRepository.kt` — Jetpack DataStore Preferences wrapper for `AppSettings` (including the `paused` flag, multi-select `enabled_voice_pack_ids` with legacy single-pack migration, `VOICE_PACK` + `default_en`, and per-pack per-level disabled take tokens under `disabled_takes_<packId>`) plus lightweight locale-tag and Quick Settings tile pause caches for API 24–32/instant tile reads.
+- `app/src/main/java/com/example/data/SettingsRepository.kt` — Jetpack DataStore Preferences wrapper for `AppSettings` (including the `paused` flag, `announcement_interval` 10/20, multi-select `enabled_voice_pack_ids` with legacy single-pack migration, `VOICE_PACK` + `default_en`, and per-pack per-level disabled take tokens under `disabled_takes_<packId>`) plus lightweight locale-tag and Quick Settings tile pause caches for API 24–32/instant tile reads.
 - `app/src/main/java/com/example/data/CustomAudioStore.kt` — Copies and resets the user's single default audio file in private storage.
 - `app/src/main/java/com/example/data/VoicePackRepository.kt` — Loads bundled read-only built-in packs from `assets/voice_packs/` (11 packs: OBY Japanese, Toby Japanese and Regal Monarch MiMo are multi-take), parses regular and multi-take (`type: "multi_take"`, `takes[{id,label,sub,dir}]`) manifests for built-in assets and imported ZIPs, safely imports `.zip` voice packs (Zip Slip protection, 50 MB / 400-entry caps, extension allow-list), protects built-in IDs from overwrite/deletion, and exports starter templates.
 

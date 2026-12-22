@@ -2,6 +2,20 @@ package com.example.domain
 
 val STANDARD_BATTERY_STEPS: List<Int> = listOf(10, 20, 30, 40, 50, 60, 70, 80, 90, 100)
 
+/** Battery step granularity for automatic trigger checks. Voice packs always keep all 10% clips. */
+enum class AnnouncementInterval(val percent: Int, val storageKey: String) {
+  TEN(10, "10"),
+  TWENTY(20, "20");
+
+  val steps: List<Int>
+    get() = (percent..100 step percent).toList()
+
+  companion object {
+    fun fromKey(key: String?): AnnouncementInterval =
+      entries.firstOrNull { it.storageKey == key } ?: TEN
+  }
+}
+
 enum class OutputMode(val storageKey: String) {
   TTS("tts"),
   AUDIO_FILE("audio_file"),
@@ -198,6 +212,7 @@ enum class TtsAvailability {
 data class AppSettings(
   val monitoringEnabled: Boolean = false,
   val paused: Boolean = false,
+  val announcementInterval: AnnouncementInterval = AnnouncementInterval.TEN,
   val announceDischarging: Boolean = true,
   val announceCharging: Boolean = true,
   val outputMode: OutputMode = OutputMode.VOICE_PACK,

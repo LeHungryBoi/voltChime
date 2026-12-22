@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">VoltChime</string>
-    <string name="app_subtitle">10% BATTERY VOICE MONITOR</string>
+    <string name="app_subtitle">BATTERY VOICE MONITOR</string>
 
     <!-- Navigation -->
     <string name="nav_monitor">Monitor</string>
@@ -27,9 +27,13 @@
     <string name="monitor_pause_desc">Silences automatic announcements until resumed; the Quick Settings tile controls the same switch</string>
     <string name="monitor_paused_note">Paused — automatic battery announcements are suppressed. Previews still play.</string>
     <string name="monitor_discharge_title">Announce While Discharging</string>
-    <string name="monitor_discharge_desc">Fires when dropping onto 90%, 80%, … 10%</string>
+    <string name="monitor_discharge_desc">Fires on each %1$d%% drop</string>
     <string name="monitor_charge_title">Announce While Charging</string>
-    <string name="monitor_charge_desc">Fires when rising onto 10%, 20%, … 100%</string>
+    <string name="monitor_charge_desc">Fires on each %1$d%% rise</string>
+    <string name="monitor_interval_title">Announcement Interval</string>
+    <string name="monitor_interval_desc">At 10, every step triggers; at 20, only 20, 40, 60, 80 and 100 trigger using the existing clips</string>
+    <string name="monitor_interval_10">Every 10%</string>
+    <string name="monitor_interval_20">Every 20%</string>
     <string name="monitor_test_button">Test %1$d%% Now</string>
     <string name="monitor_silent_note">Silent or Do Not Disturb is active — automatic alerts will be muted, previews still play.</string>
     <string name="monitor_service_down_title">Monitor Service Is Not Running</string>
@@ -74,7 +78,7 @@
     <string name="voices_tts_reset">Reset Tone</string>
 
     <string name="voices_file_title">DEFAULT AUDIO FILE</string>
-    <string name="voices_file_desc">Play one custom audio clip at every triggered 10% step, or use the bundled hardware chime.</string>
+    <string name="voices_file_desc">Play one custom audio clip at every triggered step, or use the bundled hardware chime.</string>
     <string name="voices_file_current_label">ACTIVE SOUND</string>
     <string name="voices_file_builtin">Built-in Hardware Chime</string>
     <string name="voices_file_pick">Choose Audio File</string>
@@ -188,13 +192,13 @@
 
     <!-- Foreground Service Notification -->
     <string name="notif_channel_name">Battery Monitor Service</string>
-    <string name="notif_channel_desc">Silent persistent status notification while passively watching for 10% battery steps.</string>
+    <string name="notif_channel_desc">Silent persistent status notification while passively watching for battery steps.</string>
     <string name="notif_title">VoltChime Monitoring · %1$d%%</string>
     <string name="notif_title_paused">VoltChime Paused · %1$d%%</string>
     <string name="notif_text_paused">Automatic announcements are paused</string>
-    <string name="notif_text_discharge_only">Discharging 10%% steps · %1$s</string>
-    <string name="notif_text_charge_only">Charging 10%% steps · %1$s</string>
-    <string name="notif_text_both">Discharging &amp; charging · %1$s</string>
+    <string name="notif_text_discharge_only">Discharging every %1$d%% · %2$s</string>
+    <string name="notif_text_charge_only">Charging every %1$d%% · %2$s</string>
+    <string name="notif_text_both">Discharging &amp; charging every %1$d%% · %2$s</string>
     <string name="notif_text_none">Both directions paused · %1$s</string>
     <string name="notif_action_stop">Stop</string>
 

@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.domain.AnnouncementEvent
+import com.example.domain.AnnouncementInterval
 import com.example.domain.BatteryTriggerEvaluator
 import com.example.domain.OutputMode
 import com.example.domain.STANDARD_BATTERY_STEPS
@@ -68,6 +69,7 @@ fun MonitorScreen(
   onToggleMonitoring: (Boolean) -> Unit,
   onToggleDischarging: (Boolean) -> Unit,
   onToggleCharging: (Boolean) -> Unit,
+  onSelectInterval: (AnnouncementInterval) -> Unit,
   onPreviewStep: (Int) -> Unit,
   onClearLog: () -> Unit,
   onTogglePaused: (Boolean) -> Unit,
@@ -108,6 +110,7 @@ fun MonitorScreen(
         onToggleDischarging = onToggleDischarging,
         onToggleCharging = onToggleCharging,
         onTogglePaused = onTogglePaused,
+        onSelectInterval = onSelectInterval,
         onPreviewStep = onPreviewStep,
       )
     }
@@ -422,6 +425,7 @@ private fun MonitorControlsPanel(
   onToggleDischarging: (Boolean) -> Unit,
   onToggleCharging: (Boolean) -> Unit,
   onTogglePaused: (Boolean) -> Unit,
+  onSelectInterval: (AnnouncementInterval) -> Unit,
   onPreviewStep: (Int) -> Unit,
 ) {
   val t = VoltChimeTheme.tactile
@@ -468,7 +472,11 @@ private fun MonitorControlsPanel(
 
     TactileSettingRow(
       title = stringResource(R.string.monitor_discharge_title),
-      description = stringResource(R.string.monitor_discharge_desc),
+      description =
+        stringResource(
+          R.string.monitor_discharge_desc,
+          settings.announcementInterval.percent,
+        ),
       trailing = {
         TactileSwitch(
           checked = settings.announceDischarging,
@@ -483,7 +491,11 @@ private fun MonitorControlsPanel(
 
     TactileSettingRow(
       title = stringResource(R.string.monitor_charge_title),
-      description = stringResource(R.string.monitor_charge_desc),
+      description =
+        stringResource(
+          R.string.monitor_charge_desc,
+          settings.announcementInterval.percent,
+        ),
       trailing = {
         TactileSwitch(
           checked = settings.announceCharging,
@@ -492,6 +504,31 @@ private fun MonitorControlsPanel(
           modifier = Modifier.testTag("switch_announce_charging"),
         )
       },
+    )
+
+    TactileDivider(modifier = Modifier.padding(vertical = 12.dp))
+
+    Text(
+      text = stringResource(R.string.monitor_interval_title),
+      style = MaterialTheme.typography.titleMedium,
+      color = t.inkPrimary,
+    )
+    Spacer(modifier = Modifier.height(4.dp))
+    Text(
+      text = stringResource(R.string.monitor_interval_desc),
+      style = MaterialTheme.typography.bodySmall,
+      color = t.inkMuted,
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+    TactileSegmentedControl(
+      options =
+        listOf(
+          AnnouncementInterval.TEN to stringResource(R.string.monitor_interval_10),
+          AnnouncementInterval.TWENTY to stringResource(R.string.monitor_interval_20),
+        ),
+      selected = settings.announcementInterval,
+      onSelect = onSelectInterval,
+      modifier = Modifier.testTag("announcement_interval_segmented"),
     )
 
     TactileDivider(modifier = Modifier.padding(vertical = 12.dp))

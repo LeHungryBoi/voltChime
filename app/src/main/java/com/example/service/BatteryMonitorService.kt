@@ -68,6 +68,7 @@ class BatteryMonitorService : Service() {
             lastAnnouncedLevel = lastAnnouncedLevel,
             lastAnnouncedAtMs = lastAnnouncedAtMs,
             nowMs = nowMs,
+            stepPercent = settings.announcementInterval.percent,
           )
 
         val levelChanged = previousLevel != level
@@ -218,11 +219,23 @@ class BatteryMonitorService : Service() {
       } else {
         when {
           settings.announceDischarging && settings.announceCharging ->
-            localized.getString(R.string.notif_text_both, modeLabel)
+            localized.getString(
+              R.string.notif_text_both,
+              settings.announcementInterval.percent,
+              modeLabel,
+            )
           settings.announceDischarging ->
-            localized.getString(R.string.notif_text_discharge_only, modeLabel)
+            localized.getString(
+              R.string.notif_text_discharge_only,
+              settings.announcementInterval.percent,
+              modeLabel,
+            )
           settings.announceCharging ->
-            localized.getString(R.string.notif_text_charge_only, modeLabel)
+            localized.getString(
+              R.string.notif_text_charge_only,
+              settings.announcementInterval.percent,
+              modeLabel,
+            )
           else -> localized.getString(R.string.notif_text_none, modeLabel)
         }
       }
