@@ -57,6 +57,11 @@ fun SettingsScreen(
   onToggleMuteDnd: (Boolean) -> Unit,
   onToggleAutoStart: (Boolean) -> Unit,
   onSelectAudioChannel: (AudioChannel) -> Unit,
+  onToggleSuppressMedia: (Boolean) -> Unit,
+  onToggleSuppressCalls: (Boolean) -> Unit,
+  onToggleSuppressAlarms: (Boolean) -> Unit,
+  onToggleSuppressAssistant: (Boolean) -> Unit,
+  onToggleDelayNotifications: (Boolean) -> Unit,
   onOpenSettings: (SystemSettingsTarget) -> Unit,
   onToggleAutostartConfirmed: (Boolean) -> Unit,
   onToggleRecentsConfirmed: (Boolean) -> Unit,
@@ -164,6 +169,59 @@ fun SettingsScreen(
           selected = settings.audioChannel,
           onSelect = onSelectAudioChannel,
           modifier = Modifier.testTag("audio_channel_segmented"),
+        )
+      }
+    }
+
+    item(key = "audio_guard_panel") {
+      TactilePanel(contentPadding = PaddingValues(16.dp)) {
+        TactileSectionHeader(title = stringResource(R.string.settings_guard_title))
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+          text = stringResource(R.string.settings_guard_desc),
+          style = MaterialTheme.typography.bodySmall,
+          color = t.inkMuted,
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+
+        GuardToggleRow(
+          title = stringResource(R.string.settings_guard_media_title),
+          description = stringResource(R.string.settings_guard_media_desc),
+          checked = settings.suppressDuringMedia,
+          onCheckedChange = onToggleSuppressMedia,
+          testTag = "switch_suppress_media",
+        )
+        TactileDivider(modifier = Modifier.padding(vertical = 10.dp))
+        GuardToggleRow(
+          title = stringResource(R.string.settings_guard_calls_title),
+          description = stringResource(R.string.settings_guard_calls_desc),
+          checked = settings.suppressDuringCalls,
+          onCheckedChange = onToggleSuppressCalls,
+          testTag = "switch_suppress_calls",
+        )
+        TactileDivider(modifier = Modifier.padding(vertical = 10.dp))
+        GuardToggleRow(
+          title = stringResource(R.string.settings_guard_alarms_title),
+          description = stringResource(R.string.settings_guard_alarms_desc),
+          checked = settings.suppressDuringAlarms,
+          onCheckedChange = onToggleSuppressAlarms,
+          testTag = "switch_suppress_alarms",
+        )
+        TactileDivider(modifier = Modifier.padding(vertical = 10.dp))
+        GuardToggleRow(
+          title = stringResource(R.string.settings_guard_assistant_title),
+          description = stringResource(R.string.settings_guard_assistant_desc),
+          checked = settings.suppressDuringAssistant,
+          onCheckedChange = onToggleSuppressAssistant,
+          testTag = "switch_suppress_assistant",
+        )
+        TactileDivider(modifier = Modifier.padding(vertical = 10.dp))
+        GuardToggleRow(
+          title = stringResource(R.string.settings_guard_notif_title),
+          description = stringResource(R.string.settings_guard_notif_desc),
+          checked = settings.delayDuringNotification,
+          onCheckedChange = onToggleDelayNotifications,
+          testTag = "switch_delay_notifications",
         )
       }
     }
@@ -277,6 +335,29 @@ fun SettingsScreen(
       }
     }
   }
+}
+
+@Composable
+private fun GuardToggleRow(
+  title: String,
+  description: String,
+  checked: Boolean,
+  onCheckedChange: (Boolean) -> Unit,
+  testTag: String,
+) {
+  val t = VoltChimeTheme.tactile
+  TactileSettingRow(
+    title = title,
+    description = description,
+    trailing = {
+      TactileSwitch(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        activeLedColor = t.ledAmber,
+        modifier = Modifier.testTag(testTag),
+      )
+    },
+  )
 }
 
 @Composable

@@ -147,6 +147,19 @@
     <string name="settings_channel_media">Media</string>
     <string name="settings_channel_notification">Notification</string>
 
+    <string name="settings_guard_title">AUDIO INTERRUPTION</string>
+    <string name="settings_guard_desc">Before an automatic battery announcement, VoltChime checks what else is playing. Active media, calls, alarms, or assistant speech skip it; notification sounds delay it by 1 second.</string>
+    <string name="settings_guard_media_title">Pause for Media</string>
+    <string name="settings_guard_media_desc">Skip when music, video, games, or other media is playing</string>
+    <string name="settings_guard_calls_title">Pause for Calls</string>
+    <string name="settings_guard_calls_desc">Skip during phone or VoIP calls and ringtones</string>
+    <string name="settings_guard_alarms_title">Pause for Alarms</string>
+    <string name="settings_guard_alarms_desc">Skip while an alarm is sounding</string>
+    <string name="settings_guard_assistant_title">Pause for Voice Assistant</string>
+    <string name="settings_guard_assistant_desc">Skip while a voice assistant is speaking</string>
+    <string name="settings_guard_notif_title">Delay for Notifications</string>
+    <string name="settings_guard_notif_desc">Wait 1 second and re-check when a notification sound is playing</string>
+
     <string name="settings_xiaomi_title">XIAOMI / HYPEROS SETUP</string>
     <string name="settings_xiaomi_detected">DETECTED</string>
     <string name="settings_xiaomi_generic">MIUI / HYPEROS</string>

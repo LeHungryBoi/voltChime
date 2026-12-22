@@ -147,6 +147,19 @@
     <string name="settings_channel_media">媒體</string>
     <string name="settings_channel_notification">通知</string>
 
+    <string name="settings_guard_title">音訊打斷</string>
+    <string name="settings_guard_desc">自動電量播報前會檢查目前是否有其他音訊正在播放。媒體、通話、鬧鐘或語音助理佔用時略過播報；通知提示音佔用時延遲 1 秒後重試。</string>
+    <string name="settings_guard_media_title">媒體播放時暫停</string>
+    <string name="settings_guard_media_desc">正在播放音樂、影片、遊戲或其他媒體時略過播報</string>
+    <string name="settings_guard_calls_title">通話時暫停</string>
+    <string name="settings_guard_calls_desc">正在通話、VoIP 或響鈴時略過播報</string>
+    <string name="settings_guard_alarms_title">鬧鐘響鈴時暫停</string>
+    <string name="settings_guard_alarms_desc">鬧鐘正在響鈴時略過播報</string>
+    <string name="settings_guard_assistant_title">語音助理說話時暫停</string>
+    <string name="settings_guard_assistant_desc">語音助理正在回覆時略過播報</string>
+    <string name="settings_guard_notif_title">通知提示音時延遲</string>
+    <string name="settings_guard_notif_desc">正在播放通知提示音時等待 1 秒後重新檢查</string>
+
     <string name="settings_xiaomi_title">小米 / 澎湃 OS 相容設定</string>
     <string name="settings_xiaomi_detected">已偵測</string>
     <string name="settings_xiaomi_generic">MIUI / HyperOS</string>

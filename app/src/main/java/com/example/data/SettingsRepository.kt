@@ -49,6 +49,11 @@ class SettingsRepository(private val appContext: Context) {
     val APP_LANGUAGE = stringPreferencesKey("app_language")
     val THEME_MODE = stringPreferencesKey("theme_mode")
     val MUTE_IN_SILENT_OR_DND = booleanPreferencesKey("mute_in_silent_or_dnd")
+    val SUPPRESS_DURING_MEDIA = booleanPreferencesKey("suppress_during_media")
+    val SUPPRESS_DURING_CALLS = booleanPreferencesKey("suppress_during_calls")
+    val SUPPRESS_DURING_ALARMS = booleanPreferencesKey("suppress_during_alarms")
+    val SUPPRESS_DURING_ASSISTANT = booleanPreferencesKey("suppress_during_assistant")
+    val DELAY_DURING_NOTIFICATION = booleanPreferencesKey("delay_during_notification")
     val AUDIO_CHANNEL = stringPreferencesKey("audio_channel")
     val AUTO_START_ON_BOOT = booleanPreferencesKey("auto_start_on_boot")
     val XIAOMI_BANNER_DISMISSED = booleanPreferencesKey("xiaomi_banner_dismissed")
@@ -77,6 +82,11 @@ class SettingsRepository(private val appContext: Context) {
           appLanguage = AppLanguage.fromTag(prefs[Keys.APP_LANGUAGE] ?: readCachedLocaleTag(appContext)),
           themeMode = ThemeMode.fromKey(prefs[Keys.THEME_MODE]),
           muteInSilentOrDnd = prefs[Keys.MUTE_IN_SILENT_OR_DND] ?: false,
+          suppressDuringMedia = prefs[Keys.SUPPRESS_DURING_MEDIA] ?: true,
+          suppressDuringCalls = prefs[Keys.SUPPRESS_DURING_CALLS] ?: true,
+          suppressDuringAlarms = prefs[Keys.SUPPRESS_DURING_ALARMS] ?: true,
+          suppressDuringAssistant = prefs[Keys.SUPPRESS_DURING_ASSISTANT] ?: true,
+          delayDuringNotification = prefs[Keys.DELAY_DURING_NOTIFICATION] ?: true,
           audioChannel = AudioChannel.fromKey(prefs[Keys.AUDIO_CHANNEL]),
           autoStartOnBoot = prefs[Keys.AUTO_START_ON_BOOT] ?: true,
           xiaomiBannerDismissed = prefs[Keys.XIAOMI_BANNER_DISMISSED] ?: false,
@@ -223,6 +233,26 @@ class SettingsRepository(private val appContext: Context) {
 
   suspend fun setMuteInSilentOrDnd(muted: Boolean) {
     appContext.voltChimeDataStore.edit { it[Keys.MUTE_IN_SILENT_OR_DND] = muted }
+  }
+
+  suspend fun setSuppressDuringMedia(enabled: Boolean) {
+    appContext.voltChimeDataStore.edit { it[Keys.SUPPRESS_DURING_MEDIA] = enabled }
+  }
+
+  suspend fun setSuppressDuringCalls(enabled: Boolean) {
+    appContext.voltChimeDataStore.edit { it[Keys.SUPPRESS_DURING_CALLS] = enabled }
+  }
+
+  suspend fun setSuppressDuringAlarms(enabled: Boolean) {
+    appContext.voltChimeDataStore.edit { it[Keys.SUPPRESS_DURING_ALARMS] = enabled }
+  }
+
+  suspend fun setSuppressDuringAssistant(enabled: Boolean) {
+    appContext.voltChimeDataStore.edit { it[Keys.SUPPRESS_DURING_ASSISTANT] = enabled }
+  }
+
+  suspend fun setDelayDuringNotification(enabled: Boolean) {
+    appContext.voltChimeDataStore.edit { it[Keys.DELAY_DURING_NOTIFICATION] = enabled }
   }
 
   suspend fun setAudioChannel(channel: AudioChannel) {
