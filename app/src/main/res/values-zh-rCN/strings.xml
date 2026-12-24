@@ -141,7 +141,9 @@
     <string name="settings_channel_notification">通知</string>
 
     <string name="settings_guard_title">音频打断</string>
-    <string name="settings_guard_desc">自动电量播报前会检查当前是否有其他音频在播放。媒体、通话、闹钟或语音助手占用时跳过播报；通知提示音占用时延迟 1 秒后重试。</string>
+    <string name="settings_guard_desc">自动电量播报前会检查锁屏状态及当前是否有其他音频在播放。媒体、通话、闹钟或语音助手占用时跳过播报；通知提示音占用时延迟 1 秒后重试。</string>
+    <string name="settings_guard_locked_title">仅锁屏时播报</string>
+    <string name="settings_guard_locked_desc">手机解锁时跳过自动播报</string>
     <string name="settings_guard_media_title">媒体播放时暂停</string>
     <string name="settings_guard_media_desc">正在播放音乐、视频、游戏或其他媒体时跳过播报</string>
     <string name="settings_guard_calls_title">通话时暂停</string>

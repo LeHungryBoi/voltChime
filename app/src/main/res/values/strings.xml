@@ -141,7 +141,9 @@
     <string name="settings_channel_notification">Notification</string>
 
     <string name="settings_guard_title">AUDIO INTERRUPTION</string>
-    <string name="settings_guard_desc">Before an automatic battery announcement, VoltChime checks what else is playing. Active media, calls, alarms, or assistant speech skip it; notification sounds delay it by 1 second.</string>
+    <string name="settings_guard_desc">Before an automatic battery announcement, VoltChime checks the lock state and what else is playing. Active media, calls, alarms, or assistant speech skip it; notification sounds delay it by 1 second.</string>
+    <string name="settings_guard_locked_title">Only While Locked</string>
+    <string name="settings_guard_locked_desc">Skip automatic announcements while the phone is unlocked</string>
     <string name="settings_guard_media_title">Pause for Media</string>
     <string name="settings_guard_media_desc">Skip when music, video, games, or other media is playing</string>
     <string name="settings_guard_calls_title">Pause for Calls</string>
