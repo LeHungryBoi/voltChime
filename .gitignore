@@ -17,6 +17,9 @@ local.properties
 .env
 .env.example
 debug.keystore
+keystore.properties
+*.jks
+*.keystore
 .android-preview/
 
 # 临时产物（HTML 可视化、截图、调试输出等），必须被 Git 忽略

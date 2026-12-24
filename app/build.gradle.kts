@@ -34,13 +34,29 @@ android {
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
   // and updating Android apps in AI Studio.
+  val signingStorePassword: String? =
+    providers.gradleProperty("VOLTCHIME_STORE_PASSWORD").orNull
+      ?: providers.environmentVariable("VOLTCHIME_STORE_PASSWORD").orNull
+      ?: providers.environmentVariable("STORE_PASSWORD").orNull
+  val signingKeyPassword: String? =
+    providers.gradleProperty("VOLTCHIME_KEY_PASSWORD").orNull
+      ?: providers.environmentVariable("VOLTCHIME_KEY_PASSWORD").orNull
+      ?: providers.environmentVariable("KEY_PASSWORD").orNull
+
   signingConfigs {
     create("release") {
-      val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
-      storeFile = file(keystorePath)
-      storePassword = System.getenv("STORE_PASSWORD")
-      keyAlias = "upload"
-      keyPassword = System.getenv("KEY_PASSWORD")
+      val resolvedKeystorePath =
+        providers.gradleProperty("VOLTCHIME_KEYSTORE_PATH").orNull
+          ?: providers.environmentVariable("VOLTCHIME_KEYSTORE_PATH").orNull
+          ?: providers.environmentVariable("KEYSTORE_PATH").orNull
+          ?: "${rootDir}/my-upload-key.jks"
+      storeFile = file(resolvedKeystorePath)
+      storePassword = signingStorePassword
+      keyAlias =
+        providers.gradleProperty("VOLTCHIME_KEY_ALIAS").orNull
+          ?: providers.environmentVariable("VOLTCHIME_KEY_ALIAS").orNull
+          ?: "upload"
+      keyPassword = signingKeyPassword ?: signingStorePassword
     }
     create("debugConfig") {
       storeFile = file("${rootDir}/debug.keystore")

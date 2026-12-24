@@ -3,7 +3,7 @@ name: Cleanup Old Releases
 on:
   workflow_run:
     workflows:
-      - Build and Release Debug APK
+      - Build and Release APK
     types:
       - completed
   release:
