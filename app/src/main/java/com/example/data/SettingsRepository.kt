@@ -49,6 +49,7 @@ class SettingsRepository(private val appContext: Context) {
     val APP_LANGUAGE = stringPreferencesKey("app_language")
     val THEME_MODE = stringPreferencesKey("theme_mode")
     val MUTE_IN_SILENT_OR_DND = booleanPreferencesKey("mute_in_silent_or_dnd")
+    val ANNOUNCE_ONLY_WHEN_LOCKED = booleanPreferencesKey("announce_only_when_locked")
     val SUPPRESS_DURING_MEDIA = booleanPreferencesKey("suppress_during_media")
     val SUPPRESS_DURING_CALLS = booleanPreferencesKey("suppress_during_calls")
     val SUPPRESS_DURING_ALARMS = booleanPreferencesKey("suppress_during_alarms")
@@ -82,6 +83,7 @@ class SettingsRepository(private val appContext: Context) {
           appLanguage = AppLanguage.fromTag(prefs[Keys.APP_LANGUAGE] ?: readCachedLocaleTag(appContext)),
           themeMode = ThemeMode.fromKey(prefs[Keys.THEME_MODE]),
           muteInSilentOrDnd = prefs[Keys.MUTE_IN_SILENT_OR_DND] ?: false,
+          announceOnlyWhenLocked = prefs[Keys.ANNOUNCE_ONLY_WHEN_LOCKED] ?: false,
           suppressDuringMedia = prefs[Keys.SUPPRESS_DURING_MEDIA] ?: true,
           suppressDuringCalls = prefs[Keys.SUPPRESS_DURING_CALLS] ?: true,
           suppressDuringAlarms = prefs[Keys.SUPPRESS_DURING_ALARMS] ?: true,
@@ -233,6 +235,10 @@ class SettingsRepository(private val appContext: Context) {
 
   suspend fun setMuteInSilentOrDnd(muted: Boolean) {
     appContext.voltChimeDataStore.edit { it[Keys.MUTE_IN_SILENT_OR_DND] = muted }
+  }
+
+  suspend fun setAnnounceOnlyWhenLocked(enabled: Boolean) {
+    appContext.voltChimeDataStore.edit { it[Keys.ANNOUNCE_ONLY_WHEN_LOCKED] = enabled }
   }
 
   suspend fun setSuppressDuringMedia(enabled: Boolean) {

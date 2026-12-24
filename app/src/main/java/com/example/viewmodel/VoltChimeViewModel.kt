@@ -617,6 +617,10 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
     viewModelScope.launch { container.settingsRepository.setMuteInSilentOrDnd(muted) }
   }
 
+  fun setAnnounceOnlyWhenLocked(enabled: Boolean) {
+    viewModelScope.launch { container.settingsRepository.setAnnounceOnlyWhenLocked(enabled) }
+  }
+
   fun setSuppressDuringMedia(enabled: Boolean) {
     viewModelScope.launch { container.settingsRepository.setSuppressDuringMedia(enabled) }
   }

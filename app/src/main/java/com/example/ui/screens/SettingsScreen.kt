@@ -57,6 +57,7 @@ fun SettingsScreen(
   onToggleMuteDnd: (Boolean) -> Unit,
   onToggleAutoStart: (Boolean) -> Unit,
   onSelectAudioChannel: (AudioChannel) -> Unit,
+  onToggleAnnounceOnlyWhenLocked: (Boolean) -> Unit,
   onToggleSuppressMedia: (Boolean) -> Unit,
   onToggleSuppressCalls: (Boolean) -> Unit,
   onToggleSuppressAlarms: (Boolean) -> Unit,
@@ -184,6 +185,14 @@ fun SettingsScreen(
         )
         Spacer(modifier = Modifier.height(10.dp))
 
+        GuardToggleRow(
+          title = stringResource(R.string.settings_guard_locked_title),
+          description = stringResource(R.string.settings_guard_locked_desc),
+          checked = settings.announceOnlyWhenLocked,
+          onCheckedChange = onToggleAnnounceOnlyWhenLocked,
+          testTag = "switch_announce_only_locked",
+        )
+        TactileDivider(modifier = Modifier.padding(vertical = 10.dp))
         GuardToggleRow(
           title = stringResource(R.string.settings_guard_media_title),
           description = stringResource(R.string.settings_guard_media_desc),

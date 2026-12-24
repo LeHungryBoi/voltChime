@@ -19,8 +19,9 @@ sealed interface AudioInterruptionDecision {
 }
 
 /**
- * Pure policy deciding how an automatic battery announcement reacts to other active audio.
- * Hard blockers win over notification delays. Manual previews bypass this policy entirely.
+ * Pure policy deciding how an automatic battery announcement reacts to other active audio
+ * and to the device lock state. Hard blockers win over notification delays. Manual previews
+ * bypass this policy entirely.
  */
 object AudioInterruptionPolicy {
   const val NOTIFICATION_DELAY_MS = 1_000L
@@ -28,7 +29,11 @@ object AudioInterruptionPolicy {
   fun evaluate(
     active: Set<AudioActivityCategory>,
     settings: AppSettings,
+    isDeviceLocked: Boolean,
   ): AudioInterruptionDecision {
+    if (settings.announceOnlyWhenLocked && !isDeviceLocked) {
+      return AudioInterruptionDecision.Skip
+    }
     if (AudioActivityCategory.MEDIA in active && settings.suppressDuringMedia) {
       return AudioInterruptionDecision.Skip
     }

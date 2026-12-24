@@ -1,5 +1,6 @@
 package com.example.service
 
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -54,6 +55,13 @@ class BatteryMonitorService : Service() {
   private var pendingAnnouncementJob: Job? = null
 
   private val activeAudioProbe by lazy { ActiveAudioProbe(applicationContext) }
+
+  private val keyguardManager by lazy {
+    applicationContext.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+  }
+
+  private fun isDeviceLocked(): Boolean =
+    runCatching { keyguardManager.isKeyguardLocked }.getOrDefault(false)
 
   private val container
     get() = (application as VoltChimeApp).container
@@ -167,8 +175,9 @@ class BatteryMonitorService : Service() {
   override fun onBind(intent: Intent?): IBinder? = null
 
   /**
-   * Automatic announcements check other active audio first: media/calls/alarms/assistant skip
-   * the alert silently, while a notification sound delays it by one second and re-checks.
+   * Automatic announcements check the lock state and other active audio first: media/calls/
+   * alarms/assistant skip the alert silently, while a notification sound delays it by one
+   * second and re-checks.
    */
   private fun scheduleAnnouncementWithAudioPolicy(
     level: Int,
@@ -177,7 +186,11 @@ class BatteryMonitorService : Service() {
   ) {
     when (
       val decision =
-        AudioInterruptionPolicy.evaluate(activeAudioProbe.activeCategories(), settings)
+        AudioInterruptionPolicy.evaluate(
+          activeAudioProbe.activeCategories(),
+          settings,
+          isDeviceLocked(),
+        )
     ) {
       AudioInterruptionDecision.Skip -> Unit
       AudioInterruptionDecision.Proceed -> announceNow(level, isCharging, settings)
@@ -193,7 +206,11 @@ class BatteryMonitorService : Service() {
               if (latest.paused) return@launch
               when (
                 val next =
-                  AudioInterruptionPolicy.evaluate(activeAudioProbe.activeCategories(), latest)
+                  AudioInterruptionPolicy.evaluate(
+                    activeAudioProbe.activeCategories(),
+                    latest,
+                    isDeviceLocked(),
+                  )
               ) {
                 AudioInterruptionDecision.Skip -> return@launch
                 AudioInterruptionDecision.Proceed -> {

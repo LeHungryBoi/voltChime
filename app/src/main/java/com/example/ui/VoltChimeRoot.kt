@@ -220,6 +220,7 @@ private fun TabContent(
           onToggleMuteDnd = viewModel::setMuteInSilentOrDnd,
           onToggleAutoStart = viewModel::setAutoStartOnBoot,
           onSelectAudioChannel = viewModel::setAudioChannel,
+          onToggleAnnounceOnlyWhenLocked = viewModel::setAnnounceOnlyWhenLocked,
           onToggleSuppressMedia = viewModel::setSuppressDuringMedia,
           onToggleSuppressCalls = viewModel::setSuppressDuringCalls,
           onToggleSuppressAlarms = viewModel::setSuppressDuringAlarms,

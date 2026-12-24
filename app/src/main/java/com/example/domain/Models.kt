@@ -224,6 +224,7 @@ data class AppSettings(
   val appLanguage: AppLanguage = AppLanguage.EN,
   val themeMode: ThemeMode = ThemeMode.SYSTEM,
   val muteInSilentOrDnd: Boolean = false,
+  val announceOnlyWhenLocked: Boolean = false,
   val suppressDuringMedia: Boolean = true,
   val suppressDuringCalls: Boolean = true,
   val suppressDuringAlarms: Boolean = true,
