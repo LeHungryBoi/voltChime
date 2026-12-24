@@ -1,139 +1,88 @@
-# Agent Instructions
+# AGENTS.md
 
-## Work Item Isolation
+Instructions for coding agents working in this repository.
 
-- Keep work items separate, so they can be easily reviewed, reworked, or reverted.
+## Working style
 
-## Temporary Artifacts (ALL agents: Trae / CodeBuddy / etc.)
+- Be direct. Skip padded intros, restating the request, and line-by-line code recaps.
+- Inspect the existing implementation before changing it. Prefer targeted changes over broad rewrites.
+- Keep work items separate, so they can be individually reviewed, reworked, or reverted.
+- State what changed, why, tests run, and any unresolved issue.
+- The reward signal for your writing style is brevity and precise, accurate meaning.
 
-- 所有临时产物（可视化 HTML、验证截图、调试输出、临时脚本、一次性构建工程等）统一放在仓库根目录的 `.tmp/` 下，例如 `.tmp/html/`、`.tmp/screenshots/`。
-- `.tmp/` 已写入 `.gitignore`，绝不能被 `git add` 或提交；不要使用任何其他临时目录名（如 `.screenshots/`、`tmp/`）。
-- 任务结束后清理本次产生的文件；`.tmp/` 中不得保留最终交付物或项目资产。
-- 最终交付物按正常方式提交到仓库正式路径，不放在 `.tmp/`。
+## Code organization
 
-This project uses **bd** (beads) for issue tracking. Run `bd prime` for full workflow context.
+- Separate UI and functions completely. 
+- Keep functions small and separated by logics.
 
-> **Architecture in one line:** Issues live in a local Dolt database
-> (`.beads/dolt/`); cross-machine sync uses `bd dolt push/pull` (a
-> git-compatible protocol), stored under `refs/dolt/data` on your git
-> remote — separate from `refs/heads/*` where your code lives.
-> `.beads/issues.jsonl` is a passive export, not the wire protocol.
->
-> See [sync-concepts](https://github.com/gastownhall/beads/blob/main/docs/core-concepts/sync-concepts.md)
-> for the one-screen overview and anti-patterns (don't treat JSONL as the
-> source of truth; don't `bd import` during normal operation; don't
-> reach for third-party Dolt hosting before trying the default).
+## File size
 
-## Quick Reference
+- Aim for source files under 500 lines.
+- Treat 1,000 lines as a soft ceiling, except generated code and fixtures.
+- Split files by responsibility before they become difficult to review.
 
-```bash
-bd ready              # Find available work
-bd show <id>          # View issue details
-bd update <id> --claim  # Claim work atomically
-bd close <id>         # Complete work
-bd dolt push          # Push beads data to remote
-```
+## Architecture documentation
 
-## Non-Interactive Shell Commands
+- Keep `ARCHITECTURE.md` current at the end of every completed task.
+- Describe the current system, module responsibilities, data flow, and important decisions.
+- Do not turn it into a changelog, dated history, or list of past edits. Update existing sections in place.
+- Keep stable contracts, state models, and platform behavior notes in `docs/` when that helps contributors work without reading every implementation file.
 
-**ALWAYS use non-interactive flags** with file operations to avoid hanging on confirmation prompts.
+---
 
-Shell commands like `cp`, `mv`, and `rm` may be aliased to include `-i` (interactive) mode on some systems, causing the agent to hang indefinitely waiting for y/n input.
+## Android engineering
 
-**Use these forms instead:**
-```bash
-# Force overwrite without prompting
-cp -f source dest           # NOT: cp source dest
-mv -f source dest           # NOT: mv source dest
-rm -f file                  # NOT: rm file
+- Respect Android lifecycle, background execution limits, permissions, and API-level differences.
+- Request special app access through the appropriate Android Settings intent and explain why it is needed before opening Settings.
+- Never assume a permission was granted just because a Settings screen was opened. Re-check it when the app resumes.
+- Persist the minimum state needed to recover after process death and device reboot.
+- Avoid duplicate work, accidental loops, and repeated destructive actions.
+- Add focused unit tests for deterministic logic. Do not claim a build or device test passed unless it was actually run.
+- Do not run `installDebug` or issue device commands unless a connected test device is available and the task calls for it.
 
-# For recursive operations
-rm -rf directory            # NOT: rm -r directory
-cp -rf source dest          # NOT: cp -r source dest
-```
+## Security
 
-**Other commands that may prompt:**
-- `scp` - use `-o BatchMode=yes` for non-interactive
-- `ssh` - use `-o BatchMode=yes` to fail instead of prompting
-- `apt-get` - use `-y` flag
-- `brew` - use `HOMEBREW_NO_AUTO_UPDATE=1` env var
+- Never commit passwords, API tokens, private signing keys, keystores, or machine-specific files.
+- Do not print secrets in logs or summaries.
+- Keep release signing stable across versions. Read `docs/RELEASE_SIGNING.md`.
 
-<!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:6ffdf896 -->
-## Beads Issue Tracker
+## Before finishing
 
-This project uses **bd (beads)** for issue tracking. Run `bd prime` to see full workflow context and commands.
+1. Review the diff for unrelated or generated changes.
+2. Run the most relevant unit tests and build tasks available.
+3. Update `ARCHITECTURE.md` and related docs to match the resulting code.
+4. Report exact verification results and remaining limitations.
 
-### Quick Reference
+## Branches and rolling GitHub Releases
 
-```bash
-bd ready              # Find available work
-bd show <id>          # View issue details
-bd update <id> --claim  # Claim work
-bd close <id>         # Complete work
-```
+- Identify the repository's configured **default branch** from GitHub/repository settings. Never assume it is named `main` or `master`.
+- Do feature work, substantial fixes, and risky refactors on focused branches, not directly on the default branch.
+- Every successful push to the default branch refreshes the single stable GitHub Release at tag `latest`. It must not be marked Pre-release.
+- Every successful push to a non-default branch refreshes that branch's own **Pre-release** with its APK. Use a valid branch-specific rolling tag containing a readable branch slug and a hash of the full branch name; include the full branch name in the Release title and notes.
+- Update only the Release for the branch being built. Never delete or overwrite another branch's Pre-release. The stable `latest` Release and any number of branch Pre-releases may coexist.
+- Pull requests run tests/build validation only and must not publish Release assets. Open completed feature PRs against the repository's configured default branch. Merging causes a default-branch push, which refreshes `latest`.
+- Serialize publishing runs for the same branch because they update the same rolling tag; different branches may publish independently. Pull request validation uses separate concurrency groups.
+- Do not create permanent version tags or separate Releases for individual commits. Do not upload user-facing APKs as Actions Artifacts.
+- Every published stable and preview Release title must include the APK's Android `versionName` (for example, `Android App v1.2.3 - Latest Stable Build` or `Android App v1.2.3 - Preview - feature/name`).
+- Name every uploaded APK `app-v<versionName>.apk` (for example, `app-v1.2.3.apk`). Generate the Release title and asset filename from the same computed `VERSION_NAME`; never use a fixed filename such as `app-release.apk`.
+- Verify that the published Release title and exact versioned APK asset both match the build's `versionName`. This metadata is required for Obtainium to detect version updates.
+- Give the user the direct GitHub Release download URL, not an Actions Artifact URL. Actions runs remain useful for logs and verification.
+- When copying the workflow into a project, adjust its Gradle tasks, APK output path, and signing configuration. Do not add a hardcoded default-branch name; read the configured default branch from GitHub repository metadata (for example, `gh api "repos/$GITHUB_REPOSITORY" --jq '.default_branch'`). Keep Releases mutable because the workflow moves tags and deletes/recreates Releases. Read `docs/RELEASE_WORKFLOW.md` and `docs/RELEASE_SIGNING.md`.
 
-### Rules
+## Automatic Android versioning
 
-- Use `bd` for ALL task tracking — do NOT use TodoWrite, TaskCreate, or markdown TODO lists
-- Run `bd prime` for detailed command reference and session close protocol
-- Use `bd remember` for durable project facts — not per-tool memory files, which fragment across accounts; keep per-operator preferences in your harness's own memory
+- Every debug/release APK built by CI must receive an automatic Android `versionCode` equal to `github.run_number`.
+- `github.run_number` is shared across branches for this workflow; do not create per-branch counters or reset it. Branch-specific Release tags keep APK downloads separate.
+- Set `versionName` to `APP_VERSION_BASE.<patch>`, where `patch = github.run_number - APP_VERSION_RUN_START`. The run number configured as `APP_VERSION_RUN_START` produces patch `.0`.
+- Pass both values to Gradle as `-PappVersionCode` and `-PappVersionName`; the app module's `defaultConfig` must consume those properties. Keep the version base and start run in the workflow configuration.
+- Never reset the workflow run counter or reuse/decrease an Android `versionCode`. When starting a new visible version series, update `APP_VERSION_BASE` and set `APP_VERSION_RUN_START` to the next unused workflow run number.
+- Enable generated `BuildConfig` if needed and show `BuildConfig.VERSION_NAME` and `BuildConfig.VERSION_CODE` somewhere user-accessible, normally Settings or About. Do not hardcode a displayed version string.
+- Read `docs/RELEASE_WORKFLOW.md` for the version formula, Obtainium-compatible Release metadata, and Gradle configuration example.
 
-**Architecture in one line:** issues live in a local Dolt DB; sync uses `refs/dolt/data` on your git remote; `.beads/issues.jsonl` is a passive export. See https://github.com/gastownhall/beads/blob/main/docs/core-concepts/sync-concepts.md for details and anti-patterns.
+## For ChatGPT
 
-## Agent Context Profiles
+- Do not open branch and pr request.
 
-The managed Beads block is task-tracking guidance, not permission to override repository, user, or orchestrator instructions.
+## For Gemini
 
-- **Conservative (default)**: Use `bd` for task tracking. Do not run git commits, git pushes, or Dolt remote sync unless explicitly asked. At handoff, report changed files, validation, and suggested next commands.
-- **Minimal**: Keep tool instruction files as pointers to `bd prime`; use the same conservative git policy unless active instructions say otherwise.
-- **Team-maintainer**: Only when the repository explicitly opts in, agents may close beads, run quality gates, commit, and push as part of session close. A current "do not commit" or "do not push" instruction still wins.
-
-## Session Completion
-
-This protocol applies when ending a Beads implementation workflow. It is subordinate to explicit user, repository, and orchestrator instructions.
-
-1. **File issues for remaining work** - Create beads for anything that needs follow-up
-2. **Run quality gates** (if code changed) - Tests, linters, builds
-3. **Update issue status** - Close finished work, update in-progress items
-4. **Handle git/sync by active profile**:
-   ```bash
-   # Conservative/minimal/default: report status and proposed commands; wait for approval.
-   git status
-
-   # Team-maintainer opt-in only, unless current instructions forbid it:
-   git pull --rebase
-   bd dolt push
-   git push
-   git status
-   ```
-5. **Hand off** - Summarize changes, validation, issue status, and any blocked sync/commit/push step
-
-**Critical rules:**
-- Explicit user or orchestrator instructions override this Beads block.
-- Do not commit or push without clear authority from the active profile or the current user request.
-- If a required sync or push is blocked, stop and report the exact command and error.
-<!-- END BEADS INTEGRATION -->
-
-<!-- BEGIN BEADS CODEX SETUP: generated by bd setup codex -->
-## Beads Issue Tracker
-
-Use Beads (`bd`) for durable task tracking in repositories that include it. Use the `beads` skill at `.agents/skills/beads/SKILL.md` (project install) or `~/.agents/skills/beads/SKILL.md` (global install) for Beads workflow guidance, then use the `bd` CLI for issue operations.
-
-### Quick Reference
-
-```bash
-bd ready                # Find available work
-bd show <id>            # View issue details
-bd update <id> --claim  # Claim work
-bd close <id>           # Complete work
-bd prime                # Refresh Beads context
-```
-
-### Rules
-
-- Use `bd` for all task tracking; do not create markdown TODO lists.
-- Run `bd prime` when Beads context is missing or stale. Codex 0.129.0+ can load Beads context automatically through native hooks; use `/hooks` to inspect or toggle them.
-- Keep durable project facts in Beads via `bd remember` rather than in per-tool memory files, which fragment across accounts; per-operator preferences belong in your harness's own memory.
-
-**Architecture in one line:** issues live in a local Dolt DB; sync uses `refs/dolt/data` on your git remote; `.beads/issues.jsonl` is a passive export. See https://github.com/gastownhall/beads/blob/main/docs/core-concepts/sync-concepts.md for details and anti-patterns.
-<!-- END BEADS CODEX SETUP -->
+- `.env*` and `.env.example` must be excluded from remote commit
