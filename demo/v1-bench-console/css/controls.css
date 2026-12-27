@@ -1,0 +1,420 @@
+/* VC-800 Bench Console — stylesheet module: controls.css */
+/* ---------- 3D metal bat toggle switches ----------
+   UP = ON (arm rotateZ(0deg)), DOWN = OFF (arm rotateZ(180deg)).
+   Lever local transform rotateX(-26deg) keeps tip leaning toward viewer in both states.
+   ========================================================= */
+
+.batsw {
+  position: relative;
+  display: block;
+  width: 52px;
+  height: 72px;
+  border-radius: 10px;
+  perspective: 220px;
+  background:
+    radial-gradient(circle at 50% 50%, #0a0b09 0 9px, transparent 9.5px),
+    linear-gradient(180deg, #121310 0%, #1e1f1c 100%);
+  box-shadow:
+    inset 0 3px 7px rgba(0, 0, 0, 0.85),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.09),
+    0 2px 4px rgba(0, 0, 0, 0.4);
+  flex: 0 0 auto;
+}
+
+body[data-finish="light"] .batsw {
+  background:
+    radial-gradient(circle at 50% 50%, #24231f 0 9px, transparent 9.5px),
+    linear-gradient(180deg, #b5b0a4 0%, #cbc6ba 100%);
+  box-shadow:
+    inset 0 3px 6px rgba(50, 45, 35, 0.4),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.8),
+    0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* Hex nut + threaded bushing sitting over the pivot hole */
+.batsw-nut {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 36px;
+  height: 36px;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  background: linear-gradient(135deg, #e6e4dc 0%, #8d8b84 28%, #d8d6ce 52%, #66645d 78%, #b7b5ac 100%);
+  clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.7));
+  pointer-events: none;
+}
+.batsw-nut::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 23px;
+  height: 23px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #0d0d0b 0 6px, transparent 6.5px),
+    repeating-radial-gradient(circle, #c8c5bc 0 1px, #77746c 1px 2.2px);
+  box-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.8),
+    0 0 0 1.5px rgba(40, 39, 35, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.batsw-arm {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  z-index: 3;
+  transform: rotateZ(180deg);
+  transform-style: preserve-3d;
+  transition: transform 0.22s cubic-bezier(0.28, 1.45, 0.5, 1);
+}
+.batsw.is-on .batsw-arm { transform: rotateZ(0deg); }
+
+.batsw-lever {
+  position: absolute;
+  left: -7px;
+  bottom: -2px;
+  width: 14px;
+  height: 33px;
+  border-radius: 7px 7px 4px 4px / 9px 9px 3px 3px;
+  background: linear-gradient(90deg,
+    #56554f 0%, #9c9a92 16%, #f5f3ec 38%, #ffffff 48%, #b5b2a8 70%, #4b4a45 100%);
+  box-shadow:
+    0 9px 9px rgba(0, 0, 0, 0.65),
+    0 2px 3px rgba(0, 0, 0, 0.6),
+    inset 0 1px 2px rgba(255, 255, 255, 0.9);
+  transform-origin: 50% 100%;
+  transform: rotateX(-26deg);
+  transition: background 0.2s;
+}
+.batsw-lever::after {
+  /* rounded chrome ball-tip hot spot */
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 1px;
+  width: 10px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 40% 35%, rgba(255,255,255,.95), rgba(255,255,255,0) 75%);
+}
+.batsw.is-on .batsw-lever {
+  box-shadow:
+    0 9px 9px rgba(0, 0, 0, 0.6),
+    0 3px 4px rgba(0, 0, 0, 0.5),
+    inset 0 2px 3px rgba(255, 255, 255, 0.95);
+}
+
+.batsw:active .batsw-lever { filter: brightness(1.12); }
+
+/* Inline switch variant for setting rows */
+.batsw-h { width: 48px; height: 62px; }
+.batsw-h .batsw-lever { height: 29px; }
+
+/* Small rectangular bat-slide switch (DC IN simulation) */
+.minitoggle {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #10110f, #1d1e1b);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.12);
+  padding: 3px;
+}
+.minitoggle span {
+  display: block;
+  width: 19px;
+  height: 20px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #eceae2 0%, #b9b6ac 48%, #858278 52%, #c9c6bc 100%);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.7), inset 0 1px 0 #fff;
+  transition: transform 0.16s cubic-bezier(.3,1.3,.5,1);
+}
+.minitoggle[aria-checked="true"] {
+  background: linear-gradient(180deg, #9b3008, #d84b13);
+}
+.minitoggle[aria-checked="true"] span { transform: translateX(20px); }
+
+/* ---------- Interlocking pushbutton selectors (one latched at a time) ---------- */
+
+.interlock-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.interlock-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.interlock-inline { display: inline-grid; grid-template-columns: repeat(2, auto); gap: 8px; }
+
+.interlock-key {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, var(--key-top) 0%, var(--key-mid) 55%, var(--key-bot) 100%);
+  border: 1px solid var(--key-border);
+  box-shadow:
+    inset 0 1px 0 var(--key-dish-hi),
+    0 4px 0 var(--key-skirt),
+    0 6px 9px rgba(0, 0, 0, 0.38);
+  color: var(--silk-muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transform: translateY(0);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, color 0.15s ease;
+}
+.interlock-key:hover { color: var(--silk-strong); }
+.interlock-key.is-latched {
+  color: var(--silk-strong);
+  transform: translateY(3px);
+  background: linear-gradient(180deg, var(--key-bot) 0%, var(--key-mid) 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(0, 0, 0, 0.3),
+    0 1px 0 var(--key-skirt);
+}
+body[data-finish="light"] .interlock-key.is-latched {
+  box-shadow: inset 0 2px 5px rgba(60, 52, 38, 0.25), 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.ik-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: #1b1c18;
+  box-shadow: inset 0 1px 1px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.12);
+}
+.interlock-key.is-latched .ik-led {
+  background: radial-gradient(circle at 35% 30%, #ffd9bf, #ff7a33 45%, #d6450e 100%);
+  box-shadow: 0 0 8px rgba(255, 106, 43, 0.8), 0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+
+.interlock-inline .interlock-key { padding: 8px 14px; min-height: 40px; font-size: 12px; }
+
+/* ---------- Standalone sculpted keycap buttons ---------- */
+
+.keycap-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--key-text);
+  background: linear-gradient(180deg, var(--key-top) 0%, var(--key-mid) 60%, var(--key-bot) 100%);
+  border: 1px solid var(--key-border);
+  box-shadow:
+    inset 0 1px 0 var(--key-dish-hi),
+    0 4px 0 var(--key-skirt),
+    0 7px 12px rgba(0, 0, 0, 0.35);
+  transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.12s;
+  white-space: nowrap;
+}
+.keycap-btn svg { width: 15px; height: 15px; }
+.keycap-btn:hover { filter: brightness(1.08); }
+.keycap-btn:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.25), 0 1px 0 var(--key-skirt), 0 2px 4px rgba(0,0,0,.3);
+}
+.keycap-btn.full-w { width: 100%; }
+.keycap-btn.keycap-sm { min-height: 36px; padding: 7px 12px; font-size: 11px; }
+
+.keycap-orange {
+  color: #fff8f2;
+  background: linear-gradient(180deg, var(--accent-hi) 0%, var(--accent) 45%, var(--accent-lo) 100%);
+  border-color: var(--accent-border);
+  text-shadow: 0 -1px 1px rgba(90, 20, 0, 0.55);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
+    0 4px 0 var(--accent-skirt),
+    0 7px 14px rgba(0, 0, 0, 0.42);
+}
+.keycap-orange:active {
+  box-shadow: inset 0 2px 4px rgba(90, 20, 0, 0.45), 0 1px 0 var(--accent-skirt);
+}
+
+/* ---------- Mini smoked VFD counter windows ---------- */
+
+.mini-vfd {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: radial-gradient(ellipse at 50% 40%, #241a07 0%, #100b04 85%);
+  border: 1px solid #050403;
+  box-shadow:
+    inset 0 3px 6px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.12);
+  font-family: var(--font-mono);
+  color: #ffb43b;
+  text-shadow: 0 0 6px rgba(255, 150, 10, 0.7), 0 0 14px rgba(255, 120, 0, 0.35);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.mini-vfd-lbl {
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(255, 180, 59, 0.68);
+  letter-spacing: 0.14em;
+}
+.mini-vfd-wide { justify-content: center; min-width: 96px; font-size: 16px; }
+
+/* Shared knurled aluminum knob construction */
+.knob {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 112px;
+  height: 112px;
+  margin-left: -56px;
+  margin-top: -56px;
+  border-radius: 50%;
+  touch-action: none;
+  user-select: none;
+  filter: drop-shadow(0 12px 13px rgba(0, 0, 0, 0.62)) drop-shadow(0 3px 3px rgba(0, 0, 0, 0.5));
+}
+
+.knob-knurl {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(
+      from 0deg,
+      #c4c2ba 0deg 2.2deg,
+      #7a7871 2.2deg 4deg,
+      #4a4944 4deg 6deg
+    );
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.75), 0 0 0 2px #1b1c18;
+  transform: rotate(var(--rot, 0deg));
+  transition: transform 0.26s cubic-bezier(0.25, 1.35, 0.45, 1);
+}
+
+.knob-cap {
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.42), transparent 52%),
+    conic-gradient(from 20deg, #d9d7cf, #8b8982, #efede5, #8a8881, #d9d7cf, #8b8982, #efede5, #8a8881, #d9d7cf);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.8),
+    inset 0 -3px 5px rgba(35, 34, 30, 0.6),
+    0 2px 4px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(25, 25, 22, 0.8);
+  transform: rotate(var(--rot, 0deg));
+  transition: transform 0.26s cubic-bezier(0.25, 1.35, 0.45, 1);
+}
+.knob-cap::after {
+  /* machined concentric groove circle */
+  content: "";
+  position: absolute;
+  inset: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(40, 39, 34, 0.38);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.knob-pointer {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 5px;
+  height: 23px;
+  margin-left: -2.5px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #ff8347 0%, #e04f16 60%, #a93205 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.6),
+    0 1px 2px rgba(0, 0, 0, 0.55),
+    0 0 6px rgba(255, 106, 43, 0.4);
+}
+
+.knob-gloss {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 32% 22%, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.04) 36%, transparent 55%);
+}
+
+.knob.is-dragging .knob-knurl,
+.knob.is-dragging .knob-cap { transition: none; }
+.knob:active { filter: drop-shadow(0 8px 10px rgba(0,0,0,.65)) brightness(1.05); }
+
+/* 3D curved rocker switch (I / O molded markings) */
+.rocker-unit {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.rocker {
+  position: relative;
+  width: 54px;
+  height: 34px;
+  border-radius: 7px;
+  padding: 4px;
+  background: linear-gradient(180deg, #10110f, #1c1d19);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.12);
+  perspective: 120px;
+}
+.rocker-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #474843 0%, #2b2c28 50%, #383934 100%);
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+  transform: rotateX(-17deg);
+  transform-origin: 50% 50%;
+  transition: transform 0.15s cubic-bezier(.3,1.3,.5,1), background 0.15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 0 3px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  color: #bdb9ae;
+}
+.rocker[aria-checked="true"] .rocker-face {
+  transform: rotateX(17deg);
+  background: linear-gradient(180deg, #2d2e2a 0%, #3c3d38 50%, #575852 100%);
+  color: #f5f2e8;
+}
+.rocker-lamp {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(0,0,0,.5);
+}
+.rocker[aria-checked="true"] .rocker-lamp {
+  background: #ff7a33;
+  box-shadow: 0 0 6px rgba(255, 122, 51, 0.95);
+}

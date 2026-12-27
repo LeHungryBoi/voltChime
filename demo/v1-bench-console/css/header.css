@@ -1,0 +1,269 @@
+/* VC-800 Bench Console — stylesheet module: header.css */
+/* ---------- Front header & F1/F2/F3 function dock ---------- */
+
+.front-header {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  flex-wrap: wrap;
+  padding: 4px 8px 2px;
+}
+
+.nameplate-block {
+  padding: 10px 18px 11px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #191a18 0%, #101110 100%);
+  border: 1px solid #070807;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 1px 0 rgba(255, 255, 255, 0.12),
+    0 2px 5px rgba(0, 0, 0, 0.4);
+}
+body[data-finish="light"] .nameplate-block {
+  background: linear-gradient(180deg, #262724 0%, #1a1b19 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 2px 5px rgba(0,0,0,.28);
+}
+
+.brand-row { display: flex; align-items: center; gap: 9px; }
+.brand-bolt {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--accent-hi), var(--accent-lo));
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 2px 4px rgba(0,0,0,.5);
+}
+.brand-bolt svg { width: 15px; height: 15px; }
+
+.brand-name {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #f3f0e8;
+  text-shadow: 0 2px 2px rgba(0, 0, 0, 0.9), 0 0 1px rgba(255,255,255,.2);
+}
+.brand-sub {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: #9d998e;
+}
+
+.header-lamps {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 8px 14px;
+}
+.lamp-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.lamp-unit .led { width: 14px; height: 14px; }
+.lamp-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--silk-muted);
+  text-shadow: 0 1px 0 var(--engrave-shadow);
+}
+
+.fn-dock { margin-left: auto; }
+
+.fn-well {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, var(--well-lo), var(--well-hi));
+  box-shadow:
+    inset 0 4px 9px var(--well-shadow),
+    inset 0 -1px 0 var(--well-lip),
+    0 1px 0 var(--plate-top-hi);
+}
+
+.fn-key {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 106px;
+  padding: 4px 12px 8px;
+  border-radius: 9px;
+  transition: transform 0.09s ease;
+}
+.fn-code {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--silk-dim);
+}
+.fn-face {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 52px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, var(--key-top) 0%, var(--key-mid) 55%, var(--key-bot) 100%);
+  border: 1px solid var(--key-border);
+  box-shadow:
+    inset 0 1px 0 var(--key-dish-hi),
+    0 4px 0 var(--key-skirt),
+    0 6px 10px rgba(0, 0, 0, 0.4);
+  color: var(--silk-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, color 0.12s;
+}
+.fn-face svg { width: 20px; height: 20px; }
+
+.fn-key:hover .fn-face { color: var(--silk-strong); }
+
+.fn-key.is-latched .fn-face {
+  transform: translateY(3px);
+  color: var(--silk-strong);
+  background: linear-gradient(180deg, var(--key-bot) 0%, var(--key-mid) 100%);
+  box-shadow:
+    inset 0 3px 5px rgba(0, 0, 0, 0.45),
+    0 1px 0 var(--key-skirt);
+}
+body[data-finish="light"] .fn-key.is-latched .fn-face {
+  box-shadow: inset 0 2px 5px rgba(60, 52, 38, 0.28), 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.fn-key.is-latched .fn-face svg { color: var(--accent-hi); }
+
+.fn-lamp {
+  width: 22px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.5);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: background 0.15s, box-shadow 0.15s;
+}
+.fn-key.is-latched .fn-lamp {
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(236, 93, 36, 0.85);
+}
+
+/* ---------- Riveted stainless Build & Permissions serial plate ---------- */
+
+.serial-plate-wrap { padding: 2px 0 6px; }
+
+.serial-plate {
+  position: relative;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 20px 28px 22px;
+  border-radius: 10px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 1px, rgba(0,0,0,.05) 1px 2px, transparent 2px 5px),
+    linear-gradient(155deg, #dcdad2 0%, #b9b6ac 38%, #cfcbc1 65%, #9d9a90 100%);
+  border: 1px solid #5f5d56;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(60, 58, 50, 0.45),
+    0 3px 0 #55534d,
+    0 6px 12px rgba(0, 0, 0, 0.45);
+  color: #23221e;
+}
+
+.rivet {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #b5b2a8 50%, #5e5c55 100%);
+  box-shadow: 0 1px 1.5px rgba(0,0,0,.6), inset 0 -1px 1px rgba(0,0,0,.35);
+}
+.r-tl { top: 8px; left: 10px; }
+.r-tr { top: 8px; right: 10px; }
+.r-bl { bottom: 8px; left: 10px; }
+.r-br { bottom: 8px; right: 10px; }
+
+.serial-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  border-bottom: 2px solid rgba(40, 38, 32, 0.65);
+  padding-bottom: 10px;
+  margin-bottom: 8px;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.serial-stamp {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  padding: 3px 7px;
+  border: 1.5px solid rgba(176, 42, 32, 0.7);
+  border-radius: 3px;
+  color: rgba(176, 42, 32, 0.82);
+  transform: rotate(-6deg);
+}
+
+.serial-rows { font-family: var(--font-mono); font-size: 12.5px; }
+.serial-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(50, 48, 42, 0.22);
+  color: #3c3a33;
+}
+.serial-row:last-child { border-bottom: none; }
+.serial-row b { color: #181713; font-weight: 700; letter-spacing: 0.04em; }
+.granted-stamp { color: #166b3a !important; letter-spacing: 0.1em; }
+.serial-row .lamp-inline { color: #23221e; }
+
+.gh-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.gh-info small {
+  font-size: 11px;
+  color: #4a483f;
+  text-decoration: underline;
+  word-break: break-all;
+}
+.serial-plate .keycap-btn {
+  --key-top: #ece9e1;
+  --key-mid: #d6d2c7;
+  --key-bot: #beb9ad;
+  --key-skirt: #7b776d;
+  --key-border: #6e6a61;
+  --key-text: #22211c;
+  --key-dish-hi: rgba(255, 255, 255, 0.9);
+  color: var(--key-text);
+}
+
+/* ---------- Rear chassis identity strip ---------- */
+
+.chassis-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--silk-dim);
+  text-shadow: 0 1px 0 var(--engrave-shadow);
+}
+.foot-groove { width: 26px; height: 2px; background: var(--groove-dark); box-shadow: 0 1px 0 var(--groove-light); }

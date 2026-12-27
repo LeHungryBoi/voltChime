@@ -1,0 +1,319 @@
+/* ==========================================================================
+   AN/VC-7 — Instrument sun-hood, IN-18 style Nixie tubes, indicator lens strip
+   ========================================================================== */
+
+.instrument-hood {
+  position: relative;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  background: linear-gradient(165deg, var(--panel-hi), var(--panel-lo));
+  padding: 26px 14px 14px;
+  border: 1px solid rgba(0, 0, 0, 0.65);
+  box-shadow:
+    inset 0 1px 0 var(--paint-edge-hi),
+    0 5px 0 rgba(0, 0, 0, 0.3),
+    0 10px 18px rgba(0, 0, 0, 0.35);
+}
+
+.sun-visor {
+  position: absolute;
+  top: 8px;
+  left: 16px;
+  right: 16px;
+  height: 22px;
+  border-radius: 6px 6px 3px 3px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(0, 0, 0, 0.35) 100%), var(--panel-mid);
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  z-index: 5;
+}
+
+.hood-cavity {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 212px;
+  gap: 22px;
+  padding: 26px 24px 20px;
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse 60% 70% at 34% 55%, rgba(255, 88, 10, 0.07), transparent 70%),
+    linear-gradient(180deg, #0a0b08 0%, #16170f 40%, #10110b 100%);
+  box-shadow:
+    inset 0 22px 34px rgba(0, 0, 0, 0.95),
+    inset 0 -2px 0 rgba(255, 255, 255, 0.05),
+    inset 6px 0 16px rgba(0, 0, 0, 0.7),
+    inset -6px 0 16px rgba(0, 0, 0, 0.7);
+}
+
+/* Dark olive mounting plate under the tube sockets */
+.nixie-mount-plate {
+  position: relative;
+  border-radius: 10px;
+  padding: 20px 18px 14px;
+  background:
+    radial-gradient(ellipse 75% 65% at 50% 45%, rgba(255, 92, 14, 0.11), transparent 72%),
+    linear-gradient(165deg, #24261b 0%, #171911 100%);
+  border: 1px solid #050604;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.05),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.7),
+    0 2px 4px rgba(0, 0, 0, 0.6);
+}
+.s-pos.tl { top: 7px; left: 8px; }
+.s-pos.tr { top: 7px; right: 8px; }
+
+.nixie-bank {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(10px, 2vw, 24px);
+}
+
+/* ---------- Single Nixie tube assembly ---------- */
+
+.nixie-tube {
+  position: relative;
+  width: clamp(82px, 9vw, 106px);
+  height: 198px;
+  flex: 0 0 auto;
+}
+
+.nixie-halo {
+  position: absolute;
+  left: -28px;
+  right: -28px;
+  top: -6px;
+  bottom: 14px;
+  background: radial-gradient(ellipse at 50% 56%, rgba(255, 95, 14, 0.46), rgba(255, 60, 0, 0.14) 48%, transparent 74%);
+  filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.nixie-tube.is-lit .nixie-halo { opacity: 1; }
+
+.nixie-glass {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  top: 0;
+  height: 154px;
+  border-radius: 45px 45px 24px 24px / 42px 42px 20px 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 78% 52% at 50% 56%, rgba(255, 110, 20, 0.22), rgba(90, 35, 6, 0.1) 64%, rgba(18, 13, 9, 0.3) 100%),
+    linear-gradient(90deg, rgba(210, 225, 215, 0.07) 0%, transparent 30%, transparent 72%, rgba(210, 225, 215, 0.06) 100%);
+  box-shadow:
+    inset 0 8px 12px rgba(0, 0, 0, 0.55),
+    inset 0 -10px 14px rgba(0, 0, 0, 0.65),
+    inset 3px 0 6px rgba(255, 255, 255, 0.06),
+    inset -3px 0 6px rgba(255, 255, 255, 0.04),
+    0 3px 10px rgba(0, 0, 0, 0.5);
+  transition: background 0.2s;
+}
+.nixie-tube:not(.is-lit) .nixie-glass {
+  background: linear-gradient(90deg, rgba(210, 225, 215, 0.08) 0%, rgba(25, 28, 24, 0.2) 40%, rgba(25, 28, 24, 0.2) 70%, rgba(210, 225, 215, 0.06) 100%);
+}
+
+.nixie-cathodes {
+  position: absolute;
+  inset: 22px 0 26px;
+}
+
+.nixie-cathodes span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(66px, 7.4vw, 88px);
+  font-weight: 400;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1.1px rgba(255, 110, 50, 0.11);
+  transform: scale(var(--cs, 1));
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+
+/* Active neon cathode: bent-wire numeral outline glowing plasma-orange */
+.nixie-cathodes span.lit {
+  transform: scale(1.03);
+  z-index: 12;
+  color: rgba(255, 178, 112, 0.34);
+  -webkit-text-stroke: 2.3px #ff7b24;
+  text-shadow:
+    0 0 3px rgba(255, 218, 175, 0.95),
+    0 0 9px rgba(255, 105, 20, 0.95),
+    0 0 22px rgba(255, 65, 0, 0.85),
+    0 0 46px rgba(255, 55, 0, 0.6);
+}
+
+.nixie-tube:not(.is-lit) .nixie-cathodes span {
+  -webkit-text-stroke: 1px rgba(160, 120, 100, 0.085);
+}
+
+/* Fine wire anode mesh cylinder (in front of cathodes, behind glass reflection) */
+.nixie-mesh {
+  position: absolute;
+  inset: 0;
+  z-index: 24;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(190, 172, 150, 0.18) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(190, 172, 150, 0.13) 0 1px, transparent 1px 6px);
+  -webkit-mask-image: radial-gradient(ellipse 86% 92% at 50% 52%, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.3));
+  mask-image: radial-gradient(ellipse 86% 92% at 50% 52%, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.3));
+}
+
+.nixie-shine {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg,
+      rgba(255, 255, 255, 0.38) 0%,
+      rgba(255, 255, 255, 0.14) 4.5%,
+      rgba(255, 255, 255, 0.03) 10%,
+      transparent 16%,
+      transparent 85%,
+      rgba(255, 255, 255, 0.14) 94%,
+      rgba(255, 255, 255, 0.32) 100%),
+    radial-gradient(ellipse 52% 14% at 43% 5%, rgba(255, 255, 255, 0.42), transparent 80%),
+    linear-gradient(180deg, transparent 78%, rgba(0, 0, 0, 0.32) 100%);
+}
+
+/* Cathode ignition flicker on digit change */
+.nixie-tube.is-igniting .nixie-cathodes span.lit {
+  animation: nixieIgnite 0.22s steps(1, end) 1;
+}
+@keyframes nixieIgnite {
+  0% { opacity: 0.12; }
+  22% { opacity: 1; }
+  42% { opacity: 0.28; }
+  62% { opacity: 0.96; }
+  80% { opacity: 0.55; }
+  100% { opacity: 1; }
+}
+
+/* Collar & Bakelite socket base */
+.nixie-collar {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 24px;
+  height: 15px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #2a2924 0%, #b3afa1 24%, #ebe7d8 42%, #777366 72%, #262520 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  z-index: 45;
+}
+.nixie-socket {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 26px;
+  border-radius: 3px 3px 8px 8px;
+  background: repeating-linear-gradient(90deg, #171410 0 3px, #2c2720 3px 6px);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.12),
+    inset 0 -3px 4px rgba(0, 0, 0, 0.8),
+    0 5px 8px rgba(0, 0, 0, 0.8);
+  z-index: 44;
+}
+.nixie-socket::before {
+  content: "";
+  position: absolute;
+  inset: -3px 3px auto 3px;
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #3b3932, #a8a395 45%, #3b3932);
+}
+
+.nixie-under-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 16px;
+}
+.percent-plate {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 800;
+  color: #ff9b3d;
+  text-shadow: 0 0 8px rgba(255, 115, 15, 0.75), 0 0 22px rgba(255, 80, 0, 0.35);
+  padding: 1px 11px;
+  border-radius: 5px;
+  background: rgba(255, 110, 20, 0.06);
+  border: 1px solid rgba(255, 130, 30, 0.22);
+}
+.bolt-badge {
+  color: #ffb43c;
+  filter: drop-shadow(0 0 8px rgba(255, 160, 20, 0.9));
+}
+.bolt-badge svg { width: 24px; height: 24px; }
+
+/* Inside the dark instrument hood stencil text stays warm cream on all CARC paints. */
+.instrument-hood .stencil-micro {
+  color: #c7c0a4;
+  text-shadow: 0 -1px 1px rgba(0, 0, 0, 0.75);
+}
+
+/* 10-segment indicator lens strip */
+.lens-bar {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 7px;
+  margin-top: 12px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: #0c0d09;
+  box-shadow: inset 0 3px 6px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.05);
+}
+.lens-bar span {
+  height: 12px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #2d2418, #1b160e);
+  box-shadow: inset 0 2px 2px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.06);
+}
+.lens-bar span.lit {
+  background: linear-gradient(180deg, #ffcf6e 0%, #ff8c1a 60%, #c95400 100%);
+  box-shadow: 0 0 8px rgba(255, 145, 20, 0.75), 0 0 16px rgba(255, 110, 0, 0.35), inset 0 1px 0 rgba(255, 240, 200, 0.6);
+}
+
+/* Right side of hood */
+.hood-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+.hood-side .phenolic-tag {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  padding: 8px 12px;
+}
+.hood-side .ph-value { font-size: 18px; }
+.hood-side .connector-unit { margin-top: 6px; }
+
+@media (max-width: 820px) {
+  .hood-cavity { grid-template-columns: 1fr; gap: 18px; padding: 22px 14px 16px; }
+  .hood-side { display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 10px; }
+  .hood-side .connector-unit { margin-top: 0; }
+}
+
+@media (max-width: 520px) {
+  .nixie-tube { width: 80px; height: 176px; }
+  .nixie-glass { height: 136px; }
+  .nixie-cathodes span { font-size: 64px; }
+  .nixie-bank { gap: 8px; }
+  .nixie-mount-plate { padding: 16px 8px 12px; }
+  .hood-side { grid-template-columns: 1fr 1fr; }
+  .hood-side .connector-unit { display: none; }
+}

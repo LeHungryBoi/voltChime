@@ -1,0 +1,475 @@
+/* ==========================================================================
+   AN/VC-7 — Cast CARC chassis, rubber bumpers, bail handle, pilot lamps, keypad
+   ========================================================================== */
+
+.field-stage {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 62px 28px 72px;
+}
+
+.unit-wrap {
+  position: relative;
+}
+
+/* Tubular steel bail carry handle mounted behind top lugs */
+.bail-handle {
+  position: absolute;
+  left: 80px;
+  right: 80px;
+  top: -34px;
+  height: 48px;
+  z-index: 0;
+  pointer-events: none;
+}
+.bail-bar {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 0;
+  height: 14px;
+  border-radius: 7px 7px 0 0;
+  background: linear-gradient(180deg, #7f8278 0%, #55584f 35%, #2f312b 80%, #1b1c18 100%);
+  box-shadow: 0 -1px 1px rgba(255,255,255,.35), 0 -6px 12px rgba(0,0,0,.5);
+}
+.bail-grip {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  width: 210px;
+  height: 18px;
+  margin-left: -105px;
+  border-radius: 8px;
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,.35) 0 3px, transparent 3px 7px),
+    linear-gradient(180deg, #383931 0%, #23241f 50%, #121310 100%);
+  box-shadow: inset 0 2px 2px rgba(255,255,255,.12), 0 -3px 8px rgba(0,0,0,.55);
+}
+.bail-lug {
+  position: absolute;
+  bottom: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #6c6f65, #3c3e37);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.3), 0 3px 5px rgba(0,0,0,.5);
+}
+.bail-lug-l { left: 0; }
+.bail-lug-r { right: 0; }
+
+.chassis {
+  position: relative;
+  border-radius: 22px;
+  border: 1px solid var(--paint-edge-lo);
+  box-shadow:
+    inset 0 2px 0 var(--paint-edge-hi),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.45),
+    0 3px 0 var(--extrude-1),
+    0 6px 0 var(--extrude-2),
+    0 10px 0 var(--extrude-3),
+    0 14px 0 #0d0e0a,
+    0 26px 36px rgba(0, 0, 0, 0.5),
+    0 58px 100px rgba(0, 0, 0, 0.72);
+  padding: 32px 38px 22px;
+  isolation: isolate;
+}
+
+.chassis-surface {
+  position: absolute;
+  inset: 0;
+  border-radius: 21px;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--paint-hi) 0%, var(--paint-mid) 45%, var(--paint-lo) 100%);
+  z-index: 0;
+}
+.chassis-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--stipple);
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+}
+.chassis-surface::after {
+  /* subtle edge grime & wear vignette */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.32), inset 0 0 3px rgba(0, 0, 0, 0.6);
+}
+
+.paint-sheen {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    560px circle at var(--mx, 30%) var(--my, 10%),
+    rgba(255, 255, 230, 0.12),
+    transparent 65%
+  );
+  pointer-events: none;
+}
+
+.chassis-content {
+  position: relative;
+  z-index: 3;
+}
+
+/* Thick molded black rubber corner bumpers with grip ribs */
+.rubber-bumper {
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  z-index: 6;
+  background:
+    repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0 3px, rgba(0,0,0,.18) 3px 6px),
+    linear-gradient(145deg, #343630 0%, #1f201c 45%, #121310 100%);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.16),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.8),
+    0 4px 8px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+}
+.rb-tl { top: -7px; left: -7px; border-radius: 24px 8px 14px 8px; border-top: 3px solid #3d3f38; }
+.rb-tr { top: -7px; right: -7px; border-radius: 8px 24px 8px 14px; border-top: 3px solid #3d3f38; }
+.rb-bl { bottom: -9px; left: -7px; border-radius: 8px 14px 24px 8px; }
+.rb-br { bottom: -9px; right: -7px; border-radius: 14px 8px 8px 24px; }
+
+/* Bolts / hex screws */
+.screw {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #cfd0c6, #7b7c72 50%, #383933 100%);
+  box-shadow: 0 1px 2px rgba(0,0,0,.8), inset 0 1px 1px rgba(255,255,255,.55);
+  pointer-events: none;
+}
+.screw::after {
+  content: "";
+  position: absolute;
+  left: 3px; right: 3px; top: 5px;
+  height: 3px;
+  background: #24251f;
+  transform: rotate(var(--rot, 0deg));
+  border-radius: 1px;
+}
+
+/* Riveted yellow/black warning stripe rail */
+.hazard-bar {
+  height: 14px;
+  margin: 16px 0 22px;
+  border-radius: 3px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.22) 0%, transparent 35%, rgba(0,0,0,.38) 100%),
+    repeating-linear-gradient(-45deg, #cfa022 0 13px, #1b1b15 13px 26px);
+  background-blend-mode: normal, normal;
+  border: 1px solid rgba(0, 0, 0, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 2px 4px rgba(0, 0, 0, 0.55);
+  position: relative;
+  overflow: hidden;
+}
+.hazard-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--stipple);
+  opacity: 0.3;
+  mix-blend-mode: overlay;
+}
+
+/* ---------- Header block ---------- */
+
+.mil-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  flex-wrap: wrap;
+  padding: 0 6px;
+}
+
+.stencil-title {
+  font-family: var(--font-mono);
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  line-height: 1.05;
+  color: var(--stencil-bright);
+  text-shadow: 0 -1px 1px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.stencil-sub {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--stencil-dim);
+}
+
+.serial-stencil-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 7px 11px;
+  border: 2px solid var(--stencil-dim);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--stencil);
+  background: rgba(0, 0, 0, 0.12);
+}
+.serial-small { font-size: 10px; color: var(--stencil-dim); }
+
+/* ---------- Neon pilot lamps in chrome threaded bezels ---------- */
+
+.pilot-cluster {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.18);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+.pilot-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.pilot-neon {
+  position: relative;
+  display: inline-block;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: radial-gradient(circle at 36% 28%, #5c5e50 0%, #2f3129 45%, #141510 100%);
+  box-shadow:
+    0 0 0 3px #262722,
+    0 0 0 4.5px #8a8b80,
+    0 0 0 5.5px rgba(0, 0, 0, 0.7),
+    inset 0 2px 3px rgba(0, 0, 0, 0.8),
+    0 2px 2px rgba(0, 0, 0, 0.45);
+}
+.pilot-neon::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  width: 5px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+}
+.pilot-green.is-on {
+  background: radial-gradient(circle at 38% 32%, #eaffef 0%, #52ff8d 26%, #14c95a 62%, #065e28 100%);
+  box-shadow:
+    0 0 0 3px #262722, 0 0 0 4.5px #8a8b80, 0 0 0 5.5px rgba(0,0,0,.7),
+    0 0 14px 3px rgba(46, 235, 118, 0.65), 0 0 30px 10px rgba(46, 235, 118, 0.22);
+}
+.pilot-amber.is-on {
+  background: radial-gradient(circle at 38% 32%, #fff8e2 0%, #ffd15c 26%, #e38e12 62%, #7a4500 100%);
+  box-shadow:
+    0 0 0 3px #262722, 0 0 0 4.5px #8a8b80, 0 0 0 5.5px rgba(0,0,0,.7),
+    0 0 14px 3px rgba(255, 185, 40, 0.65), 0 0 30px 10px rgba(255, 160, 20, 0.22);
+}
+.pilot-red.is-on {
+  background: radial-gradient(circle at 38% 32%, #ffeae5 0%, #ff6b52 26%, #dc2918 62%, #6e0d04 100%);
+  box-shadow:
+    0 0 0 3px #262722, 0 0 0 4.5px #8a8b80, 0 0 0 5.5px rgba(0,0,0,.7),
+    0 0 14px 3px rgba(255, 75, 48, 0.7), 0 0 30px 10px rgba(255, 60, 30, 0.24);
+}
+.pilot-xs { width: 12px; height: 12px; }
+
+.pilot-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--stencil-dim);
+}
+
+/* ---------- Painted sub-panels bolted to main housing ---------- */
+
+.mil-bays { display: block; }
+
+.mil-panel {
+  position: relative;
+  border-radius: 12px;
+  background: linear-gradient(165deg, var(--panel-hi) 0%, var(--panel-mid) 52%, var(--panel-lo) 100%);
+  border: 1px solid var(--panel-rim);
+  box-shadow:
+    inset 0 1.5px 0 var(--paint-edge-hi),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.25),
+    0 3px 0 rgba(0, 0, 0, 0.32),
+    0 7px 14px rgba(0, 0, 0, 0.3);
+  padding: 15px 18px 18px;
+  margin-bottom: 18px;
+}
+.mil-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--stipple);
+  opacity: 0.15;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+.mil-panel > * { position: relative; z-index: 1; }
+
+/* ---------- Bayonet circular connector (decorative hardware) ---------- */
+
+.connector-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.bayonet-shell {
+  position: relative;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background:
+    conic-gradient(from 20deg, #d5d4cb, #77786e, #c9c8bf, #66675e, #d5d4cb, #77786e, #d5d4cb);
+  box-shadow:
+    0 4px 7px rgba(0, 0, 0, 0.65),
+    inset 0 2px 2px rgba(255, 255, 255, 0.65),
+    inset 0 -3px 4px rgba(0, 0, 0, 0.55);
+}
+.bayonet-lug {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, #cfcfc6, #707168);
+  box-shadow: 0 1px 2px rgba(0,0,0,.5);
+}
+.bl-1 { top: -4px; left: 25px; }
+.bl-2 { bottom: 3px; left: -4px; transform: rotate(40deg); }
+.bl-3 { bottom: 3px; right: -4px; transform: rotate(-40deg); }
+
+.bayonet-insert {
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 32%, #2d3324 0%, #1a1e15 70%, #0e100a 100%);
+  box-shadow: inset 0 3px 6px rgba(0,0,0,.85), 0 0 0 2px #3c3d37;
+  display: grid;
+  grid-template-columns: repeat(2, 7px);
+  grid-auto-rows: 7px;
+  place-content: center;
+  gap: 5px;
+}
+.bayonet-insert i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #060705 0 2px, #7d6d3c 2.5px, #3f371c 100%);
+}
+
+/* ---------- Bottom backlit rubber keypad dock ---------- */
+
+.keypad-dock {
+  position: relative;
+  z-index: 10;
+  margin-top: 10px;
+}
+
+.keypad-well {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 12px 14px 14px;
+  border-radius: 13px;
+  background:
+    linear-gradient(180deg, #23251d 0%, #151710 100%);
+  border: 1px solid #0b0c08;
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, 0.85),
+    0 -2px 0 rgba(255, 255, 255, 0.06),
+    0 10px 22px rgba(0, 0, 0, 0.55);
+}
+
+.keypad-key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 58px;
+  border-radius: 9px;
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(255, 255, 255, 0.06), transparent 70%),
+    linear-gradient(180deg, #3a3d32 0%, #292b23 65%, #21231c 100%);
+  border: 1px solid #11120d;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -3px 4px rgba(0, 0, 0, 0.5),
+    0 5px 0 #0d0e0a,
+    0 8px 10px rgba(0, 0, 0, 0.45);
+  color: #b4b59c;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s;
+}
+.keypad-key:hover { color: #e4e5c8; }
+.keypad-key:active {
+  transform: translateY(4px);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.6), 0 1px 0 #0d0e0a;
+}
+.keypad-key.is-active {
+  color: #eaffd8;
+  background:
+    radial-gradient(ellipse at 50% 55%, rgba(140, 230, 90, 0.28), transparent 78%),
+    linear-gradient(180deg, #303529 0%, #252920 100%);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.6),
+    inset 0 0 16px rgba(120, 220, 90, 0.16),
+    0 2px 0 #0d0e0a;
+  transform: translateY(3px);
+}
+.kk-label {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+.keypad-key.is-active .kk-label {
+  text-shadow: 0 0 10px rgba(150, 255, 110, 0.65);
+}
+.kk-bar {
+  width: 34px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.55);
+}
+.keypad-key.is-active .kk-bar {
+  background: #8bf26e;
+  box-shadow: 0 0 10px rgba(139, 242, 110, 0.9);
+}
+
+@media (max-width: 760px) {
+  .field-stage { padding: 52px 12px 46px; }
+  .chassis { padding: 30px 20px 16px; }
+  .bail-handle { left: 50px; right: 50px; }
+  .mil-header { gap: 14px; margin-top: 22px; padding: 10px 8px 2px; }
+  .stencil-brand { flex-basis: 100%; }
+  .pilot-cluster { margin-left: 0; gap: 18px; padding: 7px 12px; }
+  .serial-stencil-box { margin-left: auto; }
+  .stencil-title { font-size: 24px; }
+}
+
+@media (max-width: 420px) {
+  .pilot-cluster { gap: 13px; padding: 6px 10px; }
+  .pilot-neon { width: 16px; height: 16px; }
+  .serial-stencil-box { font-size: 10.5px; padding: 6px 8px; }
+}

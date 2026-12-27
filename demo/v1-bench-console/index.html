@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoltChime VC-800 — Bench Console Concept</title>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/chassis.css" />
+  <link rel="stylesheet" href="css/controls.css" />
+  <link rel="stylesheet" href="css/header.css" />
+  <link rel="stylesheet" href="css/monitor.css" />
+  <link rel="stylesheet" href="css/voices.css" />
+  <link rel="stylesheet" href="css/settings.css" />
+  <link rel="stylesheet" href="css/modals.css" />
+  <!--
+    ============================================================================
+    VOLTCHIME UI REDESIGN — VERSION 1: "VC-800 BENCH CONSOLE"
+    ============================================================================
+    Concept: A benchtop precision battery-annunciation instrument in bead-blasted
+    anodized gunmetal (switchable to light bead-blasted aluminum via Settings >
+    Appearance). Smoked-glass amber VFD readout, analog moving-coil VU meter with
+    spring-damped needle, knurled rotary selector, MS-style bat toggle switches,
+    sculpted PBT keycaps, and rack-style voice pack modules.
+
+    STRICT UI COPY RULE:
+      No behavior/explainer sentences appear anywhere in the rendered UI (or in
+      hover tooltips). Only hardware silkscreen labels, values, units, badges,
+      and serial markings are printed. All behavior documentation lives here in
+      comments and in JS comments.
+
+    BEHAVIOR MAP (implemented across modular js/*.js files):
+      Header / Navigation:
+        - F1 / F2 / F3 interlock function keys switch Monitor / Voices / Settings
+          bays; selected key stays physically latched with an orange LED bar.
+        - Top jewel lamps mirror real state: MONITOR lamp = passive service alive
+          (emerald), HOLD lamp = paused flag active (amber).
+
+      Monitor bay:
+        - Master bat switch ("MONITOR") toggles Passive Battery Monitor and the
+          simulated foreground service; when OFF, header lamp goes dark and VFD
+          status reads STANDBY (turning back ON restores ACTIVE unless paused).
+        - "PAUSE" bat switch mirrors `paused` (shared with Quick Settings tile):
+          flips HOLD amber lamp on, VFD tag to PAUSED, suppresses auto triggers.
+          Manual previews still sound (preview keys bypass pause).
+        - "DISCHARGE" / "CHARGE" bat switches control direction enable flags.
+        - Rotary selector ("INTERVAL") has two detents: 10% (-38 deg) and 20%
+          (+38 deg). Rotate by clicking knob (cycles detent), clicking 10%/20%
+          scale legends, dragging vertically/rotationally, or mouse wheel. Plays
+          a detent tick and updates discharge/charge thresholds + step keys.
+        - "DC IN" miniature toggle simulates USB charging connection for visual
+          preview of CHARGING state (amber VFD/needle/bolt) vs DISCHARGING.
+        - VFD window: amber phosphor digits with unlit "88" segment ghosts, glass
+          reflection, 10-segment phosphor bargraph, next-boundary readout, and
+          active output-mode code (PK:nn / TTS:EN / TTS:JA / CHIME).
+        - Analog VU meter: spring-physics needle tracks battery percentage and
+          physically kicks/bounces whenever a step preview plays.
+        - 10 sculpted step keys (10%..100%): momentary press travel + mechanical
+          click + synthesized dual-tone chime (Web Audio API, offline) + needle
+          kick. Keys at or below current battery level show lit jewel LEDs.
+        - Orange TEST bar: plays preview for the nearest step to current level.
+
+      Voices bay:
+        - Interlocking piano keys select Voice Pack / System TTS / Audio File;
+          active config faceplate swaps and Monitor VFD OUTPUT code updates.
+        - Voice Pack rack header: shows enabled count in a recessed VFD counter,
+          IMPORT .ZIP / FORMAT GUIDE buttons (visual feedback flash in demo).
+        - Each pack module has a physical bat switch + LED for enable/disable
+          (multiple packs can be enabled simultaneously, matching app contract).
+          +/− bay latch expands a 2x5 step preview pad bank (each pad previews
+          that step from this pack and flashes its LED) and, for multi-take
+          packs, the take bar (numbered solo-filter keys, last/solo take VFD
+          window, whole-take rocker switch for displayed/solo take, color-coded
+          per-take indicator dots under each step key) and EDIT TAKES key.
+        - EDIT TAKES opens the modal Take Editor bay: left 10%-100% index keys
+          jump/scroll to level bands and pulse-highlight them; each level band
+          holds take tiles that toggle that take on/off for that level only.
+        - System TTS faceplate: language interlock (English / 日本語), draggable
+          knurled potentiometers for Speech Rate (0.5x-2.0x) and Voice Pitch
+          (0.5-2.0) with VFD numeric windows (drag vertically, scroll wheel, or
+          arrow keys), RESET tone key, TTS SETTINGS key, PREVIEW key (speaks via
+          SpeechSynthesis if available, falls back to chime).
+        - Audio File faceplate: active sound readout window, SELECT FILE
+          (accepts local audio file in browser for preview only), PLAY (plays
+          selected local file or synthesized hardware chime), RESET to chime.
+
+      Settings bay:
+        - Language interlock: English / 简体中文 / 繁體中文 selection lamps.
+        - Appearance selector: System / Light / Dark physically changes chassis
+          finish (Light = warm brushed aluminum, Dark = anodized gunmetal,
+          System follows OS prefers-color-scheme).
+        - Audio & Startup: bat switches for Mute in Silent / DND and Auto-Start
+          After Reboot; Media / Notification channel interlock keys. Enabling
+          Mute in Silent / DND also lights the amber DND MUTE indicator lamp on
+          the Monitor control strip when DND simulation is active.
+        - Audio Interruption: 6 numbered bat-switch bays (Only While Locked,
+          Pause for Media, Pause for Calls, Pause for Alarms, Pause for Voice
+          Assistant, Delay for Notifications) — pure independent switches.
+        - Build & Permissions: riveted stainless serial plate with version,
+          build number, storage total (updates as packs toggle/import), green
+          notification permission lamp, and Copy Link key (writes repo URL to
+          clipboard when permitted, flashes its green status LED either way).
+    ============================================================================
+  -->
+</head>
+<body data-finish="dark">
+  <!-- SVG symbol library: icons & reusable hardware parts (invisible defs) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="currentColor"/></symbol>
+      <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z" fill="currentColor"/></symbol>
+      <symbol id="i-battery" viewBox="0 0 24 24"><path d="M15.7 4H14V2h-4v2H8.3C7.6 4 7 4.6 7 5.3v15.4c0 .7.6 1.3 1.3 1.3h7.4c.7 0 1.3-.6 1.3-1.3V5.3C17 4.6 16.4 4 15.7 4zM15 18H9V8h6v10z" fill="currentColor"/></symbol>
+      <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 10h2v4H3zm4-5h2v14H7zm4-3h2v20h-2zm4 5h2v10h-2zm4-3h2v16h-2z" fill="currentColor"/></symbol>
+      <symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 6h10v2H3zm12 0h6v2h-6zM3 11h4v2H3zm6 0h12v2H9zM3 16h12v2H3zm14 0h4v2h-4z" fill="currentColor"/><circle cx="14" cy="7" r="2.6" fill="currentColor"/><circle cx="8" cy="12" r="2.6" fill="currentColor"/><circle cx="16" cy="17" r="2.6" fill="currentColor"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M6 7h12l-1 14H7L6 7zm3-3h6l1 2H8l1-2zM4 6h16v2H4z" fill="currentColor"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v3H5v12h14V10h-2V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9zm3 4a2 2 0 0 1 1 3.7V20h-2v-2.3A2 2 0 0 1 12 14z" fill="currentColor"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z" fill="currentColor"/></symbol>
+      <symbol id="i-zip" viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-9 12H9v-2h2v2zm0-4H9v-2h2v2zm0-4H9V8h2v2z" fill="currentColor"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="bench-stage">
+    <!-- ==========================================================================
+         MAIN CHASSIS SHELL — extruded anodized aluminum slab with Torx corner screws
+         ========================================================================== -->
+    <div class="chassis" id="chassis">
+      <div class="metal-sheen" aria-hidden="true"></div>
+      <span class="screw chassis-screw s-tl" style="--rot:23deg"></span>
+      <span class="screw chassis-screw s-tr" style="--rot:71deg"></span>
+      <span class="screw chassis-screw s-bl" style="--rot:-40deg"></span>
+      <span class="screw chassis-screw s-br" style="--rot:112deg"></span>
+
+      <!-- ========================================================================
+           HEADER / FRONT-PANEL IDENTITY & FUNCTION SELECTOR STRIP
+           ======================================================================== -->
+      <header class="front-header">
+        <div class="nameplate-block">
+          <div class="brand-row">
+            <span class="brand-bolt"><svg><use href="#i-bolt"/></svg></span>
+            <h1 class="brand-name">VOLTCHIME</h1>
+          </div>
+          <div class="brand-sub">VC-800 &middot; BATTERY VOICE MONITOR</div>
+        </div>
+
+        <div class="header-lamps" aria-label="Service status lamps">
+          <div class="lamp-unit">
+            <span class="led led-emerald is-on" id="lamp-service"></span>
+            <span class="lamp-label">MONITOR</span>
+          </div>
+          <div class="lamp-unit">
+            <span class="led led-amber" id="lamp-hold"></span>
+            <span class="lamp-label">HOLD</span>
+          </div>
+        </div>
+
+        <!-- Behavior: F1/F2/F3 switch active workspace bay (monitor / voices / settings). -->
+        <nav class="fn-dock" aria-label="Main bays">
+          <div class="fn-well">
+            <button class="fn-key is-latched" data-tab="monitor" aria-pressed="true">
+              <span class="fn-code">F1</span>
+              <span class="fn-face"><svg><use href="#i-battery"/></svg><span>MONITOR</span></span>
+              <span class="fn-lamp"></span>
+            </button>
+            <button class="fn-key" data-tab="voices" aria-pressed="false">
+              <span class="fn-code">F2</span>
+              <span class="fn-face"><svg><use href="#i-wave"/></svg><span>VOICES</span></span>
+              <span class="fn-lamp"></span>
+            </button>
+            <button class="fn-key" data-tab="settings" aria-pressed="false">
+              <span class="fn-code">F3</span>
+              <span class="fn-face"><svg><use href="#i-tune"/></svg><span>SETTINGS</span></span>
+              <span class="fn-lamp"></span>
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      <div class="groove-divider"></div>
+
+      <!-- ========================================================================
+           BAY 1: MONITOR
+           ======================================================================== -->
+      <main class="bay-stack">
+        <section class="tab-panel is-active" id="tab-monitor" data-panel="monitor">
+          <div class="hero-grid">
+            <!-- VFD readout module -->
+            <div class="plate vfd-module">
+              <span class="screw plate-screw ps-tl" style="--rot:14deg"></span>
+              <span class="screw plate-screw ps-tr" style="--rot:82deg"></span>
+              <span class="screw plate-screw ps-bl" style="--rot:-33deg"></span>
+              <span class="screw plate-screw ps-br" style="--rot:55deg"></span>
+              <div class="plate-silk"><span>FLUORESCENT READOUT</span><span>DP-01</span></div>
+              <div class="vfd-bezel">
+                <div class="vfd-glass" id="vfd-glass">
+                  <div class="vfd-topline">
+                    <span class="vfd-tag" id="vfd-batt-state">DISCHARGING</span>
+                    <span class="vfd-bolt" id="vfd-bolt" hidden><svg><use href="#i-bolt"/></svg></span>
+                    <span class="vfd-spacer"></span>
+                    <span class="vfd-out-label">OUT</span>
+                    <span class="vfd-tag" id="vfd-output">PK:03</span>
+                  </div>
+                  <div class="vfd-midline">
+                    <div class="vfd-digits-wrap">
+                      <span class="vfd-ghost" aria-hidden="true">88</span>
+                      <span class="vfd-digits" id="vfd-level">80</span>
+                      <span class="vfd-unit">%</span>
+                    </div>
+                    <div class="vfd-sidecol">
+                      <span class="vfd-mini-label">NEXT</span>
+                      <div class="vfd-next-row"><span id="vfd-next">70</span><small>%</small></div>
+                      <span class="vfd-sys-tag" id="vfd-sys-state">ACTIVE</span>
+                    </div>
+                  </div>
+                  <div class="vfd-bargraph" id="vfd-bargraph" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                  <div class="vfd-specular" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Analog moving-coil VU meter module -->
+            <div class="plate vu-module">
+              <div class="plate-silk"><span>ANALOG METER</span><span>M-100</span></div>
+              <div class="vu-bezel">
+                <div class="vu-dial">
+                  <svg class="vu-svg" viewBox="0 0 320 210" aria-hidden="true">
+                    <defs>
+                      <radialGradient id="dialPaper" cx="50%" cy="32%" r="80%">
+                        <stop offset="0%" stop-color="#f7f0dc"/>
+                        <stop offset="70%" stop-color="#ebe1c5"/>
+                        <stop offset="100%" stop-color="#d2c5a1"/>
+                      </radialGradient>
+                    </defs>
+                    <rect x="0" y="0" width="320" height="210" fill="url(#dialPaper)"/>
+                    <path d="M 43.93 106.71 A 140 140 0 0 1 276.07 106.71" fill="none" stroke="#24211a" stroke-width="2.2"/>
+                    <path d="M 250.38 74.19 A 143 143 0 0 1 278.55 105.03" fill="none" stroke="#c43326" stroke-width="5"/>
+                    <path d="M 41.45 105.03 A 143 143 0 0 1 80.87 65.88" fill="none" stroke="#d98014" stroke-width="3.5" opacity=".75"/>
+                    <g id="vu-ticks"></g>
+                    <text x="160" y="124" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="14" letter-spacing="2.5" fill="#2a271f">VOLTCHIME</text>
+                    <text x="160" y="141" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="2" fill="#5d5644">CHARGE &middot; %</text>
+                  </svg>
+                  <div class="vu-needle" id="vu-needle"></div>
+                  <div class="vu-pivot"></div>
+                  <div class="vu-glass"></div>
+                </div>
+              </div>
+              <div class="vu-foot">
+                <span class="silk-micro">ZERO</span>
+                <button class="trimmer-screw" id="trimmer-btn" aria-label="Meter trim calibration"></button>
+                <span class="silk-micro">CLASS 1.5</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 10-step sculpted keybank -->
+          <!-- Behavior: Pressing any key plays a momentary preview for that percentage step
+               (plays sound + animates needle + flashes VFD) regardless of pause state.
+               Jewel LEDs on reached keys reflect current battery level vs step. -->
+          <div class="plate step-panel">
+            <div class="plate-silk">
+              <span>10% STEP GAUGE</span>
+              <span class="silk-right">KEYBANK &middot; J1–J10</span>
+            </div>
+            <div class="keybank-well" id="step-keybank"></div>
+          </div>
+
+          <!-- Monitor control panel: bat switches + rotary selector + TEST bar -->
+          <div class="controls-grid">
+            <div class="plate switch-bank-plate">
+              <div class="plate-silk"><span>MONITOR CONTROLS</span><span>BANK A</span></div>
+              <div class="switch-bank" id="monitor-switch-bank">
+                <div class="switch-cell">
+                  <div class="switch-legend">MONITOR<span>MASTER</span></div>
+                  <div class="batsw-slot-wrap">
+                    <span class="io-mark io-top">I</span>
+                    <button class="batsw is-on" role="switch" aria-checked="true" aria-label="Passive Battery Monitor" data-setting="monitoring">
+                      <span class="batsw-arm"><span class="batsw-lever"></span></span>
+                      <span class="batsw-nut"></span>
+                    </button>
+                    <span class="io-mark io-bot">O</span>
+                  </div>
+                </div>
+                <div class="switch-cell">
+                  <div class="switch-legend">PAUSE<span>HOLD</span></div>
+                  <div class="batsw-slot-wrap">
+                    <span class="io-mark io-top">I</span>
+                    <button class="batsw" role="switch" aria-checked="false" aria-label="Pause VoltChime" data-setting="paused">
+                      <span class="batsw-arm"><span class="batsw-lever"></span></span>
+                      <span class="batsw-nut"></span>
+                    </button>
+                    <span class="io-mark io-bot">O</span>
+                  </div>
+                </div>
+                <div class="switch-cell">
+                  <div class="switch-legend">DISCHARGE<span>OUTPUT</span></div>
+                  <div class="batsw-slot-wrap">
+                    <span class="io-mark io-top">I</span>
+                    <button class="batsw is-on" role="switch" aria-checked="true" aria-label="Announce While Discharging" data-setting="announceDischarging">
+                      <span class="batsw-arm"><span class="batsw-lever"></span></span>
+                      <span class="batsw-nut"></span>
+                    </button>
+                    <span class="io-mark io-bot">O</span>
+                  </div>
+                </div>
+                <div class="switch-cell">
+                  <div class="switch-legend">CHARGE<span>INPUT</span></div>
+                  <div class="batsw-slot-wrap">
+                    <span class="io-mark io-top">I</span>
+                    <button class="batsw is-on" role="switch" aria-checked="true" aria-label="Announce While Charging" data-setting="announceCharging">
+                      <span class="batsw-arm"><span class="batsw-lever"></span></span>
+                      <span class="batsw-nut"></span>
+                    </button>
+                    <span class="io-mark io-bot">O</span>
+                  </div>
+                </div>
+              </div>
+              <div class="bank-foot">
+                <span class="lamp-inline"><span class="led led-emerald is-on" id="lamp-bank-svc"></span>SERVICE</span>
+                <span class="lamp-inline"><span class="led led-amber" id="lamp-dnd-mute"></span>DND MUTE</span>
+              </div>
+            </div>
+
+            <div class="plate interval-plate">
+              <div class="plate-silk"><span>INTERVAL SELECT</span><span>SW-10/20</span></div>
+              <div class="interval-body">
+                <div class="rotary-assembly" id="interval-rotary">
+                  <span class="rot-scale-label lbl-10" data-interval="10">10%</span>
+                  <span class="rot-scale-label lbl-20" data-interval="20">20%</span>
+                  <svg class="rot-ring" viewBox="0 0 180 180" aria-hidden="true">
+                    <path d="M 45.4 63.3 A 60 60 0 0 1 134.6 63.3" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="1.5"/>
+                    <g class="rot-ticks" fill="none" stroke="#d8d4c8" stroke-width="2">
+                      <line x1="90" y1="14" x2="90" y2="24" transform="rotate(-38 90 90)"/>
+                      <line x1="90" y1="14" x2="90" y2="24" transform="rotate(38 90 90)"/>
+                    </g>
+                  </svg>
+                  <button class="knob knob-lg" id="interval-knob" aria-label="Announcement Interval" style="--rot:-38deg">
+                    <span class="knob-knurl"></span>
+                    <span class="knob-cap"><span class="knob-pointer"></span></span>
+                    <span class="knob-gloss"></span>
+                  </button>
+                </div>
+                <div class="interval-readout">
+                  <div class="mini-vfd"><span class="mini-vfd-lbl">STEP</span><span id="interval-readout">10%</span></div>
+                  <!-- Behavior: Toggles simulated external DC charger input (charging vs discharging state). -->
+                  <div class="dc-in-unit">
+                    <span class="silk-micro">DC IN</span>
+                    <button class="minitoggle" id="sim-charge-toggle" role="switch" aria-checked="false" aria-label="Simulated DC charger input"><span></span></button>
+                  </div>
+                </div>
+              </div>
+              <button class="orange-bar" id="test-now-btn">
+                <span class="ob-icon"><svg><use href="#i-speaker"/></svg></span>
+                <span class="ob-label">TEST</span>
+                <span class="ob-step" id="test-now-step">80%</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================================
+             BAY 2: VOICES
+             ======================================================================== -->
+        <section class="tab-panel" id="tab-voices" data-panel="voices" hidden>
+          <!-- Behavior: 3 interlocking pushbuttons select OutputMode (VOICE_PACK, TTS, AUDIO_FILE).
+               Latched key stays depressed; selects corresponding config faceplate below. -->
+          <div class="plate mode-plate">
+            <div class="plate-silk"><span>VOICE OUTPUT MODE</span><span>SELECTOR</span></div>
+            <div class="interlock-row interlock-3" id="mode-interlock">
+              <button class="interlock-key is-latched" data-mode="VOICE_PACK" aria-pressed="true">
+                <span class="ik-led"></span><span class="ik-text">Voice Pack</span>
+              </button>
+              <button class="interlock-key" data-mode="TTS" aria-pressed="false">
+                <span class="ik-led"></span><span class="ik-text">System TTS</span>
+              </button>
+              <button class="interlock-key" data-mode="AUDIO_FILE" aria-pressed="false">
+                <span class="ik-led"></span><span class="ik-text">Audio File</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- System TTS config faceplate -->
+          <div class="plate config-plate" id="config-tts" hidden>
+            <div class="plate-silk"><span>SYSTEM TEXT-TO-SPEECH</span><span class="lamp-inline"><span class="led led-emerald is-on"></span>TTS</span></div>
+            <div class="tts-layout">
+              <div class="tts-lang-col">
+                <div class="field-engraving">LANGUAGE</div>
+                <div class="interlock-row" id="tts-lang-interlock">
+                  <button class="interlock-key is-latched" data-lang="EN" aria-pressed="true"><span class="ik-led"></span><span class="ik-text">English</span></button>
+                  <button class="interlock-key" data-lang="JA" aria-pressed="false"><span class="ik-led"></span><span class="ik-text">日本語</span></button>
+                </div>
+                <div class="tts-sample-well">
+                  <span class="silk-micro">SAMPLE</span>
+                  <span class="sample-phrase" id="tts-sample-phrase">eighty percent</span>
+                </div>
+                <div class="tts-btn-row">
+                  <button class="keycap-btn keycap-orange" id="tts-preview-btn"><svg><use href="#i-speaker"/></svg><span>PREVIEW</span></button>
+                  <button class="keycap-btn" id="tts-reset-btn"><span>RESET</span></button>
+                </div>
+                <button class="keycap-btn full-w" id="tts-settings-btn">TTS SETTINGS</button>
+              </div>
+              <div class="tts-pots-col">
+                <div class="pot-unit">
+                  <div class="pot-ring" data-pot="rate">
+                    <div class="pot-ticks"></div>
+                    <div class="knob knob-pot" id="pot-rate" role="slider" tabindex="0" aria-label="Speech Rate" aria-valuemin="0.5" aria-valuemax="2" aria-valuenow="1" style="--rot:0deg">
+                      <span class="knob-knurl"></span>
+                      <span class="knob-cap"><span class="knob-pointer"></span></span>
+                      <span class="knob-gloss"></span>
+                    </div>
+                  </div>
+                  <div class="pot-caption">SPEECH RATE</div>
+                  <div class="mini-vfd mini-vfd-wide" id="pot-rate-val">1.00&times;</div>
+                </div>
+                <div class="pot-unit">
+                  <div class="pot-ring" data-pot="pitch">
+                    <div class="pot-ticks"></div>
+                    <div class="knob knob-pot" id="pot-pitch" role="slider" tabindex="0" aria-label="Voice Pitch" aria-valuemin="0.5" aria-valuemax="2" aria-valuenow="1" style="--rot:0deg">
+                      <span class="knob-knurl"></span>
+                      <span class="knob-cap"><span class="knob-pointer"></span></span>
+                      <span class="knob-gloss"></span>
+                    </div>
+                  </div>
+                  <div class="pot-caption">VOICE PITCH</div>
+                  <div class="mini-vfd mini-vfd-wide" id="pot-pitch-val">1.00</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Audio File config faceplate -->
+          <div class="plate config-plate" id="config-file" hidden>
+            <div class="plate-silk"><span>DEFAULT AUDIO FILE</span><span>SLOT B</span></div>
+            <div class="file-window-well">
+              <span class="silk-micro">ACTIVE SOUND</span>
+              <div class="file-name-row">
+                <span class="led led-emerald is-on"></span>
+                <span class="file-name" id="file-name-label">Built-in Hardware Chime</span>
+              </div>
+            </div>
+            <div class="file-btn-row">
+              <!-- Behavior: Opens hidden <input type="file" accept="audio/*"> to preview a local sound. -->
+              <input type="file" id="audio-file-input" accept="audio/*" hidden />
+              <button class="keycap-btn" id="file-pick-btn">SELECT FILE</button>
+              <button class="keycap-btn keycap-orange" id="file-play-btn"><svg><use href="#i-play"/></svg><span>PLAY</span></button>
+              <button class="keycap-btn" id="file-reset-btn">RESET</button>
+            </div>
+          </div>
+
+          <!-- Voice Pack rack -->
+          <div id="pack-rack" >
+            <div class="plate pack-header-plate">
+              <div class="plate-silk"><span>VOICE PACKS</span><span>RACK BUS A</span></div>
+              <div class="pack-header-row">
+                <div class="mini-vfd counter-vfd"><span class="mini-vfd-lbl">ENABLED</span><span id="pack-enabled-count">03 / 11</span></div>
+                <div class="pack-header-btns">
+                  <button class="keycap-btn" id="pack-import-btn"><svg><use href="#i-zip"/></svg><span>IMPORT .ZIP</span></button>
+                  <input type="file" id="pack-zip-input" accept=".zip,application/zip" hidden />
+                  <button class="keycap-btn" id="pack-guide-btn"><span>FORMAT GUIDE</span></button>
+                </div>
+              </div>
+            </div>
+            <div class="pack-list" id="pack-list"></div>
+          </div>
+        </section>
+
+        <!-- ========================================================================
+             BAY 3: SETTINGS
+             ======================================================================== -->
+        <section class="tab-panel" id="tab-settings" data-panel="settings" hidden>
+          <div class="settings-grid">
+            <div class="plate">
+              <div class="plate-silk"><span>APP INTERFACE LANGUAGE</span><span>LC-3</span></div>
+              <div class="interlock-row interlock-3" id="app-lang-interlock">
+                <button class="interlock-key is-latched" data-applang="en" aria-pressed="true"><span class="ik-text">English</span></button>
+                <button class="interlock-key" data-applang="zh-CN" aria-pressed="false"><span class="ik-text">简体中文</span></button>
+                <button class="interlock-key" data-applang="zh-TW" aria-pressed="false"><span class="ik-text">繁體中文</span></button>
+              </div>
+            </div>
+
+            <div class="plate">
+              <div class="plate-silk"><span>APPEARANCE</span><span>FINISH</span></div>
+              <!-- Behavior: Switches chassis material finish (System follows OS scheme). -->
+              <div class="interlock-row interlock-3" id="theme-interlock">
+                <button class="interlock-key" data-theme="system" aria-pressed="false"><span class="ik-text">System</span></button>
+                <button class="interlock-key" data-theme="light" aria-pressed="false"><span class="ik-text">Light</span></button>
+                <button class="interlock-key is-latched" data-theme="dark" aria-pressed="true"><span class="ik-text">Dark</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="plate">
+            <div class="plate-silk"><span>AUDIO &amp; STARTUP</span><span>BANK B</span></div>
+            <div class="setting-line">
+              <span class="setting-label">Mute in Silent / DND</span>
+              <button class="batsw batsw-h" role="switch" aria-checked="false" aria-label="Mute in Silent / DND" data-setting="muteDnd">
+                <span class="batsw-arm"><span class="batsw-lever"></span></span><span class="batsw-nut"></span>
+              </button>
+            </div>
+            <div class="groove-divider soft"></div>
+            <div class="setting-line">
+              <span class="setting-label">Auto-Start After Reboot</span>
+              <button class="batsw batsw-h is-on" role="switch" aria-checked="true" aria-label="Auto-Start After Reboot" data-setting="autoBoot">
+                <span class="batsw-arm"><span class="batsw-lever"></span></span><span class="batsw-nut"></span>
+              </button>
+            </div>
+            <div class="groove-divider soft"></div>
+            <div class="setting-line">
+              <span class="setting-label">Audio Output Channel</span>
+              <div class="interlock-row interlock-inline" id="channel-interlock">
+                <button class="interlock-key is-latched" data-channel="MEDIA" aria-pressed="true"><span class="ik-text">Media</span></button>
+                <button class="interlock-key" data-channel="NOTIFICATION" aria-pressed="false"><span class="ik-text">Notification</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="plate">
+            <div class="plate-silk"><span>AUDIO INTERRUPTION</span><span>BANK G</span></div>
+            <div class="guard-grid">
+              <div class="guard-cell">
+                <span class="guard-num">01</span>
+                <span class="guard-label">Only While Locked</span>
+                <button class="batsw batsw-h" role="switch" aria-checked="false" aria-label="Only While Locked" data-setting="onlyLocked"><span class="batsw-arm"><span class="batsw-lever"></span></span><span class="batsw-nut"></span></button>
+              </div>
+              <div class="guard-cell">
+                <span class="guard-num">02</span>
+                <span class="guard-label">Pause for Media</span>
+                <button class="batsw batsw-h is-on" role="switch" aria-checked="true" aria-label="Pause for Media" data-setting="guardMedia"><span class="batsw-arm"><span class="batsw-lever"></span></span><span class="batsw-nut"></span></button>
+              </div>
+              <div class="guard-cell">
+                <span class="guard-num">03</span>
+                <span class="guard-label">Pause for Calls</span>
+                <button class="batsw batsw-h is-on" role="switch" aria-checked="true" aria-label="Pause for Calls" data-setting="guardCalls"><span class="batsw-arm"><span class="batsw-lever"></span></span><span class="batsw-nut"></span></button>
+              </div>
+              <div class="guard-cell">
+                <span class="guard-num">04</span>
+                <span class="guard-label">Pause for Alarms</span>
+                <button class="batsw batsw-h is-on" role="switch" aria-checked="true" aria-label="Pause for Alarms" data-setting="guardAlarms"><span class="batsw-arm"><span class="batsw-lever"></span></span><span class="batsw-nut"></span></button>
+              </div>
+              <div class="guard-cell">
+                <span class="guard-num">05</span>
+                <span class="guard-label">Pause for Voice Assistant</span>
+                <button class="batsw batsw-h is-on" role="switch" aria-checked="true" aria-label="Pause for Voice Assistant" data-setting="guardAssistant"><span class="batsw-arm"><span class="batsw-lever"></span></span><span class="batsw-nut"></span></button>
+              </div>
+              <div class="guard-cell">
+                <span class="guard-num">06</span>
+                <span class="guard-label">Delay for Notifications</span>
+                <button class="batsw batsw-h is-on" role="switch" aria-checked="true" aria-label="Delay for Notifications" data-setting="delayNotif"><span class="batsw-arm"><span class="batsw-lever"></span></span><span class="batsw-nut"></span></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Riveted stainless serial / spec plate -->
+          <div class="serial-plate-wrap">
+            <div class="serial-plate">
+              <span class="rivet r-tl"></span><span class="rivet r-tr"></span><span class="rivet r-bl"></span><span class="rivet r-br"></span>
+              <div class="serial-title">BUILD &amp; PERMISSIONS <span class="serial-stamp">QC PASS</span></div>
+              <div class="serial-rows">
+                <div class="serial-row"><span>Version</span><b>1.0.142</b></div>
+                <div class="serial-row"><span>Build Number</span><b>#142</b></div>
+                <div class="serial-row"><span>Voice Pack Storage</span><b id="spec-storage">38.4 MB</b></div>
+                <div class="serial-row">
+                  <span>Notification Permission</span>
+                  <span class="lamp-inline"><span class="led led-emerald is-on"></span><b class="granted-stamp">GRANTED</b></span>
+                </div>
+                <div class="serial-row serial-gh-row">
+                  <span class="gh-info"><span>GitHub Repository</span><small>github.com/LeHungryBoi/voltChime</small></span>
+                  <button class="keycap-btn keycap-sm" id="copy-link-btn">
+                    <span class="led led-emerald" id="copy-led"></span><span>Copy Link</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Chassis rear identity strip -->
+      <footer class="chassis-foot">
+        <span>SER. NO. 088-4210</span>
+        <span class="foot-groove"></span>
+        <span>VOLTCHIME AUDIO LAB</span>
+        <span class="foot-groove"></span>
+        <span>DC 5V &#9107;</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ============================================================================
+       TAKE EDITOR MODAL — behavior: opens from a multi-take pack's EDIT TAKES key;
+       per-level take toggles update disabledVoiceTakes for that level only.
+       ============================================================================ -->
+  <div class="modal-scrim" id="take-modal" hidden>
+    <div class="modal-chassis" role="dialog" aria-modal="true" aria-labelledby="take-modal-title">
+      <span class="screw modal-screw" style="top:12px;left:12px;--rot:30deg"></span>
+      <span class="screw modal-screw" style="top:12px;right:12px;--rot:80deg"></span>
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="take-modal-title">TAKE EDITOR</div>
+          <div class="modal-sub" id="take-modal-pack">OBY (Japanese &middot; Multi-Take)</div>
+        </div>
+        <button class="keycap-btn keycap-sm" id="take-modal-close" aria-label="Close take editor">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="take-index-rail" id="take-index-rail"></div>
+        <div class="take-level-scroll" id="take-level-scroll"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden SVG/format guide drawer modal kept label-only (technical spec sheet, not behavior prose) -->
+  <script src="js/audio.js"></script>
+  <script src="js/packs.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/monitor.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/knobs.js"></script>
+  <script src="js/voices.js"></script>
+  <script src="js/modals.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

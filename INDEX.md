@@ -94,6 +94,20 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `app/src/main/java/com/example/ui/screens/VoicePackDialogs.kt` — `VoicePackFormatGuideDialog` (with template export and a multi-take example) and `DeleteVoicePackDialog`.
 - `app/src/main/java/com/example/ui/screens/SettingsScreen.kt` — Settings tab: trilingual language switcher, audio/boot toggles, Xiaomi/HyperOS checklist, and build/permission info.
 
+## Standalone Web UI Concept Demos (`/demo/`)
+Self-contained skeuomorphic web redesigns that open offline from `file://`. No behavior prose in visible UI — behavior notes live in HTML/JS comments only.
+
+- **`demo/v1-bench-console/` ("VC-800 Bench Console")**:
+  - `index.html` — Chassis shell, Monitor (VFD + analog VU meter + keybank + bat switches + rotary), Voices (interlock modes, TTS pots, file slot, voice pack rack), Settings (language, finish, audio, interruption bank, riveted serial plate), and Take Editor modal markup, plus top-of-file behavior map comment.
+  - `css/` — `tokens.css` (fonts, dark/light aluminum palettes), `chassis.css` (slab extrusion, screws, plates, jewel LEDs), `controls.css` (bat switches, interlocks, keycaps, knobs, rocker), `header.css` (nameplate, lamps, F1–F3 dock, serial plate, rear strip), `monitor.css` (VFD glass, VU meter, step keybank, interval panel, orange TEST bar), `voices.css` (TTS layout, file bay, pack modules, take bar, clip grid), `settings.css` (settings rows, interruption guard grid), `modals.css` (Take Editor modal & tiles).
+  - `js/` — `audio.js` (Web Audio chime + click/latch/detent), `packs.js` (built-in pack metadata + take palette), `state.js` (shared demo state/helpers), `monitor.js` (VU spring loop, VFD render, preview & trigger rule), `controls.js` (switch/interlock bindings, tab selection), `knobs.js` (interval rotary + TTS pot drag/wheel/keyboard), `voices.js` (mode/TTS/file panels + pack rack + multi-take), `modals.js` (Take Editor, format spec, delete confirm), `main.js` (settings bindings, finish switch, chassis sheen, boot).
+  - `fonts/` — Local copies of `space-grotesk.ttf` and `jetbrains-mono.ttf`.
+- **`demo/v2-field-nixie/` ("AN/VC-7 Field Annunciator")**:
+  - `index.html` — Cast CARC housing with rubber bumpers/bail handle, Nixie sun-hood bay, pushbutton step bank, trigger switch bus with guarded PAUSE lid, thumbwheel + mushroom TEST + jog keys, Bakelite rotary Voices mode selector, TTS/file panels, cam-latch voice module rack, Settings + MIL-STD data plate, backlit keypad dock, and Take Editor modal markup.
+  - `css/` — `tokens.css` (Olive/Tan/Black CARC palettes, stencil & phenolic tags), `chassis.css` (cast slab, rubber bumpers, bail handle, neon pilot lamps, bayonet connector, keypad dock), `nixie.css` (hood, Nixie tube glass/mesh/cathodes/sockets, lens bar), `controls.css` (MS bat toggles, guard lid, thumbwheel, Bakelite knobs, pushbuttons, mushroom, cam latch), `monitor.css` (step pushbuttons & Monitor control layouts), `voices.css` (rotary mode labels, TTS/file panels, plug-in pack modules, take patch bar), `settings.css` (settings rows, interruption bank, MIL-STD data plate, cross-bay media queries), `modals.css` (field Take Editor modal).
+  - `js/` — `audio.js` (Web Audio chime + clicks + ratchet + cam clunk), `packs.js` (built-in pack metadata + take palette), `state.js` (shared state/helpers), `nixie.js` (Nixie tube DOM/ignition updates, pilot lamps, trigger evaluator), `controls.js` (MS switches, two-stage guard lid, thumbwheel, rotary mode knob, Bakelite pots, push groups, keypad), `voices.js` (voice pack modules + takes + TTS/file panels), `modals.js` (Take Editor, format spec, delete confirm), `main.js` (settings, CARC paint mapping, jog/test/DC-IN controls, sheen, boot).
+  - `fonts/` — Local copies of `space-grotesk.ttf` and `jetbrains-mono.ttf`.
+
 ## Resources & Bundled Assets
 - `app/src/main/res/values/strings.xml` — English UI strings (default).
 - `app/src/main/res/values-zh-rCN/strings.xml` — Simplified Chinese UI strings.

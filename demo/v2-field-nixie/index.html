@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoltChime AN/VC-7 — Field Nixie Concept</title>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/chassis.css" />
+  <link rel="stylesheet" href="css/nixie.css" />
+  <link rel="stylesheet" href="css/controls.css" />
+  <link rel="stylesheet" href="css/monitor.css" />
+  <link rel="stylesheet" href="css/voices.css" />
+  <link rel="stylesheet" href="css/settings.css" />
+  <link rel="stylesheet" href="css/modals.css" />
+  <!--
+    ============================================================================
+    VOLTCHIME UI REDESIGN — VERSION 2: "AN/VC-7 FIELD ANNUNCIATOR"
+    ============================================================================
+    Concept: A MIL-SPEC ruggedized field battery annunciator built into a cast
+    CARC-painted metal housing (olive drab / desert tan / night black finishes).
+    Three real-style IN-18 Nixie tubes display the live battery percentage behind
+    a smoked sun-hood visor. Controls are heavy MS35058 bat toggles, a guarded
+    flip-lid HOLD switch, a mechanical thumbwheel, fluted Bakelite selector knobs,
+    chrome hex-bezel illuminated pushbuttons, and plug-in radio modules with
+    over-center cam latches.
+
+    STRICT UI COPY RULE:
+      The rendered interface contains NO behavior/explainer sentences and NO
+      descriptive hover tooltips. Only stencil legends, laminated phenolic label
+      plates, numeric readouts, unit symbols, state codes and serial markings are
+      visible. Every behavioral explanation lives in these comments and in JS.
+
+    BEHAVIOR MAP (implemented in modular js/*.js):
+      Navigation:
+        - Bottom backlit rubber keypad keys MONITOR / VOICES / SETTINGS switch the
+          active bay (keys stay backlit when latched). Keypad row sits at the
+          bottom of the chassis like a field transceiver keypad.
+
+      Monitor bay:
+        - Nixie tubes: 3 neon cathode tubes show hundreds/tens/ones of battery
+          percentage. Leading zeros are unlit (only faint unlit wire cathodes and
+          mesh visible). Changing a digit triggers a brief cathode ignition flicker.
+          Warm orange bloom pools inside lit glass envelopes.
+        - Lens strip below tubes: 10 indicator lenses light up to current level.
+        - RUN pilot lamp = passive service running; CHG pilot lamp = USB/DC charge
+          active; HOLD red pilot lamp = paused flag active.
+        - MS35058 bat switches MONITOR / DISCHARGE / CHARGE toggle passive battery
+          monitor service, announce-while-discharging, and announce-while-charging.
+          Turning MONITOR off puts service into STANDBY and dims RUN lamp.
+        - Guarded PAUSE switch: first click flips the hinged safety cover up in 3D
+          and throws the inner bat switch ON (sets `paused` = true, HOLD lamp lights,
+          system window reads PAUSED). Second click throws switch OFF and swings
+          cover back down (resumes normal monitoring). Mirrors the Quick Settings
+          tile flag; manual previews still sound while paused.
+        - Thumbwheel INTERVAL: + / − paddles (or clicking reel / scrolling wheel)
+          roll the drum between 10% and 20% with ratchet sound. Sets announcement
+          step interval (Every 10% vs Every 20% using existing clips).
+        - DC IN bat toggle: simulates external charger attach/detach so users can
+          inspect CHARGING / bolt state and charging clip direction.
+        - 10 illuminated step pushbuttons (10%..100%): momentary press travel +
+          chime sound + button lamp pulse. Lens illumination inside each pushbutton
+          reflects whether current battery >= step.
+        - Orange-red mushroom TEST pushbutton: momentary heavy press + plays
+          preview for nearest 10% step to current battery level. Beside it, clicking
+          the small '+ / -' battery jog keys changes simulated battery level in
+          +/-1% steps (or jump by interval with Shift) and runs the real boundary
+          crossing rule: announces crossed boundary (nearest to current level on
+          multi-step jumps) when monitoring is on, not paused, direction enabled,
+          and step not announced within last 2 minutes.
+        - Circular AUD OUT connector is decorative hardware chrome.
+
+      Voices bay:
+        - Mode selector: 3-position fluted Bakelite rotary knob (angles -55 / 0 /
+          +55 deg). Rotate by dragging, scrolling wheel, pressing arrow keys,
+          clicking knob to advance, or clicking one of the three riveted phenolic
+          mode tags (Voice Pack / System TTS / Audio File). Selecting a mode swaps
+          config faceplate and updates OUTPUT code window on Monitor.
+        - Voice Pack header: riveted counter window shows enabled count vs total.
+          IMPORT .ZIP adds a local custom module faceplate from a chosen file name
+          (in-memory demo only, no disk writes). FORMAT GUIDE opens a technical
+          spec plate modal (file names, limits, formats only).
+        - Plug-in voice modules: enabling/disabling uses an over-center metal cam
+          latch lever — click the lever (or its frame) to swing it down (locked =
+          pack enabled, green lamp on) or up (unlatched = pack disabled, lamp off).
+          Multiple modules can be locked in simultaneously; each alert/preview
+          draws from enabled packs, falling back to TTS code when zero packs.
+          Square [+]/[−] key expands recessed preview bay:
+            - 10 round pushbuttons audition that pack's clip at 10..100% and flash.
+            - Multi-take modules show take-number pin keys (tap to solo-filter that
+              take; tap active solo key again to return to cycling all), a digital
+              take window (CYCLE / Tn / last played), a miniature bat switch for
+              enabling/disabling the displayed take across ALL levels, colored
+              indicator pips under each step key, and an EDIT TAKES slab key.
+          Custom (imported demo) modules show a DELETE pushbutton (opens a metal
+          confirmation tag: Cancel / Delete). Built-in modules carry a riveted
+          lock plate instead (protected per app contract).
+        - EDIT TAKES opens modal Take Editor: left index rail 10..100 scrolls and
+          pulse-highlights level bands; 3-column (auto-wrapped) take tiles per level
+          toggle ONLY that take at that level. Close via X, outside scrim, or Esc.
+        - System TTS: language pushbuttons English / 日本語, fluted Bakelite
+          potentiometers RATE (0.5x-2.0x) and PITCH (0.5-2.0) with drag/wheel/keys
+          and glowing numeric windows, PREVIEW (plays chime + browser TTS if
+          available), RESET (restores 1.00 / 1.00), TTS SETTINGS (lamp pulse).
+        - Audio File: SELECT FILE loads a local browser audio file for preview,
+          PLAY plays it (or synthesized hardware chime when on default), RESET
+          restores Built-in Hardware Chime. Active sound name shows in window.
+
+      Settings bay:
+        - Language pushbuttons: English / 简体中文 / 繁體中文 selection lamps.
+        - Appearance pushbuttons: System (olive drab CARC), Light (desert tan CARC
+          with dark stencil), Dark (night black CARC) — repaints unit housing.
+        - Audio & Startup: MS toggles for Mute in Silent / DND and Auto-Start
+          After Reboot; pushbuttons Media / Notification for audio channel.
+        - Audio Interruption: 6 numbered phenolic-tagged MS toggles for Only While
+          Locked, Pause for Media, Pause for Calls, Pause for Alarms, Pause for
+          Voice Assistant, Delay for Notifications. Independent switches.
+        - MIL-STD Build & Permissions data plate: model, version, build number,
+          live voice pack storage total, green Notification Permission lamp +
+          GRANTED stamp, Copy Link key (copies GitHub URL to clipboard when allowed,
+          lights green indicator LED regardless), barcode + QC ink stamp.
+    ============================================================================
+  -->
+</head>
+<body data-paint="olive">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="currentColor"/></symbol>
+      <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z" fill="currentColor"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M6 7h12l-1 14H7L6 7zm3-3h6l1 2H8l1-2zM4 6h16v2H4z" fill="currentColor"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v3H5v12h14V10h-2V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9zm3 4a2 2 0 0 1 1 3.7V20h-2v-2.3A2 2 0 0 1 12 14z" fill="currentColor"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z" fill="currentColor"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="field-stage">
+    <div class="unit-wrap">
+      <!-- Tubular steel bail carry handle above chassis (decorative hardware) -->
+      <div class="bail-handle" aria-hidden="true">
+        <span class="bail-lug bail-lug-l"></span>
+        <span class="bail-bar"></span>
+        <span class="bail-grip"></span>
+        <span class="bail-lug bail-lug-r"></span>
+      </div>
+
+      <!-- ========================================================================
+           CAST CARC CHASSIS WITH RUBBER CORNER BUMPERS
+           ======================================================================== -->
+      <div class="chassis" id="chassis">
+        <div class="chassis-surface"><div class="paint-sheen"></div></div>
+        <span class="rubber-bumper rb-tl"></span>
+        <span class="rubber-bumper rb-tr"></span>
+        <span class="rubber-bumper rb-bl"></span>
+        <span class="rubber-bumper rb-br"></span>
+
+        <div class="chassis-content">
+          <!-- Header: stencil brand, neon pilot lamps, serial box -->
+          <header class="mil-header">
+            <div class="stencil-brand">
+              <div class="stencil-title">VOLTCHIME</div>
+              <div class="stencil-sub">AN/VC-7 &middot; BATTERY VOICE MONITOR</div>
+            </div>
+
+            <div class="pilot-cluster">
+              <div class="pilot-unit">
+                <span class="pilot-neon pilot-green is-on" id="lamp-run"></span>
+                <span class="pilot-tag">RUN</span>
+              </div>
+              <div class="pilot-unit">
+                <span class="pilot-neon pilot-amber" id="lamp-chg"></span>
+                <span class="pilot-tag">CHG</span>
+              </div>
+              <div class="pilot-unit">
+                <span class="pilot-neon pilot-red" id="lamp-hold"></span>
+                <span class="pilot-tag">HOLD</span>
+              </div>
+            </div>
+
+            <div class="serial-stencil-box">
+              <span>SER 74-09812</span>
+              <span class="serial-small">QC-4</span>
+            </div>
+          </header>
+
+          <div class="hazard-bar" aria-hidden="true"></div>
+
+          <main class="mil-bays">
+            <!-- ==================================================================
+                 BAY 1: MONITOR
+                 ================================================================== -->
+            <section class="tab-panel is-active" id="tab-monitor" data-panel="monitor">
+              <!-- Sun-shaded instrument hood over Nixie tubes -->
+              <div class="instrument-hood">
+                <div class="sun-visor" aria-hidden="true"></div>
+                <div class="hood-cavity">
+                  <div class="nixie-bay">
+                    <div class="nixie-mount-plate">
+                      <span class="screw s-pos tl" style="--rot:20deg"></span>
+                      <span class="screw s-pos tr" style="--rot:64deg"></span>
+                      <div class="nixie-bank" id="nixie-bank"></div>
+                      <div class="nixie-under-row">
+                        <span class="percent-plate">%</span>
+                        <span class="stencil-micro">BATTERY CHARGE</span>
+                        <span class="bolt-badge" id="bolt-badge" hidden><svg><use href="#i-bolt"/></svg></span>
+                      </div>
+                    </div>
+                    <div class="lens-bar" id="lens-bar" aria-hidden="true">
+                      <span></span><span></span><span></span><span></span><span></span>
+                      <span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                  </div>
+
+                  <div class="hood-side">
+                    <div class="phenolic-tag">
+                      <span class="ph-label">OUTPUT</span>
+                      <span class="ph-value" id="out-code">PK-03</span>
+                    </div>
+                    <div class="phenolic-tag">
+                      <span class="ph-label">STATUS</span>
+                      <span class="ph-value" id="sys-state">ACTIVE</span>
+                    </div>
+
+                    <!-- Decorative bayonet connector -->
+                    <div class="connector-unit" aria-hidden="true">
+                      <div class="bayonet-shell">
+                        <span class="bayonet-lug bl-1"></span>
+                        <span class="bayonet-lug bl-2"></span>
+                        <span class="bayonet-lug bl-3"></span>
+                        <div class="bayonet-insert">
+                          <i></i><i></i><i></i><i></i><i></i><i></i>
+                        </div>
+                      </div>
+                      <span class="stencil-micro">AUD OUT</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Illuminated step pushbutton bank -->
+              <div class="mil-panel">
+                <div class="panel-stencil"><span>STEP ANNUNCIATOR</span><span>PB-10</span></div>
+                <div class="step-button-bank" id="step-button-bank"></div>
+              </div>
+
+              <!-- Bat switch bus + thumbwheel / mushroom test controls -->
+              <div class="mil-controls-grid">
+                <div class="mil-panel">
+                  <div class="panel-stencil"><span>TRIGGER BUS</span><span>MS35058</span></div>
+                  <div class="ms-bank">
+                    <div class="ms-cell">
+                      <div class="phenolic-label-sm">MONITOR</div>
+                      <button class="ms-toggle is-on" role="switch" aria-checked="true" aria-label="Passive Battery Monitor" data-setting="monitoring">
+                        <span class="ms-hex"></span><span class="ms-bushing"></span><span class="ms-bat"></span>
+                      </button>
+                    </div>
+                    <div class="ms-cell">
+                      <div class="phenolic-label-sm">DISCHARGE</div>
+                      <button class="ms-toggle is-on" role="switch" aria-checked="true" aria-label="Announce While Discharging" data-setting="announceDischarging">
+                        <span class="ms-hex"></span><span class="ms-bushing"></span><span class="ms-bat"></span>
+                      </button>
+                    </div>
+                    <div class="ms-cell">
+                      <div class="phenolic-label-sm">CHARGE</div>
+                      <button class="ms-toggle is-on" role="switch" aria-checked="true" aria-label="Announce While Charging" data-setting="announceCharging">
+                        <span class="ms-hex"></span><span class="ms-bushing"></span><span class="ms-bat"></span>
+                      </button>
+                    </div>
+
+                    <!-- Guarded HOLD / Pause assembly: click opens lid then throws switch; click again closes. -->
+                    <div class="ms-cell guarded-cell">
+                      <div class="guard-frame" id="guarded-pause">
+                        <span class="gf-rivet r1"></span><span class="gf-rivet r2"></span>
+                        <button class="ms-toggle ms-toggle-inner" id="guard-pause-switch" role="switch" aria-checked="false" aria-label="Pause VoltChime switch" tabindex="-1">
+                          <span class="ms-hex"></span><span class="ms-bushing"></span><span class="ms-bat"></span>
+                        </button>
+                        <div class="guard-lid" id="guard-lid">
+                          <div class="guard-lid-face"><span>GUARD</span><span class="lid-stripe"></span></div>
+                        </div>
+                      </div>
+                      <button class="phenolic-label-sm phenolic-btn" id="pause-label-btn" aria-label="Pause VoltChime">PAUSE</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mil-panel">
+                  <div class="panel-stencil"><span>INTERVAL &amp; TEST</span><span>TH-20</span></div>
+                  <div class="interval-test-row">
+                    <!-- Mechanical thumbwheel selector -->
+                    <div class="thumbwheel-unit">
+                      <div class="thumbwheel" id="interval-thumbwheel">
+                        <button class="tw-paddle tw-up" data-tw="up" aria-label="Interval up"><span>&#9650;</span></button>
+                        <button class="tw-window" id="tw-window" aria-label="Announcement Interval">
+                          <span class="tw-reel" id="tw-reel">
+                            <span class="tw-digit" data-d="0">10</span>
+                            <span class="tw-digit is-current" data-d="1">10</span>
+                            <span class="tw-digit" data-d="2">20</span>
+                          </span>
+                          <span class="tw-knurl-strip" aria-hidden="true"></span>
+                        </button>
+                        <button class="tw-paddle tw-down" data-tw="down" aria-label="Interval down"><span>&#9660;</span></button>
+                      </div>
+                      <div class="phenolic-label-sm">INTERVAL %</div>
+                    </div>
+
+                    <div class="dc-in-col">
+                      <button class="ms-toggle ms-toggle-sm" id="dc-in-toggle" role="switch" aria-checked="false" aria-label="Simulated DC charger input">
+                        <span class="ms-hex"></span><span class="ms-bushing"></span><span class="ms-bat"></span>
+                      </button>
+                      <div class="phenolic-label-sm">DC IN</div>
+                    </div>
+
+                    <div class="mushroom-col">
+                      <button class="mushroom-btn" id="test-mushroom" aria-label="Test announcement now">
+                        <span class="mushroom-collar"></span>
+                        <span class="mushroom-cap"></span>
+                      </button>
+                      <div class="mushroom-readout">
+                        <button class="jog-btn" id="jog-minus" aria-label="Decrease simulated battery">&minus;</button>
+                        <span class="test-step-tag" id="test-step-tag">80%</span>
+                        <button class="jog-btn" id="jog-plus" aria-label="Increase simulated battery">+</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ==================================================================
+                 BAY 2: VOICES
+                 ================================================================== -->
+            <section class="tab-panel" id="tab-voices" data-panel="voices" hidden>
+              <!-- Rotary Bakelite mode selector + phenolic mode tags -->
+              <div class="mil-panel">
+                <div class="panel-stencil"><span>VOICE OUTPUT MODE</span><span>SW-BAK</span></div>
+                <div class="mode-rotary-layout">
+                  <div class="bakelite-rotary-wrap">
+                    <div class="rot-arc-labels">
+                      <button class="rot-arc-lbl lbl-l" data-mode-opt="VOICE_PACK">PACK</button>
+                      <button class="rot-arc-lbl lbl-t" data-mode-opt="TTS">TTS</button>
+                      <button class="rot-arc-lbl lbl-r" data-mode-opt="AUDIO_FILE">FILE</button>
+                    </div>
+                    <button class="bakelite-knob bakelite-selector" id="mode-rotary" aria-label="Voice output mode" style="--rot:-55deg">
+                      <span class="bak-flutes"></span>
+                      <span class="bak-top"><span class="bak-pointer"></span></span>
+                    </button>
+                  </div>
+                  <div class="mode-tag-stack" id="mode-tag-stack">
+                    <button class="lamp-tag-btn is-on" data-mode-tag="VOICE_PACK" aria-pressed="true">
+                      <span class="pilot-neon pilot-amber is-on"></span><span>Voice Pack</span>
+                    </button>
+                    <button class="lamp-tag-btn" data-mode-tag="TTS" aria-pressed="false">
+                      <span class="pilot-neon pilot-amber"></span><span>System TTS</span>
+                    </button>
+                    <button class="lamp-tag-btn" data-mode-tag="AUDIO_FILE" aria-pressed="false">
+                      <span class="pilot-neon pilot-amber"></span><span>Audio File</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- System TTS faceplate -->
+              <div class="mil-panel" id="config-tts" hidden>
+                <div class="panel-stencil"><span>SYSTEM TEXT-TO-SPEECH</span><span>TS-2</span></div>
+                <div class="tts-grid">
+                  <div class="tts-left">
+                    <div class="btn-pair" id="tts-lang-btns">
+                      <button class="hex-push-btn is-latched" data-lang="EN" aria-pressed="true"><span class="hp-ring"></span><span>English</span></button>
+                      <button class="hex-push-btn" data-lang="JA" aria-pressed="false"><span class="hp-ring"></span><span>日本語</span></button>
+                    </div>
+                    <div class="sample-window">
+                      <span class="sw-label">SAMPLE</span>
+                      <span class="sw-value" id="tts-sample">eighty percent</span>
+                    </div>
+                    <div class="btn-row-3">
+                      <button class="olive-key key-amber" id="tts-preview-btn"><svg><use href="#i-speaker"/></svg><span>PREVIEW</span></button>
+                      <button class="olive-key" id="tts-reset-btn">RESET</button>
+                      <button class="olive-key" id="tts-settings-btn">TTS</button>
+                    </div>
+                  </div>
+                  <div class="tts-pots">
+                    <div class="bak-pot-unit">
+                      <div class="bak-pot-scale" data-bak="rate">
+                        <div class="bak-ticks" data-ticks="rate"></div>
+                        <div class="bakelite-knob bakelite-pot" id="bak-rate" role="slider" tabindex="0" aria-label="Speech Rate" aria-valuemin="0.5" aria-valuemax="2" aria-valuenow="1" style="--rot:0deg">
+                          <span class="bak-flutes"></span>
+                          <span class="bak-top"><span class="bak-pointer"></span></span>
+                        </div>
+                      </div>
+                      <div class="phenolic-label-sm">SPEECH RATE</div>
+                      <div class="amber-window-sm" id="bak-rate-val">1.00&times;</div>
+                    </div>
+                    <div class="bak-pot-unit">
+                      <div class="bak-pot-scale" data-bak="pitch">
+                        <div class="bak-ticks" data-ticks="pitch"></div>
+                        <div class="bakelite-knob bakelite-pot" id="bak-pitch" role="slider" tabindex="0" aria-label="Voice Pitch" aria-valuemin="0.5" aria-valuemax="2" aria-valuenow="1" style="--rot:0deg">
+                          <span class="bak-flutes"></span>
+                          <span class="bak-top"><span class="bak-pointer"></span></span>
+                        </div>
+                      </div>
+                      <div class="phenolic-label-sm">VOICE PITCH</div>
+                      <div class="amber-window-sm" id="bak-pitch-val">1.00</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Audio File faceplate -->
+              <div class="mil-panel" id="config-file" hidden>
+                <div class="panel-stencil"><span>DEFAULT AUDIO FILE</span><span>SKT-2</span></div>
+                <div class="sample-window file-window">
+                  <span class="sw-label">ACTIVE SOUND</span>
+                  <span class="sw-value" id="file-name-label">Built-in Hardware Chime</span>
+                </div>
+                <div class="btn-row-3" style="margin-top:14px">
+                  <input type="file" id="audio-file-input" accept="audio/*" hidden />
+                  <button class="olive-key" id="file-pick-btn">SELECT FILE</button>
+                  <button class="olive-key key-amber" id="file-play-btn"><svg><use href="#i-play"/></svg><span>PLAY</span></button>
+                  <button class="olive-key" id="file-reset-btn">RESET</button>
+                </div>
+              </div>
+
+              <!-- Voice Pack plug-in module bay -->
+              <div id="pack-rack">
+                <div class="mil-panel pack-bus-panel">
+                  <div class="panel-stencil"><span>VOICE PACKS</span><span>RACK-B</span></div>
+                  <div class="pack-bus-row">
+                    <div class="riveted-counter"><span class="rc-label">ENABLED</span><span class="rc-val" id="pack-enabled-count">03 / 11</span></div>
+                    <div class="pack-bus-btns">
+                      <button class="olive-key" id="pack-import-btn">IMPORT .ZIP</button>
+                      <input type="file" id="pack-zip-input" accept=".zip,application/zip" hidden />
+                      <button class="olive-key" id="pack-guide-btn">FORMAT GUIDE</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="pack-list" id="pack-list"></div>
+              </div>
+            </section>
+
+            <!-- ==================================================================
+                 BAY 3: SETTINGS
+                 ================================================================== -->
+            <section class="tab-panel" id="tab-settings" data-panel="settings" hidden>
+              <div class="mil-panel">
+                <div class="panel-stencil"><span>APP INTERFACE LANGUAGE</span><span>LANG</span></div>
+                <div class="btn-row-3" id="app-lang-btns">
+                  <button class="hex-push-btn is-latched" data-applang="en" aria-pressed="true"><span class="hp-ring"></span><span>English</span></button>
+                  <button class="hex-push-btn" data-applang="zh-CN" aria-pressed="false"><span class="hp-ring"></span><span>简体中文</span></button>
+                  <button class="hex-push-btn" data-applang="zh-TW" aria-pressed="false"><span class="hp-ring"></span><span>繁體中文</span></button>
+                </div>
+              </div>
+
+              <div class="mil-panel">
+                <div class="panel-stencil"><span>APPEARANCE</span><span>CARC</span></div>
+                <div class="btn-row-3" id="paint-btns">
+                  <button class="hex-push-btn is-latched" data-paint-opt="system" aria-pressed="true"><span class="hp-ring"></span><span>System</span></button>
+                  <button class="hex-push-btn" data-paint-opt="light" aria-pressed="false"><span class="hp-ring"></span><span>Light</span></button>
+                  <button class="hex-push-btn" data-paint-opt="dark" aria-pressed="false"><span class="hp-ring"></span><span>Dark</span></button>
+                </div>
+              </div>
+
+              <div class="mil-panel">
+                <div class="panel-stencil"><span>AUDIO &amp; STARTUP</span><span>AU-1</span></div>
+                <div class="mil-setting-row">
+                  <div class="phenolic-tag phenolic-wide"><span>Mute in Silent / DND</span></div>
+                  <button class="ms-toggle" role="switch" aria-checked="false" aria-label="Mute in Silent / DND" data-setting="muteDnd">
+                    <span class="ms-hex"></span><span class="ms-bushing"></span><span class="ms-bat"></span>
+                  </button>
+                </div>
+                <div class="mil-groove"></div>
+                <div class="mil-setting-row">
+                  <div class="phenolic-tag phenolic-wide"><span>Auto-Start After Reboot</span></div>
+                  <button class="ms-toggle is-on" role="switch" aria-checked="true" aria-label="Auto-Start After Reboot" data-setting="autoBoot">
+                    <span class="ms-hex"></span><span class="ms-bushing"></span><span class="ms-bat"></span>
+                  </button>
+                </div>
+                <div class="mil-groove"></div>
+                <div class="mil-setting-row mil-channel-row">
+                  <div class="phenolic-tag phenolic-wide"><span>Audio Output Channel</span></div>
+                  <div class="btn-pair" id="channel-btns">
+                    <button class="hex-push-btn is-latched" data-channel="MEDIA" aria-pressed="true"><span class="hp-ring"></span><span>Media</span></button>
+                    <button class="hex-push-btn" data-channel="NOTIFICATION" aria-pressed="false"><span class="hp-ring"></span><span>Notification</span></button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mil-panel">
+                <div class="panel-stencil"><span>AUDIO INTERRUPTION</span><span>GB-6</span></div>
+                <div class="guard-bank-grid">
+                  <div class="gb-cell">
+                    <span class="gb-num">01</span>
+                    <div class="phenolic-tag phenolic-flex"><span>Only While Locked</span></div>
+                    <button class="ms-toggle ms-toggle-sm" role="switch" aria-checked="false" aria-label="Only While Locked" data-setting="onlyLocked"><span class="ms-hex"></span><span class="ms-bushing"></span><span class="ms-bat"></span></button>
+                  </div>
+                  <div class="gb-cell">
+                    <span class="gb-num">02</span>
+                    <div class="phenolic-tag phenolic-flex"><span>Pause for Media</span></div>
+                    <button class="ms-toggle ms-toggle-sm is-on" role="switch" aria-checked="true" aria-label="Pause for Media" data-setting="guardMedia"><span class="ms-hex"></span><span class="ms-bushing"></span><span class="ms-bat"></span></button>
+                  </div>
+                  <div class="gb-cell">
+                    <span class="gb-num">03</span>
+                    <div class="phenolic-tag phenolic-flex"><span>Pause for Calls</span></div>
+                    <button class="ms-toggle ms-toggle-sm is-on" role="switch" aria-checked="true" aria-label="Pause for Calls" data-setting="guardCalls"><span class="ms-hex"></span><span class="ms-bushing"></span><span class="ms-bat"></span></button>
+                  </div>
+                  <div class="gb-cell">
+                    <span class="gb-num">04</span>
+                    <div class="phenolic-tag phenolic-flex"><span>Pause for Alarms</span></div>
+                    <button class="ms-toggle ms-toggle-sm is-on" role="switch" aria-checked="true" aria-label="Pause for Alarms" data-setting="guardAlarms"><span class="ms-hex"></span><span class="ms-bushing"></span><span class="ms-bat"></span></button>
+                  </div>
+                  <div class="gb-cell">
+                    <span class="gb-num">05</span>
+                    <div class="phenolic-tag phenolic-flex"><span>Pause for Voice Assistant</span></div>
+                    <button class="ms-toggle ms-toggle-sm is-on" role="switch" aria-checked="true" aria-label="Pause for Voice Assistant" data-setting="guardAssistant"><span class="ms-hex"></span><span class="ms-bushing"></span><span class="ms-bat"></span></button>
+                  </div>
+                  <div class="gb-cell">
+                    <span class="gb-num">06</span>
+                    <div class="phenolic-tag phenolic-flex"><span>Delay for Notifications</span></div>
+                    <button class="ms-toggle ms-toggle-sm is-on" role="switch" aria-checked="true" aria-label="Delay for Notifications" data-setting="delayNotif"><span class="ms-hex"></span><span class="ms-bushing"></span><span class="ms-bat"></span></button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- MIL-STD riveted aluminum identification / build plate -->
+              <div class="mil-data-plate">
+                <span class="dp-rivet dpr-tl"></span><span class="dp-rivet dpr-tr"></span>
+                <span class="dp-rivet dpr-bl"></span><span class="dp-rivet dpr-br"></span>
+                <div class="dp-top">
+                  <div>
+                    <div class="dp-brand">VOLTCHIME</div>
+                    <div class="dp-sub">MODEL AN/VC-7 &middot; MIL-STD-130</div>
+                  </div>
+                  <svg class="dm-code" viewBox="0 0 14 14" aria-hidden="true">
+                    <rect width="14" height="14" fill="#dcded6"/>
+                    <path fill="#1b1c18" d="M0 0h14v1H0zm0 13h14v1H0zM0 0h1v14H0zm13 0h1v14h-1zM2 2h2v1H2zm3 0h1v1H5zm2 0h2v1H7zm3 0h2v1h-2zM2 4h1v2H2zm2 0h2v1H4zm3 0h1v2H7zm2 0h2v1h-2zM2 7h2v1H2zm3 0h2v2H5zm3 0h1v1H8zm2 0h1v2h-1zM2 9h1v2H2zm2 0h1v1H4zm5 0h2v2H9zm-3 1h1v1H6zM2 12h2v1H2zm3 0h1v1H5zm2 0h3v1H7z"/>
+                  </svg>
+                </div>
+                <div class="dp-grid">
+                  <div class="dp-cell"><span>Version</span><b>1.0.142</b></div>
+                  <div class="dp-cell"><span>Build Number</span><b>#142</b></div>
+                  <div class="dp-cell"><span>Voice Pack Storage</span><b id="spec-storage">38.4 MB</b></div>
+                  <div class="dp-cell">
+                    <span>Notification Permission</span>
+                    <b class="dp-perm"><span class="pilot-neon pilot-green is-on pilot-xs"></span>GRANTED</b>
+                  </div>
+                  <div class="dp-cell dp-wide">
+                    <span class="dp-gh"><span>GitHub Repository</span><small>github.com/LeHungryBoi/voltChime</small></span>
+                    <button class="olive-key olive-key-sm" id="copy-link-btn"><span class="dp-mini-led" id="copy-led"></span><span>Copy Link</span></button>
+                  </div>
+                </div>
+                <div class="dp-bottom">
+                  <div class="barcode" aria-hidden="true"></div>
+                  <span class="dp-ser">74-09812-VC7</span>
+                  <span class="ink-stamp">INSPECTED</span>
+                </div>
+              </div>
+            </section>
+          </main>
+
+          <!-- Backlit transceiver-style rubber keypad dock (sticky bottom of viewport) -->
+          <nav class="keypad-dock" aria-label="Unit bays">
+            <div class="keypad-well">
+              <button class="keypad-key is-active" data-tab="monitor" aria-pressed="true">
+                <span class="kk-label">MONITOR</span><span class="kk-bar"></span>
+              </button>
+              <button class="keypad-key" data-tab="voices" aria-pressed="false">
+                <span class="kk-label">VOICES</span><span class="kk-bar"></span>
+              </button>
+              <button class="keypad-key" data-tab="settings" aria-pressed="false">
+                <span class="kk-label">SETTINGS</span><span class="kk-bar"></span>
+              </button>
+            </div>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!--
+    Take Editor modal — per-level take enablement. Opened from module's EDIT TAKES key.
+    Behavior: index keys jump to matching level band and flash highlight; clicking a
+    take tile toggles that take on/off at that level only. Escape / outside closes.
+  -->
+  <div class="modal-scrim" id="take-modal" hidden>
+    <div class="mil-modal" role="dialog" aria-modal="true" aria-labelledby="take-modal-title">
+      <div class="mm-head">
+        <div>
+          <div class="mm-title" id="take-modal-title">TAKE EDITOR</div>
+          <div class="mm-sub" id="take-modal-pack">OBY (Japanese &middot; Multi-Take)</div>
+        </div>
+        <button class="olive-key olive-key-sm" id="take-modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="mm-body">
+        <div class="mm-rail" id="take-index-rail"></div>
+        <div class="mm-scroll" id="take-level-scroll"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/packs.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/nixie.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/voices.js"></script>
+  <script src="js/modals.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
