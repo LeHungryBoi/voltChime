@@ -7,6 +7,7 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `AGENT.md` — Repository rules for modularity, UI/logic separation, docs maintenance, and constraints.
 - `ARCHITECTURE.md` — Current-state, high-level system architecture and design overview.
 - `INDEX.md` — This file index.
+- `ChatGPT-Remember.txt` — Persistent ChatGPT handoff notes, including Qwen3-TTS model options and qualified local VRAM estimates.
 - `metadata.json` — AI Studio platform identity (`name`, `description`, preserved `majorCapabilities`).
 - `settings.gradle.kts` — Gradle project name (`VoltChime`) and repository configuration.
 - `build.gradle.kts` — Root Gradle plugin declarations.
