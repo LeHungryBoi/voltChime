@@ -223,6 +223,7 @@ data class AppSettings(
   val enabledVoicePackIds: Set<String> = setOf(DEFAULT_BUILTIN_PACK_ID),
   val appLanguage: AppLanguage = AppLanguage.EN,
   val themeMode: ThemeMode = ThemeMode.SYSTEM,
+  val uiSkin: UiSkin = UiSkin.TACTILE,
   val muteInSilentOrDnd: Boolean = false,
   val announceOnlyWhenLocked: Boolean = false,
   val suppressDuringMedia: Boolean = true,

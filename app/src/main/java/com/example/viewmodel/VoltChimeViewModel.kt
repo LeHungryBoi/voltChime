@@ -29,6 +29,7 @@ import com.example.domain.OutputMode
 import com.example.domain.ThemeMode
 import com.example.domain.TtsAvailability
 import com.example.domain.TtsLanguage
+import com.example.domain.UiSkin
 import com.example.domain.VoicePack
 import com.example.domain.VoicePackImportError
 import com.example.domain.VoicePackImportResult
@@ -611,6 +612,10 @@ class VoltChimeViewModel(application: Application) : AndroidViewModel(applicatio
 
   fun setThemeMode(mode: ThemeMode) {
     viewModelScope.launch { container.settingsRepository.setThemeMode(mode) }
+  }
+
+  fun setUiSkin(skin: UiSkin) {
+    viewModelScope.launch { container.settingsRepository.setUiSkin(skin) }
   }
 
   fun setMuteInSilentOrDnd(muted: Boolean) {

@@ -79,7 +79,7 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `app/src/main/java/com/example/viewmodel/VoltChimeViewModel.kt` — Exposes `VoltChimeUiState` (`StateFlow`, including live voice playback and per-pack solo/last-played take state) and `VoltChimeUiEvent` (`SharedFlow`), executes all user actions, and restarts the monitor service on app launch/resume if monitoring is still enabled but the service died.
 
 ## UI Layer (Jetpack Compose)
-- `app/src/main/java/com/example/ui/VoltChimeRoot.kt` — Adaptive shell (`TactileBottomDock` vs `TactileNavRail`), `BackHandler`, tab cross-fade, tactile snackbar, and modal dialogs.
+- `app/src/main/java/com/example/ui/VoltChimeRoot.kt` — Adaptive shell (`TactileBottomDock` vs `TactileNavRail`), `BackHandler`, tab cross-fade, tactile snackbar, and modal dialogs; delegates to `BenchRoot` when `UiSkin.BENCH_CONSOLE` is selected.
 - `app/src/main/java/com/example/ui/theme/Color.kt` — Light brushed-aluminum and dark anodized-graphite tactile hardware color palettes (`LightTactileColors`, `DarkTactileColors`, `TactileColors`).
 - `app/src/main/java/com/example/ui/theme/Type.kt` — Bundled `Space Grotesk` and `JetBrains Mono` typography styles with tabular numerals.
 - `app/src/main/java/com/example/ui/theme/Theme.kt` — `VoltChimeTheme(darkTheme)`, `LocalTactileColors`, Material 3 light/dark color schemes, and hardware shapes.
@@ -92,7 +92,17 @@ Quick lookup for every authored file in the VoltChime repository. Keep this upda
 - `app/src/main/java/com/example/ui/screens/VoicePackCard.kt` — `VoicePackCard`: hardware switch/LED selection, indicator cluster (language, built-in, `N TAKES`, charging, missing warning), 2-line title, meta line, description row with vertical separator before expand/delete, expandable 2×5 step-preview grid, multi-take take bar with whole-take rocker / per-level indicator dots, and the `Edit Takes` button.
 - `app/src/main/java/com/example/ui/screens/TakeEditorDialog.kt` — `VoicePackTakeEditorDialog`: tall modal multi-take editor — left 10%–100% level-index column with isolated scroll sync and jump/pulse highlight, scrolling 3-column take-tile grid per level with alternating theme-token backgrounds (`01`–`99` per-level toggle keycaps, play/pause latch keycaps, labels/`sub` captions, color bricks), header badge and close button.
 - `app/src/main/java/com/example/ui/screens/VoicePackDialogs.kt` — `VoicePackFormatGuideDialog` (with template export and a multi-take example) and `DeleteVoicePackDialog`.
-- `app/src/main/java/com/example/ui/screens/SettingsScreen.kt` — Settings tab: trilingual language switcher, audio/boot toggles, Xiaomi/HyperOS checklist, and build/permission info.
+- `app/src/main/java/com/example/ui/screens/SettingsScreen.kt` — Settings tab: trilingual language switcher, appearance, interface skin selector (`UiSkin`), audio/boot toggles, Xiaomi/HyperOS checklist, and build/permission info.
+- `app/src/main/java/com/example/ui/bench/` — Optional **VC-800 Bench Console** skin (`UiSkin.BENCH_CONSOLE`), isolated from the default tactile UI:
+  - `BenchColors.kt` — Gunmetal/aluminum `BenchColors` palettes, `LocalBenchColors`, `BenchTheme`.
+  - `BenchSurfaces.kt` — Chassis backdrop, anodized plates, recessed wells, groove dividers, silk headers, screws, jewel LEDs, mini VFD chips, tags.
+  - `BenchControls.kt` / `BenchKnobs.kt` — MS bat switches, interlocking pushkey rows, PBT keycaps, knurled TTS pots, interval rotary selector, take rocker.
+  - `BenchSoundSynth.kt` / `BenchSound.kt` — Offline PCM synthesis (key click, switch clack, latch, detent, cam-latch clunk) and `AudioTrack` playback (`BenchSoundPlayer`); pack on/off uses the V2 cam clunk, expand/collapse keeps the shared latch.
+  - `BenchShell.kt` — `BenchRoot` shell: nameplate, MONITOR/HOLD lamps, F1–F3 bay keys, tab content, bench snackbar, skin dialogs.
+  - `BenchMonitorScreen.kt` / `BenchMonitorInstruments.kt` / `BenchMonitorControls.kt` — Monitor bay layout, VFD readout, analog VU meter, 2×5 step keybank, bat-switch bank, rotary interval selector and TEST bar.
+  - `BenchVoicesScreen.kt` / `BenchTtsPlate.kt` / `BenchVoicePackCard.kt` / `BenchPackBay.kt` — Mode selector, TTS/audio-file plates, voice pack rack header and rack modules with take bar, clip grid and Edit Takes.
+  - `BenchSettingsScreen.kt` / `BenchXiaomiPanel.kt` / `BenchSerialPlate.kt` — Settings plates (language, appearance, skin, audio & startup, interruption bank), Xiaomi checklist, riveted serial/build plate.
+  - `BenchTakeEditorDialog.kt` / `BenchTakeEditorTiles.kt` / `BenchDialogs.kt` — Bench-styled Take Editor, format guide and delete-confirm dialogs.
 
 ## Standalone Web UI Concept Demos (`/demo/`)
 Self-contained skeuomorphic web redesigns that open offline from `file://`. No behavior prose in visible UI — behavior notes live in HTML/JS comments only.

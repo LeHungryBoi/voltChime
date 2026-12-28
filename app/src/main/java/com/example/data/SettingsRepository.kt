@@ -19,6 +19,7 @@ import com.example.domain.OutputMode
 import com.example.domain.STANDARD_BATTERY_STEPS
 import com.example.domain.ThemeMode
 import com.example.domain.TtsLanguage
+import com.example.domain.UiSkin
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -48,6 +49,7 @@ class SettingsRepository(private val appContext: Context) {
     val LEGACY_ACTIVE_VOICE_PACK_ID = stringPreferencesKey("active_voice_pack_id")
     val APP_LANGUAGE = stringPreferencesKey("app_language")
     val THEME_MODE = stringPreferencesKey("theme_mode")
+    val UI_SKIN = stringPreferencesKey("ui_skin")
     val MUTE_IN_SILENT_OR_DND = booleanPreferencesKey("mute_in_silent_or_dnd")
     val ANNOUNCE_ONLY_WHEN_LOCKED = booleanPreferencesKey("announce_only_when_locked")
     val SUPPRESS_DURING_MEDIA = booleanPreferencesKey("suppress_during_media")
@@ -82,6 +84,7 @@ class SettingsRepository(private val appContext: Context) {
           enabledVoicePackIds = readEnabledVoicePackIds(prefs),
           appLanguage = AppLanguage.fromTag(prefs[Keys.APP_LANGUAGE] ?: readCachedLocaleTag(appContext)),
           themeMode = ThemeMode.fromKey(prefs[Keys.THEME_MODE]),
+          uiSkin = UiSkin.fromKey(prefs[Keys.UI_SKIN]),
           muteInSilentOrDnd = prefs[Keys.MUTE_IN_SILENT_OR_DND] ?: false,
           announceOnlyWhenLocked = prefs[Keys.ANNOUNCE_ONLY_WHEN_LOCKED] ?: false,
           suppressDuringMedia = prefs[Keys.SUPPRESS_DURING_MEDIA] ?: true,
@@ -231,6 +234,10 @@ class SettingsRepository(private val appContext: Context) {
 
   suspend fun setThemeMode(mode: ThemeMode) {
     appContext.voltChimeDataStore.edit { it[Keys.THEME_MODE] = mode.storageKey }
+  }
+
+  suspend fun setUiSkin(skin: UiSkin) {
+    appContext.voltChimeDataStore.edit { it[Keys.UI_SKIN] = skin.storageKey }
   }
 
   suspend fun setMuteInSilentOrDnd(muted: Boolean) {
