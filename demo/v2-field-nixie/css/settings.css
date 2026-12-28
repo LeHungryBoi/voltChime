@@ -1,0 +1,156 @@
+/* ==========================================================================
+   AN/VC-7 — Settings bay layout & MIL-STD data plate (+ cross-bay media queries)
+   ========================================================================== */
+
+.mil-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.mil-channel-row { flex-wrap: wrap; }
+
+.guard-bank-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.gb-cell {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.14);
+  box-shadow: inset 0 2px 3px rgba(0,0,0,.28), 0 1px 0 rgba(255,255,255,.05);
+}
+.gb-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--stencil-muted);
+}
+
+.mil-data-plate {
+  position: relative;
+  max-width: 640px;
+  margin: 4px auto 18px;
+  padding: 20px 26px 20px;
+  border-radius: 8px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 1px, rgba(0,0,0,.04) 1px 3px),
+    linear-gradient(155deg, #e2e3db 0%, #bcbdb3 45%, #d5d6cc 72%, #a4a59b 100%);
+  border: 1px solid #4f5049;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.9),
+    0 3px 0 #5d5e56,
+    0 7px 14px rgba(0, 0, 0, 0.45);
+  color: #1d1e19;
+  font-family: var(--font-mono);
+}
+.dp-rivet {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #b3b4aa 50%, #5c5d55);
+  box-shadow: 0 1px 1px rgba(0,0,0,.6);
+}
+.dpr-tl { top: 7px; left: 9px; }
+.dpr-tr { top: 7px; right: 9px; }
+.dpr-bl { bottom: 7px; left: 9px; }
+.dpr-br { bottom: 7px; right: 9px; }
+
+.dp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #25261f;
+}
+.dp-brand { font-size: 20px; font-weight: 800; letter-spacing: 0.16em; }
+.dp-sub { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: #45463d; margin-top: 2px; }
+.dm-code { width: 54px; height: 54px; flex: 0 0 auto; border: 2px solid #1b1c18; }
+
+.dp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-left: 1.5px solid #2b2c25;
+  border-top: 1.5px solid #2b2c25;
+  margin-top: 12px;
+}
+.dp-cell {
+  padding: 8px 10px;
+  border-right: 1.5px solid #2b2c25;
+  border-bottom: 1.5px solid #2b2c25;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #424339;
+}
+.dp-cell b { font-size: 13px; color: #151610; letter-spacing: 0.04em; }
+.dp-wide { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; }
+.dp-gh { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.dp-gh small { font-size: 10px; text-decoration: underline; word-break: break-all; }
+.dp-perm { display: flex; align-items: center; gap: 10px; color: #146633 !important; }
+.dp-mini-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1b1d15;
+  box-shadow: inset 0 1px 1px rgba(0,0,0,.7);
+}
+.dp-mini-led.is-on { background: #2ed47a; box-shadow: 0 0 8px #2ed47a; }
+
+.dp-bottom {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.barcode {
+  flex: 1;
+  min-width: 130px;
+  height: 30px;
+  background: repeating-linear-gradient(90deg,
+    #1b1c18 0 2px, transparent 2px 4px, #1b1c18 4px 7px, transparent 7px 9px,
+    #1b1c18 9px 10px, transparent 10px 14px, #1b1c18 14px 17px, transparent 17px 19px);
+}
+.dp-ser { font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; }
+.ink-stamp {
+  padding: 5px 9px;
+  border: 2px solid rgba(186, 34, 24, 0.72);
+  border-radius: 4px;
+  color: rgba(186, 34, 24, 0.85);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  transform: rotate(-9deg);
+  box-shadow: inset 0 0 0 1px rgba(186, 34, 24, 0.35);
+  mix-blend-mode: multiply;
+}
+
+/* ---------- Cross-bay responsive rules (loaded after monitor & voices) ---------- */
+
+@media (max-width: 900px) {
+  .step-button-bank { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .mil-controls-grid, .tts-grid { grid-template-columns: 1fr; }
+  .guard-bank-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  .ms-bank { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .btn-row-3 { grid-template-columns: 1fr; }
+  .guard-bank-grid { grid-template-columns: 1fr; }
+  .fm-face { flex-wrap: wrap; }
+  .fm-info { flex-basis: calc(100% - 75px); }
+  .fm-actions { margin-left: auto; }
+  .fm-clip-grid { gap: 6px; }
+  .dp-grid { grid-template-columns: 1fr; }
+  .dp-wide { flex-direction: column; align-items: flex-start; }
+}

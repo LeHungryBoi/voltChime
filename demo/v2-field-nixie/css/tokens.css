@@ -1,0 +1,261 @@
+/* ==========================================================================
+   AN/VC-7 FIELD ANNUNCIATOR — tokens, CARC paint palettes, phenolic labels, reset
+   Lighting: harsh overhead-left field lamp. Paint texture = fine powder-coat stipple.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../fonts/space-grotesk.ttf') format('truetype');
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../fonts/jetbrains-mono.ttf') format('truetype');
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+:root {
+  --font-sans: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Olive Drab CARC (System default) */
+  --paint-hi: #606648;
+  --paint-mid: #4a5039;
+  --paint-lo: #383d2b;
+  --paint-edge-hi: rgba(205, 212, 170, 0.34);
+  --paint-edge-lo: #1d2116;
+  --extrude-1: #2e3323;
+  --extrude-2: #24281b;
+  --extrude-3: #171a11;
+
+  --panel-hi: #596043;
+  --panel-mid: #484e37;
+  --panel-lo: #3a402c;
+  --panel-rim: rgba(0, 0, 0, 0.55);
+
+  --stencil: #e8e1c4;
+  --stencil-bright: #f6f0d8;
+  --stencil-dim: #b7b096;
+  --stencil-muted: #928c74;
+
+  --phenolic-hi: #e4dcc0;
+  --phenolic-mid: #d4cbae;
+  --phenolic-lo: #bfb596;
+  --phenolic-ink: #1d1b13;
+  --phenolic-sub: #45402f;
+
+  --well-bg: #161811;
+  --well-deep: #0d0e09;
+  --groove-dark: rgba(0, 0, 0, 0.62);
+  --groove-light: rgba(225, 228, 195, 0.13);
+
+  --accent-hazard: #d4a321;
+  --signal-orange: #e8581c;
+  --signal-red: #c93b28;
+
+  --stipple: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)' opacity='0.9'/%3E%3C/svg%3E");
+  --canvas-weave: repeating-linear-gradient(
+    0deg, rgba(255,255,255,.018) 0 2px, rgba(0,0,0,.03) 2px 4px
+  ), repeating-linear-gradient(
+    90deg, rgba(255,255,255,.016) 0 2px, rgba(0,0,0,.03) 2px 4px
+  );
+}
+
+/* Desert Tan CARC (Appearance > Light) — dark military stencil ink on tan */
+body[data-paint="tan"] {
+  --paint-hi: #c8b68d;
+  --paint-mid: #ae9b73;
+  --paint-lo: #937f59;
+  --paint-edge-hi: rgba(255, 246, 220, 0.55);
+  --paint-edge-lo: #4d422b;
+  --extrude-1: #87744f;
+  --extrude-2: #6c5c3d;
+  --extrude-3: #4c4029;
+
+  --panel-hi: #c1af86;
+  --panel-mid: #a6926b;
+  --panel-lo: #917d57;
+  --panel-rim: rgba(65, 52, 28, 0.5);
+
+  --stencil: #262117;
+  --stencil-bright: #17140d;
+  --stencil-dim: #453c2b;
+  --stencil-muted: #5d523c;
+
+  --phenolic-hi: #ece5cc;
+  --phenolic-mid: #ded5b7;
+  --phenolic-lo: #c7bc98;
+
+  --groove-dark: rgba(65, 52, 28, 0.45);
+  --groove-light: rgba(255, 248, 225, 0.45);
+}
+
+/* Night Black CARC (Appearance > Dark) */
+body[data-paint="black"] {
+  --paint-hi: #373932;
+  --paint-mid: #2a2c26;
+  --paint-lo: #1e1f1b;
+  --paint-edge-hi: rgba(200, 205, 190, 0.18);
+  --paint-edge-lo: #0b0c0a;
+  --extrude-1: #1b1c18;
+  --extrude-2: #131411;
+  --extrude-3: #0a0b09;
+
+  --panel-hi: #32342d;
+  --panel-mid: #292b25;
+  --panel-lo: #20221d;
+  --panel-rim: rgba(0, 0, 0, 0.7);
+
+  --stencil: #d8d2ba;
+  --stencil-bright: #efe9d0;
+  --stencil-dim: #a29c88;
+  --stencil-muted: #767162;
+
+  --groove-light: rgba(255, 255, 255, 0.07);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: var(--font-sans);
+  color: var(--stencil);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 12%, rgba(120, 126, 86, 0.2), transparent 70%),
+    var(--canvas-weave),
+    linear-gradient(180deg, #262920 0%, #1a1c16 50%, #0f100c 100%);
+  min-height: 100vh;
+}
+
+button {
+  font-family: inherit;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible {
+  outline: 2px solid #f0b43c;
+  outline-offset: 3px;
+}
+svg { display: block; }
+
+[hidden] { display: none !important; }
+.tab-panel[hidden] { display: none !important; }
+
+/* ---------- Shared stencil typography ---------- */
+
+.panel-stencil {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--stencil);
+  text-shadow: 0 -1px 1px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+body[data-paint="tan"] .panel-stencil {
+  text-shadow: 0 1px 0 rgba(255, 246, 220, 0.4);
+}
+.panel-stencil > span:last-child {
+  color: var(--stencil-muted);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+}
+
+.stencil-micro {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--stencil-dim);
+  text-transform: uppercase;
+}
+
+/* ---------- Laminated phenolic legend plates (engraved black text) ---------- */
+
+.phenolic-tag {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 13px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--phenolic-hi) 0%, var(--phenolic-mid) 58%, var(--phenolic-lo) 100%);
+  border: 1px solid rgba(35, 30, 18, 0.75);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 0 0 2px rgba(255, 250, 230, 0.22),
+    0 2px 3px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(0, 0, 0, 0.28);
+  color: var(--phenolic-ink);
+  font-family: var(--font-mono);
+}
+
+.ph-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--phenolic-sub);
+}
+.ph-value {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--phenolic-ink);
+}
+.phenolic-tag > span:not(.ph-label):not(.ph-value) {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.phenolic-flex { flex: 1; min-width: 0; }
+.phenolic-flex span { white-space: normal; line-height: 1.2; }
+.phenolic-wide { flex: 1; min-width: 0; }
+
+.phenolic-label-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--phenolic-hi), var(--phenolic-lo));
+  border: 1px solid rgba(35, 30, 18, 0.8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 2px 2px rgba(0, 0, 0, 0.48);
+  color: var(--phenolic-ink);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.phenolic-btn { transition: filter 0.12s, transform 0.08s; }
+.phenolic-btn:active { transform: translateY(1px); filter: brightness(0.92); }
+
+.mil-groove {
+  height: 3px;
+  margin: 13px 0;
+  background: linear-gradient(180deg, var(--groove-dark) 0 1px, var(--groove-light) 1px 2px, transparent 2px);
+}
+
+@media (max-width: 520px) {
+  .panel-stencil { font-size: 10.5px; letter-spacing: 0.12em; }
+}

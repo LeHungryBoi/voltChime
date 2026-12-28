@@ -1,0 +1,175 @@
+/* VC-800 Bench Console — stylesheet module: tokens.css */
+/* ==========================================================================
+   VC-800 BENCH CONSOLE — base materials, chassis, fasteners, switches & keys
+   Lighting direction: upper-left key light (highlights top/left, shadow bottom/right).
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../fonts/space-grotesk.ttf') format('truetype');
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../fonts/jetbrains-mono.ttf') format('truetype');
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+:root {
+  --font-sans: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Dark anodized gunmetal finish (default) */
+  --chassis-hi: #3b3c3a;
+  --chassis-mid: #2b2c2a;
+  --chassis-lo: #1d1e1c;
+  --chassis-edge-hi: #5c5d59;
+  --chassis-edge-lo: #0e0f0e;
+  --chassis-extrude-1: #353633;
+  --chassis-extrude-2: #242523;
+  --chassis-extrude-3: #161715;
+
+  --plate-hi: #353633;
+  --plate-mid: #2d2e2b;
+  --plate-lo: #252623;
+  --plate-border: #141513;
+  --plate-top-hi: rgba(255, 255, 255, 0.12);
+  --plate-bevel-lo: rgba(0, 0, 0, 0.75);
+
+  --well-bg: #161715;
+  --well-hi: #1c1d1a;
+  --well-lo: #10110f;
+  --well-shadow: rgba(0, 0, 0, 0.85);
+  --well-lip: rgba(255, 255, 255, 0.09);
+
+  --silk: #d8d4c8;
+  --silk-strong: #f0ede4;
+  --silk-muted: #97948a;
+  --silk-dim: #6e6c64;
+  --engrave-shadow: rgba(0, 0, 0, 0.85);
+  --engrave-hi: rgba(255, 255, 255, 0.08);
+
+  --key-top: #3d3e3a;
+  --key-mid: #32332f;
+  --key-bot: #292a27;
+  --key-skirt: #121311;
+  --key-border: #171815;
+  --key-dish-hi: rgba(255, 255, 255, 0.09);
+  --key-text: #ece9df;
+
+  --accent: #ec5d24;
+  --accent-hi: #f77a40;
+  --accent-lo: #c9410c;
+  --accent-skirt: #7c2503;
+  --accent-border: #5e1b02;
+
+  --led-emerald: #2ed47a;
+  --led-amber: #f5a623;
+  --led-orange: #ff6a2b;
+  --led-red: #ff4d3d;
+  --led-off: #262722;
+
+  --groove-dark: rgba(0, 0, 0, 0.65);
+  --groove-light: rgba(255, 255, 255, 0.09);
+
+  /* Fine brushed horizontal micro-lines + bead-blasted fractal grain */
+  --brush-lines: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.018) 0px,
+    rgba(255, 255, 255, 0.018) 1px,
+    rgba(0, 0, 0, 0.022) 1px,
+    rgba(0, 0, 0, 0.022) 2px,
+    transparent 2px,
+    transparent 4px
+  );
+  --grain-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+
+/* Light warm bead-blasted aluminum finish (Settings > Appearance > Light) */
+body[data-finish="light"] {
+  --chassis-hi: #f0ede5;
+  --chassis-mid: #e2ded4;
+  --chassis-lo: #cfcabe;
+  --chassis-edge-hi: #ffffff;
+  --chassis-edge-lo: #9b9689;
+  --chassis-extrude-1: #c6c1b5;
+  --chassis-extrude-2: #aba69a;
+  --chassis-extrude-3: #8e897d;
+
+  --plate-hi: #f8f6f0;
+  --plate-mid: #efece4;
+  --plate-lo: #e2ded4;
+  --plate-border: #a8a294;
+  --plate-top-hi: rgba(255, 255, 255, 0.85);
+  --plate-bevel-lo: rgba(80, 74, 60, 0.32);
+
+  --well-bg: #cbc6ba;
+  --well-hi: #c2bdb1;
+  --well-lo: #d8d4c9;
+  --well-shadow: rgba(52, 48, 38, 0.38);
+  --well-lip: rgba(255, 255, 255, 0.85);
+
+  --silk: #2b2a26;
+  --silk-strong: #1b1a17;
+  --silk-muted: #5e5b52;
+  --silk-dim: #7c786d;
+  --engrave-shadow: rgba(255, 255, 255, 0.85);
+  --engrave-hi: rgba(0, 0, 0, 0.12);
+
+  --key-top: #f7f5ef;
+  --key-mid: #ebe7de;
+  --key-bot: #d9d4c8;
+  --key-skirt: #a39d90;
+  --key-border: #b0aa9c;
+  --key-dish-hi: rgba(255, 255, 255, 0.8);
+  --key-text: #22211d;
+
+  --led-off: #8f8a7f;
+  --groove-dark: rgba(120, 114, 100, 0.45);
+  --groove-light: rgba(255, 255, 255, 0.9);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: #121312;
+  font-family: var(--font-sans);
+  color: var(--silk);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 18%, rgba(96, 100, 92, 0.22), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 1px, transparent 1px 90px),
+    linear-gradient(180deg, #1c1e1c 0%, #131514 55%, #0b0c0b 100%);
+  min-height: 100vh;
+}
+
+body[data-finish="light"] {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 15%, rgba(255, 250, 235, 0.9), transparent 75%),
+    linear-gradient(180deg, #b9b3a6 0%, #8f897d 60%, #6c675d 100%);
+}
+
+button {
+  font-family: inherit;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent-hi);
+  outline-offset: 3px;
+}
+
+svg { display: block; }

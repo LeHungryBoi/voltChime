@@ -1,0 +1,244 @@
+/* VC-800 Bench Console — stylesheet module: chassis.css */
+/* ---------- Workbench stage & extruded chassis slab ---------- */
+
+.bench-stage {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px 28px 64px;
+  perspective: 1600px;
+}
+
+.chassis {
+  position: relative;
+  border-radius: 26px;
+  background:
+    var(--brush-lines),
+    linear-gradient(165deg, var(--chassis-hi) 0%, var(--chassis-mid) 38%, var(--chassis-lo) 100%);
+  border: 1px solid var(--chassis-edge-lo);
+  box-shadow:
+    inset 0 1.5px 0 var(--chassis-edge-hi),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.45),
+    inset 1px 0 0 rgba(255, 255, 255, 0.06),
+    0 2px 0 var(--chassis-extrude-1),
+    0 4px 0 #2a2b28,
+    0 7px 0 var(--chassis-extrude-2),
+    0 11px 0 var(--chassis-extrude-3),
+    0 15px 0 #0c0d0c,
+    0 22px 28px rgba(0, 0, 0, 0.45),
+    0 48px 90px rgba(0, 0, 0, 0.7);
+  padding: 26px 28px 18px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+body[data-finish="light"] .chassis {
+  box-shadow:
+    inset 0 1.5px 0 var(--chassis-edge-hi),
+    inset 0 -2px 3px rgba(90, 84, 70, 0.2),
+    0 2px 0 var(--chassis-extrude-1),
+    0 5px 0 var(--chassis-extrude-2),
+    0 9px 0 var(--chassis-extrude-3),
+    0 13px 0 #6d685d,
+    0 26px 36px rgba(30, 26, 18, 0.32),
+    0 60px 90px rgba(20, 18, 12, 0.4);
+}
+
+/* Fine grain film over the whole chassis + pointer-tracked specular sheen */
+.chassis::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain-tile);
+  opacity: 0.075;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.metal-sheen {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    520px circle at var(--mx, 28%) var(--my, 12%),
+    rgba(255, 255, 255, 0.085),
+    rgba(255, 255, 255, 0.025) 40%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.chassis > *:not(.metal-sheen):not(.screw) {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Machined Torx screws & rivets ---------- */
+
+.screw {
+  display: block;
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #eceae3 0%, #a6a39a 32%, #6a6861 68%, #34332f 100%);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.8),
+    inset 0 1px 1px rgba(255, 255, 255, 0.7),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.6),
+    0 0 0 1.5px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  z-index: 5;
+}
+.screw::before,
+.screw::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: linear-gradient(180deg, #1b1a18 0%, #3a3934 100%);
+  box-shadow: 0 0.5px 0 rgba(255, 255, 255, 0.45);
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+  border-radius: 1px;
+}
+.screw::before { width: 10px; height: 2.6px; }
+.screw::after { width: 2.6px; height: 10px; }
+
+.chassis-screw { width: 20px; height: 20px; z-index: 4; }
+.chassis-screw::before { width: 12px; height: 3px; }
+.chassis-screw::after { width: 3px; height: 12px; }
+.s-tl { top: 10px; left: 10px; }
+.s-tr { top: 10px; right: 10px; }
+.s-bl { bottom: 10px; left: 10px; }
+.s-br { bottom: 10px; right: 10px; }
+
+/* ---------- Raised instrument plates & milled wells ---------- */
+
+.plate {
+  position: relative;
+  border-radius: 15px;
+  background:
+    var(--brush-lines),
+    linear-gradient(180deg, var(--plate-hi) 0%, var(--plate-mid) 45%, var(--plate-lo) 100%);
+  border: 1px solid var(--plate-border);
+  box-shadow:
+    inset 0 1px 0 var(--plate-top-hi),
+    inset 0 -1px 0 var(--plate-bevel-lo),
+    0 3px 0 rgba(0, 0, 0, 0.35),
+    0 6px 14px rgba(0, 0, 0, 0.28);
+  padding: 16px 18px 18px;
+}
+
+body[data-finish="light"] .plate {
+  box-shadow:
+    inset 0 1px 0 var(--plate-top-hi),
+    0 2px 0 rgba(255, 255, 255, 0.55),
+    0 4px 10px rgba(60, 54, 40, 0.22);
+}
+
+.plate-screw { width: 12px; height: 12px; }
+.plate-screw::before { width: 7px; height: 1.8px; }
+.plate-screw::after { width: 1.8px; height: 7px; }
+.ps-tl { top: 7px; left: 8px; }
+.ps-tr { top: 7px; right: 8px; }
+.ps-bl { bottom: 7px; left: 8px; }
+.ps-br { bottom: 7px; right: 8px; }
+
+.plate-silk {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--silk-muted);
+  margin-bottom: 13px;
+  text-shadow: 0 1px 0 var(--engrave-shadow);
+  padding: 0 4px;
+}
+.plate-silk > span:last-child { color: var(--silk-dim); font-size: 10px; letter-spacing: 0.12em; }
+.plate-silk .lamp-inline { color: var(--silk-muted); }
+
+.silk-micro {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--silk-muted);
+  text-shadow: 0 1px 0 var(--engrave-shadow);
+}
+
+.groove-divider {
+  height: 3px;
+  margin: 18px 0;
+  background: linear-gradient(180deg, var(--groove-dark) 0 1px, var(--groove-light) 1px 2px, transparent 2px);
+  border-radius: 2px;
+}
+.groove-divider.soft { margin: 14px 0; }
+
+/* ---------- Bare hardware jewel LEDs (never capsule buttons) ---------- */
+
+.led {
+  display: inline-block;
+  position: relative;
+  width: 11px;
+  height: 11px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #7b7870 0%, #4a4841 45%, #262520 100%);
+  box-shadow:
+    0 0 0 2px rgba(0, 0, 0, 0.65),
+    0 0 0 3.2px rgba(165, 162, 152, 0.32),
+    inset 0 1.5px 2px rgba(0, 0, 0, 0.7),
+    0 1px 0 rgba(255, 255, 255, 0.12);
+  vertical-align: middle;
+}
+.led::after {
+  content: "";
+  position: absolute;
+  top: 1.8px;
+  left: 2.4px;
+  width: 3px;
+  height: 2.2px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+}
+.led-emerald.is-on {
+  background: radial-gradient(circle at 35% 28%, #eafff1 0%, #4bf292 26%, #14a852 62%, #075c2b 100%);
+  box-shadow:
+    0 0 0 2px rgba(0, 0, 0, 0.7),
+    0 0 0 3.2px rgba(165, 162, 152, 0.38),
+    0 0 10px 2px rgba(46, 212, 122, 0.55),
+    0 0 22px 6px rgba(46, 212, 122, 0.2),
+    inset 0 -2px 3px rgba(0, 60, 25, 0.5);
+}
+.led-amber.is-on {
+  background: radial-gradient(circle at 35% 28%, #fff6dc 0%, #ffc552 26%, #dd8b10 62%, #7d4a02 100%);
+  box-shadow:
+    0 0 0 2px rgba(0, 0, 0, 0.7),
+    0 0 0 3.2px rgba(165, 162, 152, 0.38),
+    0 0 10px 2px rgba(245, 166, 35, 0.58),
+    0 0 22px 6px rgba(245, 166, 35, 0.22),
+    inset 0 -2px 3px rgba(90, 45, 0, 0.5);
+}
+.led-orange.is-on {
+  background: radial-gradient(circle at 35% 28%, #ffe7d6 0%, #ff8a4c 26%, #e04f16 62%, #7d2505 100%);
+  box-shadow:
+    0 0 0 2px rgba(0, 0, 0, 0.7),
+    0 0 0 3.2px rgba(165, 162, 152, 0.38),
+    0 0 10px 2px rgba(255, 106, 43, 0.6),
+    0 0 20px 5px rgba(255, 106, 43, 0.24);
+}
+
+.lamp-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--silk-muted);
+}

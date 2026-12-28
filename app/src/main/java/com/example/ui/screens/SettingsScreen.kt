@@ -33,6 +33,7 @@ import com.example.domain.AppLanguage
 import com.example.domain.AudioChannel
 import com.example.domain.GITHUB_REPO_URL
 import com.example.domain.ThemeMode
+import com.example.domain.UiSkin
 import com.example.platform.SystemSettingsTarget
 import com.example.ui.components.TactileBadge
 import com.example.ui.components.TactileButton
@@ -54,6 +55,7 @@ fun SettingsScreen(
   state: VoltChimeUiState,
   onSelectLanguage: (AppLanguage) -> Unit,
   onSelectThemeMode: (ThemeMode) -> Unit,
+  onSelectSkin: (UiSkin) -> Unit,
   onToggleMuteDnd: (Boolean) -> Unit,
   onToggleAutoStart: (Boolean) -> Unit,
   onSelectAudioChannel: (AudioChannel) -> Unit,
@@ -118,6 +120,29 @@ fun SettingsScreen(
           selected = settings.themeMode,
           onSelect = onSelectThemeMode,
           modifier = Modifier.testTag("theme_mode_segmented"),
+        )
+      }
+    }
+
+    item(key = "skin_panel") {
+      TactilePanel(contentPadding = PaddingValues(16.dp)) {
+        TactileSectionHeader(title = stringResource(R.string.settings_skin_title))
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+          text = stringResource(R.string.settings_skin_desc),
+          style = MaterialTheme.typography.bodySmall,
+          color = t.inkMuted,
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        TactileSegmentedControl(
+          options =
+            listOf(
+              UiSkin.TACTILE to stringResource(R.string.settings_skin_tactile),
+              UiSkin.BENCH_CONSOLE to stringResource(R.string.settings_skin_bench),
+            ),
+          selected = settings.uiSkin,
+          onSelect = onSelectSkin,
+          modifier = Modifier.testTag("ui_skin_segmented"),
         )
       }
     }

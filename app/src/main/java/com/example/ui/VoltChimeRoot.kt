@@ -31,7 +31,9 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.dp
 import com.example.domain.AppTab
 import com.example.domain.OutputMode
+import com.example.domain.UiSkin
 import com.example.platform.SystemSettingsTarget
+import com.example.ui.bench.BenchRoot
 import com.example.ui.components.TactileBottomDock
 import com.example.ui.components.TactileChassisBackground
 import com.example.ui.components.TactileHeaderBar
@@ -55,6 +57,18 @@ fun VoltChimeRoot(
   onLaunchZipPicker: () -> Unit,
   onLaunchTemplateExport: () -> Unit,
 ) {
+  if (state.settings.uiSkin == UiSkin.BENCH_CONSOLE) {
+    BenchRoot(
+      state = state,
+      viewModel = viewModel,
+      snackbarHostState = snackbarHostState,
+      onLaunchAudioPicker = onLaunchAudioPicker,
+      onLaunchZipPicker = onLaunchZipPicker,
+      onLaunchTemplateExport = onLaunchTemplateExport,
+    )
+    return
+  }
+
   BackHandler(enabled = state.selectedTab != AppTab.MONITOR) {
     viewModel.selectTab(AppTab.MONITOR)
   }
@@ -217,6 +231,7 @@ private fun TabContent(
           state = state,
           onSelectLanguage = viewModel::setAppLanguage,
           onSelectThemeMode = viewModel::setThemeMode,
+          onSelectSkin = viewModel::setUiSkin,
           onToggleMuteDnd = viewModel::setMuteInSilentOrDnd,
           onToggleAutoStart = viewModel::setAutoStartOnBoot,
           onSelectAudioChannel = viewModel::setAudioChannel,
