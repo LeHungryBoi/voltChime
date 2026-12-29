@@ -74,7 +74,6 @@ jobs:
           "$GRADLE_CMD" :app:assembleRelease \
             --build-cache \
             --parallel \
-            --no-daemon \
             -PbuildRunNumber="${GITHUB_RUN_NUMBER}"
 
       - name: Prepare versioned APK artifact
